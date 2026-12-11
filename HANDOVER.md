@@ -39,6 +39,7 @@
 - `index.html`, `public/manifest.webmanifest`: PWA manifest + theme-color.
 - `Start-TOEIC-App.bat`: build nếu thiếu `dist/` rồi chạy `vite preview` cổng 4173 và mở trình duyệt.
 - `firebase.json`, `.firebaserc`: Hosting trỏ `dist/`, SPA rewrite, project mặc định `toeic-sprint-14-lvt`.
+- `.github/workflows/firebase-hosting.yml` (mới): tự động `npm ci` → `npm run build` → deploy lên Firebase Hosting mỗi khi push lên `main` (cần secret `FIREBASE_SERVICE_ACCOUNT_TOEIC_SPRINT_14_LVT` trên GitHub).
 - `.gitignore`: bỏ `node_modules/`, `dist/`, `.firebase/`, `.env*`, log.
 
 ## 3. Cấu hình môi trường & Tài nguyên cần lưu ý
@@ -57,7 +58,7 @@
 ## 4. Việc cần làm ngay trên máy đích
 1. **Trên máy mới — lấy code:** `git clone https://github.com/levantumofa-cyber/LearningTOEICwithTA.git ; cd LearningTOEICwithTA`
 2. **Cài & chạy:** cài **Node.js 22 LTS** (tránh Node 26 vì `firebase-tools` cảnh báo engine), Git, Antigravity; rồi chạy `npm.cmd install ; npm.cmd run build ; npm.cmd run dev` → mở http://localhost:5173. Nhập file sao lưu tiến độ trong **Cài đặt** nếu cần.
-3. **Giao việc cho Agent & deploy:** mở thư mục làm workspace trong Antigravity, yêu cầu Agent *"Đọc HANDOVER.md rồi tiếp tục …"*. Khi sửa xong: `npx.cmd -y firebase-tools@latest login` (tài khoản `levantu.mofa@gmail.com`) → `npm.cmd run build` → `npx.cmd -y firebase-tools@latest deploy --only hosting`; rồi `git add . ; git commit -m "..." ; git push`.
+3. **Giao việc cho Agent & tự động deploy:** mở thư mục làm workspace trong Antigravity, yêu cầu Agent *"Đọc HANDOVER.md rồi tiếp tục …"*. Khi sửa xong chỉ cần `git add . ; git commit -m "..." ; git push` — GitHub Actions sẽ tự build và cập nhật thẳng lên https://toeic-sprint-14-lvt.web.app (không cần chạy `firebase deploy` tay nữa).
 
 ## 5. Vấn đề tồn đọng & Lỗi đã gặp
 - `npm.ps1 cannot be loaded` (PSSecurityException): dùng `npm.cmd` / `npx.cmd`.
