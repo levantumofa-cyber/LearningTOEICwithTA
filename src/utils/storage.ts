@@ -1,0 +1,212 @@
+import type { AiConfig, AppState, SessionDraft, ThemePreference, UserSettings } from '../types/toeic';
+
+const APP_STORAGE_KEY = 'toeic_sprint_14_v1';
+const DRAFT_STORAGE_KEY = 'toeic_sprint_14_draft_v1';
+const COLOR_SCHEME_KEY = 'color-scheme';
+
+export function getDefaultAiConfig(): AiConfig {
+  return {
+    provider: 'local',
+    geminiApiKey: '',
+    geminiModel: 'gemini-4-neon',
+    customBaseUrl: 'https://api.openai.com/v1',
+    customApiKey: '',
+    customModel: 'gpt-4o-mini',
+  };
+}
+
+export function getDefaultExamDate(): string {
+  const date = new Date();
+  date.setDate(date.getDate() + 14);
+  const yyyy = date.getFullYear();
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const dd = String(date.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+export function getDefaultSettings(): UserSettings {
+  let theme: ThemePreference = 'system';
+  try {
+    const savedTheme = localStorage.getItem(COLOR_SCHEME_KEY);
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      theme = savedTheme;
+    }
+  } catch {
+    // Ignore storage read blocks
+  }
+
+  return {
+    targetScore: 850,
+    examDate: getDefaultExamDate(),
+    defaultSpeed: 1,
+    strictAudioInExam: false,
+    theme,
+    ai: getDefaultAiConfig(),
+  };
+}
+
+export function createInitialAppState(): AppState {
+  return {
+    settings: getDefaultSettings(),
+    attempts: [],
+    mistakes: {},
+    completedTaskIds: [],
+    masteredVocabIds: [],
+    customQuestions: [],
+    customGroups: [],
+    importedExams: [],
+    vocabSrs: {},
+    aiChatHistory: [],
+  };
+}
+
+function mergeAppState(parsed: Partial<AppState>, fallback: AppState): AppState {
+  return {
+    settings: {
+      ...fallback.settings,
+      ...(parsed.settings ?? {}),
+      ai: {
+        ...fallback.settings.ai,
+        ...(parsed.settings?.ai ?? {}),
+      },
+    },
+    attempts: Array.isArray(parsed.attempts) ? parsed.attempts : [],
+    mistakes: parsed.mistakes && typeof parsed.mistakes === 'object' ? parsed.mistakes : {},
+    completedTaskIds: Array.isArray(parsed.completedTaskIds) ? parsed.completedTaskIds : [],
+    masteredVocabIds: Array.isArray(parsed.masteredVocabIds) ? parsed.masteredVocabIds : [],
+    customQuestions: Array.isArray(parsed.customQuestions) ? parsed.customQuestions : [],
+    customGroups: Array.isArray(parsed.customGroups) ? parsed.customGroups : [],
+    importedExams: Array.isArray(parsed.importedExams) ? parsed.importedExams : [],
+    vocabSrs: parsed.vocabSrs && typeof parsed.vocabSrs === 'object' ? parsed.vocabSrs : {},
+    aiChatHistory: Array.isArray(parsed.aiChatHistory) ? parsed.aiChatHistory : [],
+  };
+}
+
+export function loadAppState(): AppState {
+  const fallback = createInitialAppState();
+  try {
+    const raw = localStorage.getItem(APP_STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<AppState>;
+    return mergeAppState(parsed, fallback);
+  } catch {
+    return fallback;
+  }
+}
+
+export function saveAppState(state: AppState): void {
+  try {
+    localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Storage quota or private mode — degrade silently
+  }
+}
+
+export function applyColorScheme(theme: ThemePreference): void {
+  try {
+    if (theme === 'system') {
+      localStorage.removeItem(COLOR_SCHEME_KEY);
+    } else {
+      localStorage.setItem(COLOR_SCHEME_KEY, theme);
+    }
+  } catch {
+    // Ignore storage blocks while still applying DOM hint
+  }
+
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+  if (meta) {
+    meta.content = theme === 'system' ? 'light dark' : theme;
+  }
+}
+
+export function getDaysUntilExam(examDateStr: string): number {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const parsed = new Date(`${examDateStr}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return 14;
+  const diffMs = parsed.getTime() - today.getTime();
+  return Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+}
+
+export function exportProgressJson(state: AppState): string {
+  // Never export secret API keys in backup JSON files
+  const sanitizedState: AppState = {
+    ...state,
+    settings: {
+      ...state.settings,
+      ai: {
+        ...state.settings.ai,
+        geminiApiKey: '',
+        customApiKey: '',
+      },
+    },
+  };
+
+  return JSON.stringify(
+    {
+      app: 'TOEIC Sprint 14',
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      state: sanitizedState,
+    },
+    null,
+    2
+  );
+}
+
+export function parseImportedProgress(rawJson: string): AppState | null {
+  try {
+    const parsed = JSON.parse(rawJson) as { state?: Partial<AppState> } & Partial<AppState>;
+    const candidate = parsed.state ?? parsed;
+    if (!candidate || typeof candidate !== 'object') return null;
+    const base = createInitialAppState();
+    return mergeAppState(candidate, base);
+  } catch {
+    return null;
+  }
+}
+
+export function saveSessionDraft(draft: SessionDraft): void {
+  try {
+    localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadSessionDraft(): SessionDraft | null {
+  try {
+    const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SessionDraft>;
+    if (
+      !parsed ||
+      !parsed.session ||
+      !Array.isArray(parsed.session.questionIds) ||
+      parsed.session.questionIds.length === 0
+    ) {
+      return null;
+    }
+    return {
+      session: parsed.session,
+      currentIndex: typeof parsed.currentIndex === 'number' ? parsed.currentIndex : 0,
+      answers: parsed.answers && typeof parsed.answers === 'object' ? parsed.answers : {},
+      flaggedIds: Array.isArray(parsed.flaggedIds) ? parsed.flaggedIds : [],
+      eliminated: parsed.eliminated && typeof parsed.eliminated === 'object' ? parsed.eliminated : {},
+      remainingSeconds: typeof parsed.remainingSeconds === 'number' ? parsed.remainingSeconds : parsed.session.durationMinutes * 60,
+      elapsedSeconds: typeof parsed.elapsedSeconds === 'number' ? parsed.elapsedSeconds : 0,
+      startedAt: parsed.startedAt || new Date().toISOString(),
+      savedAt: parsed.savedAt || new Date().toISOString(),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function clearSessionDraft(): void {
+  try {
+    localStorage.removeItem(DRAFT_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}

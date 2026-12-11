@@ -1,0 +1,586 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { AiHubView, type AiHubSubTab } from './components/AiHubView';
+import { DashboardView } from './components/DashboardView';
+import { ExamLobbyView } from './components/ExamLobbyView';
+import { MistakeNotebookView } from './components/MistakeNotebookView';
+import { ResultsReviewView } from './components/ResultsReviewView';
+import { RoadmapView } from './components/RoadmapView';
+import { SettingsDialog } from './components/SettingsDialog';
+import { Sidebar, type NavSection } from './components/Sidebar';
+import { TestRunnerView, type ActiveSessionConfig } from './components/TestRunnerView';
+import { VocabTrainerView } from './components/VocabTrainerView';
+import { buildGroupMap, buildQuestionMap, getMockTestById, getQuestionsByPart } from './data/mockTests';
+import type {
+  AppState,
+  ImportedExam,
+  MistakeRecord,
+  MockTestId,
+  Question,
+  QuestionGroup,
+  RoadmapAction,
+  RunnerMode,
+  SessionDraft,
+  TestAttempt,
+  ToeicPart,
+  UserSettings,
+} from './types/toeic';
+import { hasActiveCloudAi } from './utils/aiClient';
+import { deleteMediaFile } from './utils/mediaStore';
+import { reviewSrsCard } from './utils/srs';
+import {
+  applyColorScheme,
+  clearSessionDraft,
+  createInitialAppState,
+  getDaysUntilExam,
+  loadAppState,
+  loadSessionDraft,
+  saveAppState,
+} from './utils/storage';
+
+export function App() {
+  const [appState, setAppState] = useState<AppState>(() => loadAppState());
+  const [activeTab, setActiveTab] = useState<NavSection>('dashboard');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [activeSession, setActiveSession] = useState<ActiveSessionConfig | null>(null);
+  const [activeDraft, setActiveDraft] = useState<SessionDraft | null>(null);
+  const [savedDraft, setSavedDraft] = useState<SessionDraft | null>(() => loadSessionDraft());
+  const [reviewAttempt, setReviewAttempt] = useState<TestAttempt | null>(null);
+  const [vocabCategoryPreset, setVocabCategoryPreset] = useState<string | undefined>(undefined);
+  const [aiSubTab, setAiSubTab] = useState<AiHubSubTab>('tutor');
+  const [aiContextQuestionId, setAiContextQuestionId] = useState<string | null>(null);
+
+  const questionMap = useMemo(
+    () => buildQuestionMap(appState.customQuestions),
+    [appState.customQuestions]
+  );
+
+  const groupMap = useMemo(
+    () => buildGroupMap(appState.customGroups),
+    [appState.customGroups]
+  );
+
+  // Persist appState whenever changed
+  useEffect(() => {
+    saveAppState(appState);
+  }, [appState]);
+
+  // Sync <meta name="color-scheme"> + cross-tab storage listener (Modern Web Guidance)
+  useEffect(() => {
+    applyColorScheme(appState.settings.theme);
+  }, [appState.settings.theme]);
+
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'color-scheme') {
+        const nextTheme =
+          e.newValue === 'light' || e.newValue === 'dark' ? e.newValue : 'system';
+        setAppState((prev) => ({
+          ...prev,
+          settings: { ...prev.settings, theme: nextTheme },
+        }));
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  const updateSettings = (patch: Partial<UserSettings>) => {
+    setAppState((prev) => ({
+      ...prev,
+      settings: { ...prev.settings, ...patch },
+    }));
+  };
+
+  const handleToggleRoadmapTask = (taskId: string) => {
+    setAppState((prev) => {
+      const exists = prev.completedTaskIds.includes(taskId);
+      return {
+        ...prev,
+        completedTaskIds: exists
+          ? prev.completedTaskIds.filter((id) => id !== taskId)
+          : [...prev.completedTaskIds, taskId],
+      };
+    });
+  };
+
+  const handleStartMock = (testId: MockTestId, mode: RunnerMode) => {
+    const test = getMockTestById(testId);
+    if (!test) return;
+    setReviewAttempt(null);
+    setActiveDraft(null);
+    setActiveSession({
+      label: test.title,
+      sourceType: 'mock',
+      sourceId: test.id,
+      mode,
+      durationMinutes: test.durationMinutes,
+      questionIds: test.questionIds,
+    });
+  };
+
+  const handleResumeSavedDraft = () => {
+    const draft = loadSessionDraft();
+    if (!draft) {
+      setSavedDraft(null);
+      return;
+    }
+    setReviewAttempt(null);
+    setActiveDraft(draft);
+    setActiveSession(draft.session);
+  };
+
+  const handleDiscardSavedDraft = () => {
+    clearSessionDraft();
+    setSavedDraft(null);
+  };
+
+  const handleStartImportedExam = (exam: ImportedExam, mode: RunnerMode) => {
+    setReviewAttempt(null);
+    setActiveDraft(null);
+    setActiveSession({
+      label: exam.title,
+      sourceType: 'mock',
+      sourceId: exam.id,
+      mode,
+      durationMinutes: exam.durationMinutes,
+      questionIds: exam.questionIds,
+      importedExamId: exam.id,
+      audioMediaId: exam.audioMediaId,
+      audioFileName: exam.audioFileName,
+      pdfMediaId: exam.pdfMediaId,
+      pdfFileName: exam.pdfFileName,
+    });
+  };
+
+  const handleSaveImportedExam = (payload: {
+    exam: ImportedExam;
+    questions: Question[];
+    groups: QuestionGroup[];
+  }) => {
+    setAppState((prev) => {
+      const mergedQ = new Map(prev.customQuestions.map((q) => [q.id, q]));
+      for (const q of payload.questions) mergedQ.set(q.id, q);
+      const mergedG = new Map(prev.customGroups.map((g) => [g.id, g]));
+      for (const g of payload.groups) mergedG.set(g.id, g);
+      return {
+        ...prev,
+        importedExams: [payload.exam, ...prev.importedExams],
+        customQuestions: [...mergedQ.values()],
+        customGroups: [...mergedG.values()],
+      };
+    });
+  };
+
+  const handleDeleteImportedExam = (examId: string) => {
+    const target = appState.importedExams.find((e) => e.id === examId);
+    if (target?.audioMediaId) void deleteMediaFile(target.audioMediaId);
+    if (target?.pdfMediaId) void deleteMediaFile(target.pdfMediaId);
+    const qIdSet = new Set(target?.questionIds ?? []);
+    setAppState((prev) => ({
+      ...prev,
+      importedExams: prev.importedExams.filter((e) => e.id !== examId),
+      customQuestions: prev.customQuestions.filter((q) => !qIdSet.has(q.id)),
+      customGroups: prev.customGroups.filter((g) => !g.id.startsWith(`${examId}-`)),
+    }));
+  };
+
+  const handleUpdateImportedAudio = (examId: string, audioMediaId: string, audioFileName: string) => {
+    setAppState((prev) => ({
+      ...prev,
+      importedExams: prev.importedExams.map((e) =>
+        e.id === examId ? { ...e, audioMediaId, audioFileName } : e
+      ),
+    }));
+  };
+
+  const handleStartPart = (part: ToeicPart) => {
+    const questions = getQuestionsByPart(part);
+    if (questions.length === 0) return;
+    setReviewAttempt(null);
+    setActiveSession({
+      label: `Luyện sâu Part ${part} (${questions.length} câu)`,
+      sourceType: 'part',
+      sourceId: `part-${part}`,
+      mode: 'practice',
+      durationMinutes: Math.max(10, Math.ceil(questions.length * 1.2)),
+      questionIds: questions.map((q) => q.id),
+    });
+  };
+
+  const handleStartMistakeDrill = (questionIds: string[]) => {
+    if (questionIds.length === 0) return;
+    setReviewAttempt(null);
+    setActiveSession({
+      label: `Ôn tập lỗi sai (${questionIds.length} câu)`,
+      sourceType: 'mistakes',
+      sourceId: 'mistakes-drill',
+      mode: 'practice',
+      durationMinutes: Math.max(10, Math.ceil(questionIds.length * 1.2)),
+      questionIds,
+    });
+  };
+
+  const handleExecuteRoadmapAction = (action: RoadmapAction) => {
+    if (action.type === 'mock') {
+      handleStartMock(action.testId, 'exam');
+    } else if (action.type === 'part') {
+      handleStartPart(action.part);
+    } else if (action.type === 'mistakes') {
+      setReviewAttempt(null);
+      setActiveTab('mistakes');
+    } else if (action.type === 'vocab') {
+      setReviewAttempt(null);
+      setVocabCategoryPreset(action.category);
+      setActiveTab('vocab');
+    }
+  };
+
+  const handleRecordPracticeMistake = (questionId: string, isWrong: boolean, flagged: boolean) => {
+    if (!isWrong && !flagged) return;
+    setAppState((prev) => {
+      const existing = prev.mistakes[questionId];
+      const nextRec = {
+        questionId,
+        wrongCount: (existing?.wrongCount ?? 0) + (isWrong ? 1 : 0),
+        lastWrongAt: new Date().toISOString(),
+        flagged: Boolean(existing?.flagged || flagged),
+        mastered: isWrong ? false : existing?.mastered ?? false,
+      };
+      return {
+        ...prev,
+        mistakes: { ...prev.mistakes, [questionId]: nextRec },
+      };
+    });
+  };
+
+  const handleAskAiAboutQuestion = (questionId: string) => {
+    setActiveSession(null);
+    setReviewAttempt(null);
+    setAiContextQuestionId(questionId);
+    setAiSubTab('tutor');
+    setActiveTab('ai');
+  };
+
+  const handleLaunchCustomQuestions = (label: string, questionIds: string[]) => {
+    if (questionIds.length === 0) return;
+    setReviewAttempt(null);
+    setActiveSession({
+      label,
+      sourceType: 'part',
+      sourceId: 'ai-adaptive',
+      mode: 'practice',
+      durationMinutes: Math.max(5, Math.ceil(questionIds.length * 1.5)),
+      questionIds,
+    });
+  };
+
+  const handleSaveCustomContent = (incomingQuestions: Question[], incomingGroups: QuestionGroup[]) => {
+    setAppState((prev) => {
+      const mergedQ = new Map(prev.customQuestions.map((q) => [q.id, q]));
+      for (const q of incomingQuestions) {
+        if (q.testId === 'ai-generated') {
+          mergedQ.set(q.id, q);
+        }
+      }
+      const mergedG = new Map(prev.customGroups.map((g) => [g.id, g]));
+      for (const g of incomingGroups) {
+        if (g.testId === 'ai-generated') {
+          mergedG.set(g.id, g);
+        }
+      }
+      return {
+        ...prev,
+        customQuestions: [...mergedQ.values()],
+        customGroups: [...mergedG.values()],
+      };
+    });
+  };
+
+  const handleRateVocabSrs = (cardId: string, quality: 1 | 2 | 3 | 4) => {
+    setAppState((prev) => ({
+      ...prev,
+      vocabSrs: {
+        ...prev.vocabSrs,
+        [cardId]: reviewSrsCard(prev.vocabSrs[cardId], cardId, quality),
+      },
+    }));
+  };
+
+  const unmasteredMistakesCount = Object.values(appState.mistakes).filter((m) => !m.mastered).length;
+  const daysLeft = getDaysUntilExam(appState.settings.examDate);
+  const aiModeBadge = hasActiveCloudAi(appState.settings.ai) ? 'Cloud' : 'AI';
+
+  if (activeSession) {
+    return (
+      <TestRunnerWithMistakeSync
+        session={activeSession}
+        initialDraft={activeDraft}
+        settings={appState.settings}
+        questionMap={questionMap}
+        groupMap={groupMap}
+        onExit={(discardDraft) => {
+          setActiveSession(null);
+          setActiveDraft(null);
+          if (discardDraft) {
+            clearSessionDraft();
+            setSavedDraft(null);
+          } else {
+            setSavedDraft(loadSessionDraft());
+          }
+        }}
+        onCompleteWithStateUpdate={(attempt, updatedMistakes) => {
+          setAppState((prev) => ({
+            ...prev,
+            attempts: [attempt, ...prev.attempts],
+            mistakes: updatedMistakes(prev.mistakes),
+          }));
+          setActiveSession(null);
+          setActiveDraft(null);
+          setSavedDraft(null);
+          setReviewAttempt(attempt);
+        }}
+        onRecordPracticeMistake={handleRecordPracticeMistake}
+        onAskAi={handleAskAiAboutQuestion}
+        onUpdateImportedAudio={handleUpdateImportedAudio}
+      />
+    );
+  }
+
+  return (
+    <div className="app-shell">
+      <Sidebar
+        activeTab={activeTab}
+        onSelectTab={(tab) => {
+          setActiveTab(tab);
+          setReviewAttempt(null);
+        }}
+        onOpenSettings={() => setSettingsOpen(true)}
+        daysLeft={daysLeft}
+        targetScore={appState.settings.targetScore}
+        unmasteredMistakesCount={unmasteredMistakesCount}
+        aiModeBadge={aiModeBadge}
+        mobileOpen={mobileMenuOpen}
+        onToggleMobile={() => setMobileMenuOpen((v) => !v)}
+      />
+
+      <main className="app-main">
+        <div className="main-content">
+          {reviewAttempt ? (
+            <ResultsReviewView
+              attempt={reviewAttempt}
+              questionMap={questionMap}
+              groupMap={groupMap}
+              targetScore={appState.settings.targetScore}
+              defaultSpeed={appState.settings.defaultSpeed}
+              onBack={() => setReviewAttempt(null)}
+              onRetryWrong={handleStartMistakeDrill}
+              onAskAi={handleAskAiAboutQuestion}
+            />
+          ) : activeTab === 'dashboard' ? (
+            <DashboardView
+              appState={appState}
+              questionMap={questionMap}
+              daysLeft={daysLeft}
+              savedDraft={savedDraft}
+              onResumeDraft={handleResumeSavedDraft}
+              onDiscardDraft={handleDiscardSavedDraft}
+              onStartMock={handleStartMock}
+              onStartPart={handleStartPart}
+              onOpenMistakes={() => setActiveTab('mistakes')}
+              onOpenRoadmap={() => setActiveTab('roadmap')}
+              onOpenAiHub={(sub) => {
+                setAiSubTab(sub);
+                setActiveTab('ai');
+              }}
+              onExecuteRoadmapAction={handleExecuteRoadmapAction}
+              onViewAttempt={(att) => setReviewAttempt(att)}
+            />
+          ) : activeTab === 'roadmap' ? (
+            <RoadmapView
+              completedTaskIds={appState.completedTaskIds}
+              onToggleTask={handleToggleRoadmapTask}
+              onExecuteAction={handleExecuteRoadmapAction}
+            />
+          ) : activeTab === 'exams' ? (
+            <ExamLobbyView
+              attempts={appState.attempts}
+              questionMap={questionMap}
+              importedExams={appState.importedExams}
+              savedDraft={savedDraft}
+              onResumeDraft={handleResumeSavedDraft}
+              onDiscardDraft={handleDiscardSavedDraft}
+              onStartMock={handleStartMock}
+              onStartImportedExam={handleStartImportedExam}
+              onSaveImportedExam={handleSaveImportedExam}
+              onDeleteImportedExam={handleDeleteImportedExam}
+              onStartPart={handleStartPart}
+              onViewAttempt={(att) => setReviewAttempt(att)}
+            />
+          ) : activeTab === 'mistakes' ? (
+            <MistakeNotebookView
+              mistakes={appState.mistakes}
+              questionMap={questionMap}
+              groupMap={groupMap}
+              defaultSpeed={appState.settings.defaultSpeed}
+              onToggleMastered={(qId) =>
+                setAppState((prev) => {
+                  const rec = prev.mistakes[qId];
+                  if (!rec) return prev;
+                  return {
+                    ...prev,
+                    mistakes: {
+                      ...prev.mistakes,
+                      [qId]: { ...rec, mastered: !rec.mastered },
+                    },
+                  };
+                })
+              }
+              onStartMistakeDrill={handleStartMistakeDrill}
+              onAskAi={handleAskAiAboutQuestion}
+            />
+          ) : activeTab === 'ai' ? (
+            <AiHubView
+              appState={appState}
+              questionMap={questionMap}
+              groupMap={groupMap}
+              initialSubTab={aiSubTab}
+              contextQuestionId={aiContextQuestionId}
+              onClearContextQuestion={() => setAiContextQuestionId(null)}
+              onUpdateChatHistory={(messages) =>
+                setAppState((prev) => ({
+                  ...prev,
+                  aiChatHistory: messages.slice(-40),
+                }))
+              }
+              onSaveCustomContent={handleSaveCustomContent}
+              onClearCustomQuestions={() =>
+                setAppState((prev) => ({ ...prev, customQuestions: [], customGroups: [] }))
+              }
+              onLaunchQuestions={handleLaunchCustomQuestions}
+              onOpenSettings={() => setSettingsOpen(true)}
+            />
+          ) : (
+            <VocabTrainerView
+              masteredVocabIds={appState.masteredVocabIds}
+              vocabSrs={appState.vocabSrs}
+              aiConfig={appState.settings.ai}
+              initialCategory={vocabCategoryPreset}
+              onRateSrs={handleRateVocabSrs}
+              onToggleMastered={(cardId, mastered) =>
+                setAppState((prev) => {
+                  const exists = prev.masteredVocabIds.includes(cardId);
+                  if (mastered && !exists) {
+                    return { ...prev, masteredVocabIds: [...prev.masteredVocabIds, cardId] };
+                  }
+                  if (!mastered && exists) {
+                    return {
+                      ...prev,
+                      masteredVocabIds: prev.masteredVocabIds.filter((id) => id !== cardId),
+                    };
+                  }
+                  return prev;
+                })
+              }
+            />
+          )}
+        </div>
+      </main>
+
+      <SettingsDialog
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        appState={appState}
+        onUpdateSettings={updateSettings}
+        onImportState={(nextState) => {
+          setAppState(nextState);
+          applyColorScheme(nextState.settings.theme);
+        }}
+        onResetAll={() => {
+          const fresh = createInitialAppState();
+          setAppState(fresh);
+          applyColorScheme(fresh.settings.theme);
+        }}
+      />
+    </div>
+  );
+}
+
+interface WrapperProps {
+  session: ActiveSessionConfig;
+  initialDraft?: SessionDraft | null;
+  settings: UserSettings;
+  questionMap: Map<string, Question>;
+  groupMap: Map<string, QuestionGroup>;
+  onExit: (discardDraft: boolean) => void;
+  onCompleteWithStateUpdate: (
+    attempt: TestAttempt,
+    updater: (prev: Record<string, MistakeRecord>) => Record<string, MistakeRecord>
+  ) => void;
+  onRecordPracticeMistake: (questionId: string, isWrong: boolean, flagged: boolean) => void;
+  onAskAi: (questionId: string) => void;
+  onUpdateImportedAudio?: (examId: string, audioMediaId: string, audioFileName: string) => void;
+}
+
+const TestRunnerWithMistakeSync: React.FC<WrapperProps> = ({
+  session,
+  initialDraft,
+  settings,
+  questionMap,
+  groupMap,
+  onExit,
+  onCompleteWithStateUpdate,
+  onRecordPracticeMistake,
+  onAskAi,
+  onUpdateImportedAudio,
+}) => {
+  const handleComplete = (attempt: TestAttempt) => {
+    onCompleteWithStateUpdate(attempt, (prevMistakes) => {
+      const next = { ...prevMistakes };
+      const now = attempt.completedAt;
+
+      for (const qId of attempt.questionIds) {
+        const q = questionMap.get(qId);
+        if (!q) continue;
+        const chosen = attempt.answers[qId];
+        const isWrong = chosen !== q.correctIndex;
+        const isFlagged = attempt.flaggedIds.includes(qId);
+
+        if (isWrong || isFlagged) {
+          const existing = next[qId];
+          next[qId] = {
+            questionId: qId,
+            wrongCount: (existing?.wrongCount ?? 0) + (isWrong ? 1 : 0),
+            lastWrongAt: now,
+            flagged: Boolean(existing?.flagged || isFlagged),
+            mastered: isWrong ? false : existing?.mastered ?? false,
+          };
+        } else if (session.sourceType === 'mistakes' && next[qId]) {
+          // Answered right during mistake drill -> mark mastered!
+          next[qId] = {
+            ...next[qId],
+            mastered: true,
+          };
+        }
+      }
+      return next;
+    });
+  };
+
+  return (
+    <TestRunnerView
+      session={session}
+      initialDraft={initialDraft}
+      settings={settings}
+      questionMap={questionMap}
+      groupMap={groupMap}
+      onExit={onExit}
+      onComplete={handleComplete}
+      onRecordPracticeMistake={onRecordPracticeMistake}
+      onAskAi={onAskAi}
+      onUpdateImportedAudio={onUpdateImportedAudio}
+    />
+  );
+};
+
+export default App;

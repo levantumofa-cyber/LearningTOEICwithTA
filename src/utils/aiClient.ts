@@ -1,0 +1,588 @@
+import { GoogleGenAI } from '@google/genai';
+import type {
+  AiChatMessage,
+  AiConfig,
+  AppState,
+  AudioLine,
+  Question,
+  QuestionGroup,
+  ReadingDocument,
+  SpeakerRole,
+  TrapType,
+  VocabCard,
+} from '../types/toeic';
+import {
+  analyzeLearnerProfile,
+  answerLocalTutor,
+  buildLocalVocabDeepDive,
+  generateLocalAdaptiveSet,
+  type AiGeneratorPart,
+} from './aiCoach';
+
+const VALID_TRAPS: TrapType[] = [
+  'Similar Sound',
+  'Indirect Answer',
+  'Distractor Detail',
+  'Inference',
+  'Paraphrase',
+  'Word Form',
+  'Grammar & Tense',
+  'Connector / Preposition',
+  'Collocation',
+  'Sentence Insertion',
+  'Cross-Reference',
+  'NOT / Detail',
+];
+
+const VALID_SPEAKERS: SpeakerRole[] = ['Narrator', 'Man', 'Woman', 'Man 2', 'Woman 2'];
+
+export function hasActiveCloudAi(ai: AiConfig): boolean {
+  if (ai.provider === 'gemini') return ai.geminiApiKey.trim().length > 0;
+  if (ai.provider === 'openai-compatible') {
+    return ai.customBaseUrl.trim().length > 0 && ai.customModel.trim().length > 0;
+  }
+  return false;
+}
+
+export function getActiveProviderLabel(ai: AiConfig): string {
+  if (ai.provider === 'gemini' && ai.geminiApiKey.trim()) {
+    return `Gemini (${ai.geminiModel})`;
+  }
+  if (ai.provider === 'openai-compatible' && ai.customBaseUrl.trim()) {
+    return `BYOK (${ai.customModel || 'Custom LLM'})`;
+  }
+  return 'AI Cục Bộ (0-API-Key)';
+}
+
+function createGeminiClient(apiKey: string): GoogleGenAI {
+  return new GoogleGenAI({ apiKey: apiKey.trim() });
+}
+
+async function callOpenAiCompatible(
+  ai: AiConfig,
+  messages: { role: 'system' | 'user' | 'assistant'; content: string }[],
+  expectJson = false
+): Promise<string> {
+  const endpoint = `${ai.customBaseUrl.trim().replace(/\/+$/, '')}/chat/completions`;
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  if (ai.customApiKey.trim()) {
+    headers.Authorization = `Bearer ${ai.customApiKey.trim()}`;
+  }
+
+  const body: Record<string, unknown> = {
+    model: ai.customModel.trim() || 'gpt-4o-mini',
+    messages,
+    temperature: 0.4,
+  };
+  if (expectJson) {
+    body.response_format = { type: 'json_object' };
+  }
+
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const errText = await res.text().catch(() => res.statusText);
+    throw new Error(`HTTP ${res.status}: ${errText.slice(0, 180)}`);
+  }
+  const data = (await res.json()) as {
+    choices?: { message?: { content?: string } }[];
+  };
+  const content = data.choices?.[0]?.message?.content?.trim();
+  if (!content) throw new Error('Mô hình không trả về nội dung.');
+  return content;
+}
+
+export async function testAiConnection(
+  ai: AiConfig
+): Promise<{ ok: boolean; message: string }> {
+  if (ai.provider === 'local') {
+    return {
+      ok: true,
+      message: 'Đang dùng AI Cục Bộ (hoạt động 100% offline, không cần API key).',
+    };
+  }
+
+  try {
+    if (ai.provider === 'gemini') {
+      if (!ai.geminiApiKey.trim()) {
+        return { ok: false, message: 'Vui lòng nhập Gemini API Key trước khi kiểm tra.' };
+      }
+      const client = createGeminiClient(ai.geminiApiKey);
+      const interaction = await client.interactions.create({
+        model: ai.geminiModel,
+        input: 'Reply with OK only.',
+        store: false,
+      });
+      const txt = interaction.output_text?.trim();
+      return {
+        ok: Boolean(txt),
+        message: txt
+          ? `Kết nối thành công tới ${ai.geminiModel}!`
+          : 'Đã gọi API nhưng chưa nhận được phản hồi văn bản.',
+      };
+    }
+
+    const txt = await callOpenAiCompatible(ai, [
+      { role: 'user', content: 'Reply with OK only.' },
+    ]);
+    return {
+      ok: Boolean(txt),
+      message: `Kết nối thành công tới ${ai.customModel} (${ai.customBaseUrl})!`,
+    };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return { ok: false, message: `Lỗi kết nối: ${msg}` };
+  }
+}
+
+export async function askAiTutor(params: {
+  prompt: string;
+  ai: AiConfig;
+  appState: AppState;
+  questionMap: Map<string, Question>;
+  contextQuestion?: Question;
+  previousGeminiInteractionId?: string;
+  recentHistory?: AiChatMessage[];
+}): Promise<{
+  reply: string;
+  providerLabel: string;
+  geminiInteractionId?: string;
+  fallbackUsed?: boolean;
+}> {
+  const {
+    prompt,
+    ai,
+    appState,
+    questionMap,
+    contextQuestion,
+    previousGeminiInteractionId,
+    recentHistory = [],
+  } = params;
+
+  if (!hasActiveCloudAi(ai)) {
+    return {
+      reply: answerLocalTutor(prompt, appState, questionMap, contextQuestion),
+      providerLabel: 'AI Cục Bộ',
+    };
+  }
+
+  const profile = analyzeLearnerProfile(appState, questionMap);
+  const systemInstruction = [
+    'Bạn là Gia sư luyện thi TOEIC Listening & Reading chuyên sâu (mục tiêu 800–950+), trả lời bằng tiếng Việt rõ ràng, súc tích, thực chiến.',
+    `Hồ sơ học viên: Điểm gần nhất ${profile.latestScore ?? 'chưa thi'}, mục tiêu ${appState.settings.targetScore}, phần ưu tiên Part ${profile.recommendedFocusPart}, top bẫy hay sai: ${profile.topTraps.map((t) => `${t.trapType}(${t.count})`).join(', ') || 'chưa có'}.`,
+    'Luôn giải thích bản chất ngữ pháp/bẫy TOEIC, chỉ rõ vì sao phương án đúng thắng và phương án nhiễu sai, dùng gạch đầu dòng dễ đọc.',
+  ].join('\n');
+
+  const questionContextBlock = contextQuestion
+    ? `\n\n[Câu hỏi đang hỏi (Part ${contextQuestion.part}, Bẫy ${contextQuestion.trapType})]\nPrompt: ${contextQuestion.prompt}\nOptions: ${contextQuestion.options.map((o, i) => `${['A', 'B', 'C', 'D'][i]}. ${o}`).join(' | ')}\nCorrect Option: ${['A', 'B', 'C', 'D'][contextQuestion.correctIndex]}\nNote: ${contextQuestion.explanationVi}`
+    : '';
+
+  const fullUserInput = `${prompt.trim()}${questionContextBlock}`;
+
+  try {
+    if (ai.provider === 'gemini') {
+      const client = createGeminiClient(ai.geminiApiKey);
+      const interaction = await client.interactions.create({
+        model: ai.geminiModel,
+        system_instruction: systemInstruction,
+        input: fullUserInput,
+        ...(previousGeminiInteractionId
+          ? { previous_interaction_id: previousGeminiInteractionId }
+          : {}),
+      });
+      const text = interaction.output_text?.trim();
+      if (!text) throw new Error('Empty output');
+      return {
+        reply: text,
+        providerLabel: `Gemini (${ai.geminiModel})`,
+        geminiInteractionId: interaction.id,
+      };
+    }
+
+    const messages: { role: 'system' | 'user' | 'assistant'; content: string }[] = [
+      { role: 'system', content: systemInstruction },
+      ...recentHistory.slice(-6).map((m) => ({ role: m.role, content: m.content })),
+      { role: 'user', content: fullUserInput },
+    ];
+    const text = await callOpenAiCompatible(ai, messages);
+    return {
+      reply: text,
+      providerLabel: `BYOK (${ai.customModel})`,
+    };
+  } catch (err) {
+    const errMsg = err instanceof Error ? err.message : String(err);
+    const localReply = answerLocalTutor(prompt, appState, questionMap, contextQuestion);
+    return {
+      reply: `${localReply}\n\n---\n*(Không kết nối được Cloud AI: ${errMsg}. Đã tự động dùng Gia sư Cục Bộ để bạn không bị gián đoạn.)*`,
+      providerLabel: 'AI Cục Bộ (Fallback)',
+      fallbackUsed: true,
+    };
+  }
+}
+
+interface RawGeneratedQuestion {
+  prompt?: string;
+  spokenLine?: string;
+  options?: string[];
+  correctIndex?: number;
+  trapType?: string;
+  trapNoteVi?: string;
+  explanationVi?: string;
+  keyVocab?: { term?: string; meaningVi?: string }[];
+}
+
+interface RawGeneratedPayload {
+  groupTitle?: string;
+  contextVi?: string;
+  audioLines?: { speaker?: string; accent?: string; text?: string }[];
+  documents?: { docType?: string; title?: string; meta?: string[]; paragraphs?: string[] }[];
+  questions?: RawGeneratedQuestion[];
+}
+
+function normalizeTrapType(raw: string | undefined): TrapType {
+  if (raw && (VALID_TRAPS as string[]).includes(raw)) {
+    return raw as TrapType;
+  }
+  return 'Grammar & Tense';
+}
+
+function normalizeSpeaker(raw: string | undefined): SpeakerRole {
+  if (raw && (VALID_SPEAKERS as string[]).includes(raw)) {
+    return raw as SpeakerRole;
+  }
+  return 'Man';
+}
+
+function normalizeDocType(raw: string | undefined): ReadingDocument['docType'] {
+  const valid: ReadingDocument['docType'][] = [
+    'Email',
+    'Memo',
+    'Notice',
+    'Article',
+    'Text Chain',
+    'Invoice',
+    'Schedule',
+    'Webpage',
+    'Advertisement',
+  ];
+  if (raw && (valid as string[]).includes(raw)) {
+    return raw as ReadingDocument['docType'];
+  }
+  return 'Email';
+}
+
+export async function generateAiQuestions(params: {
+  part: AiGeneratorPart;
+  difficulty: '750-850' | '850-950';
+  topic: string;
+  count: 3 | 5;
+  ai: AiConfig;
+  appState: AppState;
+  questionMap: Map<string, Question>;
+  groupMap: Map<string, QuestionGroup>;
+}): Promise<{
+  questions: Question[];
+  groups: QuestionGroup[];
+  providerLabel: string;
+  noteVi: string;
+}> {
+  const { part, difficulty, topic, count, ai, appState, questionMap, groupMap } = params;
+  const profile = analyzeLearnerProfile(appState, questionMap);
+
+  if (!hasActiveCloudAi(ai)) {
+    const local = generateLocalAdaptiveSet(part, count, profile, appState, questionMap, groupMap);
+    return {
+      ...local,
+      providerLabel: 'AI Cục Bộ',
+    };
+  }
+
+  const effectivePart: Exclude<AiGeneratorPart, 'auto'> =
+    part === 'auto'
+      ? profile.recommendedFocusPart === 1
+        ? 2
+        : profile.recommendedFocusPart
+      : part;
+
+  const isGrouped =
+    effectivePart === 3 ||
+    effectivePart === 4 ||
+    effectivePart === 6 ||
+    effectivePart === 7 ||
+    effectivePart === '7-double' ||
+    effectivePart === '7-triple';
+
+  const expectedCount =
+    effectivePart === 3 || effectivePart === 4 || effectivePart === 7
+      ? 3
+      : effectivePart === 6 || effectivePart === '7-double'
+        ? 4
+        : effectivePart === '7-triple'
+          ? 5
+          : count;
+
+  const numericPart: 2 | 3 | 4 | 5 | 6 | 7 =
+    effectivePart === '7-double' || effectivePart === '7-triple' ? 7 : effectivePart;
+
+  const partGuideMap: Record<Exclude<AiGeneratorPart, 'auto'>, string> = {
+    2: `Part 2 (Question-Response): Tạo ${expectedCount} câu độc lập, mỗi câu ĐÚNG 3 options (A, B, C), ưu tiên bẫy câu trả lời gián tiếp & đồng âm.`,
+    3: `Part 3 (Short Conversation): Tạo 1 đoạn hội thoại (audioLines gồm 5–6 lượt nói giữa Man và Woman) và ĐÚNG 3 câu hỏi 4 đáp án liên kết (questions).`,
+    4: `Part 4 (Short Talk): Tạo 1 bài độc thoại ngắn (audioLines gồm 2 lượt: Narrator + Man/Woman thông báo/voicemail) và ĐÚNG 3 câu hỏi 4 đáp án liên kết.`,
+    5: `Part 5 (Incomplete Sentences): Tạo ${expectedCount} câu độc lập có chỗ trống _______ và ĐÚNG 4 options (A–D) chuẩn ngữ pháp/collocation 850+.`,
+    6: `Part 6 (Text Completion): Tạo 1 văn bản (documents gồm 1 Email/Memo có đúng 4 chỗ trống [1] ________ đến [4] ________) và ĐÚNG 4 câu hỏi 4 đáp án (gồm ít nhất 1 câu Sentence Insertion).`,
+    7: `Part 7 Single Passage: Tạo 1 văn bản công sở (documents gồm 1 Article/Memo/Email dài ~140 từ) và ĐÚNG 3 câu hỏi 4 đáp án.`,
+    '7-double': `Part 7 Double Passage: Tạo 2 văn bản liên kết chặt chẽ (documents gồm 2 văn bản, vd: Email + Invoice/Webpage) và ĐÚNG 4 câu hỏi 4 đáp án có đối chiếu chéo.`,
+    '7-triple': `Part 7 Triple Passage chuẩn ETS: Tạo 3 văn bản liên kết chặt chẽ (documents gồm ĐÚNG 3 văn bản, vd: Webpage + Email + Invoice/Schedule) và ĐÚNG 5 câu hỏi 4 đáp án đòi hỏi tổng hợp chéo cả 3 văn bản + 1 câu NOT.`,
+  };
+
+  const generationPrompt = [
+    `Biên soạn nội dung luyện thi TOEIC trình độ ${difficulty}, chủ đề "${topic || 'Kinh doanh & Công sở'}".`,
+    partGuideMap[effectivePart],
+    `Ưu tiên bẫy học viên hay sai: ${profile.topTraps.map((t) => t.trapType).join(', ') || 'Cross-Reference, Indirect Answer, Paraphrase'}.`,
+    'Trả về JSON hợp lệ. Mọi giải thích explanationVi và trapNoteVi viết bằng tiếng Việt súc tích.',
+  ].join('\n');
+
+  const jsonSchema = {
+    type: 'object',
+    properties: {
+      groupTitle: { type: 'string' },
+      contextVi: { type: 'string' },
+      audioLines: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            speaker: { type: 'string' },
+            accent: { type: 'string' },
+            text: { type: 'string' },
+          },
+          required: ['speaker', 'text'],
+        },
+      },
+      documents: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            docType: { type: 'string' },
+            title: { type: 'string' },
+            meta: { type: 'array', items: { type: 'string' } },
+            paragraphs: { type: 'array', items: { type: 'string' } },
+          },
+          required: ['docType', 'title', 'paragraphs'],
+        },
+      },
+      questions: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            prompt: { type: 'string' },
+            options: { type: 'array', items: { type: 'string' } },
+            correctIndex: { type: 'integer' },
+            trapType: { type: 'string' },
+            trapNoteVi: { type: 'string' },
+            explanationVi: { type: 'string' },
+          },
+          required: [
+            'prompt',
+            'options',
+            'correctIndex',
+            'trapType',
+            'trapNoteVi',
+            'explanationVi',
+          ],
+        },
+      },
+    },
+    required: ['questions'],
+  };
+
+  try {
+    let rawJsonText = '';
+    if (ai.provider === 'gemini') {
+      const client = createGeminiClient(ai.geminiApiKey);
+      const interaction = await client.interactions.create({
+        model: ai.geminiModel,
+        system_instruction: 'Bạn là chuyên gia biên soạn đề thi TOEIC ETS chuẩn mực quốc tế.',
+        input: generationPrompt,
+        store: false,
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: jsonSchema,
+        },
+      });
+      rawJsonText = interaction.output_text ?? '';
+    } else {
+      rawJsonText = await callOpenAiCompatible(
+        ai,
+        [
+          {
+            role: 'system',
+            content:
+              'Bạn là chuyên gia biên soạn đề thi TOEIC ETS. Chỉ trả về JSON object hợp lệ theo yêu cầu.',
+          },
+          { role: 'user', content: generationPrompt },
+        ],
+        true
+      );
+    }
+
+    const cleaned = rawJsonText
+      .replace(/^```json\s*/i, '')
+      .replace(/```$/i, '')
+      .trim();
+    const parsed = JSON.parse(cleaned) as RawGeneratedPayload;
+    const stamp = Date.now();
+    const expectedOptLen = numericPart === 2 ? 3 : 4;
+    const groupId = isGrouped ? `ai-grp-${stamp}` : undefined;
+    const startNumber = 220 + appState.customQuestions.length + 1;
+
+    const validQuestions: Question[] = [];
+    (parsed.questions ?? []).forEach((item, idx) => {
+      if (!item.prompt || !Array.isArray(item.options) || item.options.length !== expectedOptLen) {
+        return;
+      }
+      const cleanOptions = item.options.map((o) => String(o).trim()).filter(Boolean);
+      if (cleanOptions.length !== expectedOptLen) return;
+      const correctIndex =
+        typeof item.correctIndex === 'number' &&
+        item.correctIndex >= 0 &&
+        item.correctIndex < expectedOptLen
+          ? item.correctIndex
+          : 0;
+
+      validQuestions.push({
+        id: `ai-gen-${stamp}-${idx}`,
+        testId: 'ai-generated',
+        part: numericPart,
+        number: startNumber + validQuestions.length,
+        ...(groupId ? { groupId } : {}),
+        prompt: item.prompt.trim(),
+        options: cleanOptions,
+        correctIndex,
+        trapType: normalizeTrapType(item.trapType),
+        trapNoteVi: (item.trapNoteVi ?? 'Đối chiếu ngữ cảnh và loại trừ bẫy gây nhiễu.').trim(),
+        explanationVi: (item.explanationVi ?? 'Xem lại từ khóa và cấu trúc ngữ pháp.').trim(),
+        ...(numericPart === 2
+          ? {
+              audioLines: [
+                { speaker: 'Woman', accent: 'US', text: (item.spokenLine || item.prompt).trim() },
+                { speaker: 'Man', accent: 'US', text: `A: ${cleanOptions[0]}` },
+                { speaker: 'Man', accent: 'US', text: `B: ${cleanOptions[1]}` },
+                { speaker: 'Man', accent: 'US', text: `C: ${cleanOptions[2]}` },
+              ],
+            }
+          : {}),
+      });
+    });
+
+    if (validQuestions.length === 0) {
+      throw new Error('JSON trả về không chứa câu hỏi hợp lệ.');
+    }
+
+    const groups: QuestionGroup[] = [];
+    if (groupId && (numericPart === 3 || numericPart === 4 || numericPart === 6 || numericPart === 7)) {
+      const audioLines: AudioLine[] | undefined =
+        numericPart === 3 || numericPart === 4
+          ? (parsed.audioLines ?? [])
+              .filter((l) => l?.text)
+              .map((l) => ({
+                speaker: normalizeSpeaker(l.speaker),
+                accent: l.accent === 'UK' || l.accent === 'AU' ? l.accent : 'US',
+                text: String(l.text).trim(),
+              }))
+          : undefined;
+
+      const documents: ReadingDocument[] | undefined =
+        numericPart === 6 || numericPart === 7
+          ? (parsed.documents ?? [])
+              .filter((d) => d?.title && Array.isArray(d.paragraphs) && d.paragraphs.length > 0)
+              .map((d, dIdx) => ({
+                id: `${groupId}-doc-${dIdx}`,
+                docType: normalizeDocType(d.docType),
+                title: String(d.title).trim(),
+                meta: Array.isArray(d.meta) ? d.meta.map(String) : undefined,
+                paragraphs: d.paragraphs!.map(String),
+              }))
+          : undefined;
+
+      if ((numericPart === 3 || numericPart === 4) && (!audioLines || audioLines.length === 0)) {
+        throw new Error('Thiếu lời thoại audioLines cho bài nghe Part 3/4.');
+      }
+      if ((numericPart === 6 || numericPart === 7) && (!documents || documents.length === 0)) {
+        throw new Error('Thiếu văn bản documents cho bài đọc Part 6/7.');
+      }
+
+      groups.push({
+        id: groupId,
+        testId: 'ai-generated',
+        part: numericPart,
+        title: parsed.groupTitle?.trim() || `Cụm câu hỏi AI Part ${numericPart}`,
+        contextVi: parsed.contextVi?.trim(),
+        audioLines,
+        documents,
+        questionIds: validQuestions.map((q) => q.id),
+      });
+    }
+
+    return {
+      questions: validQuestions,
+      groups,
+      providerLabel: getActiveProviderLabel(ai),
+      noteVi: `Đã sinh mới ${validQuestions.length} câu (${effectivePart === '7-triple' ? 'Đoạn ba Part 7' : effectivePart === '7-double' ? 'Đoạn kép Part 7' : `Part ${numericPart}`}) bằng ${getActiveProviderLabel(ai)} và lưu vào kho luyện tập.`,
+    };
+  } catch (err) {
+    const errMsg = err instanceof Error ? err.message : String(err);
+    const local = generateLocalAdaptiveSet(part, count, profile, appState, questionMap, groupMap);
+    return {
+      ...local,
+      providerLabel: 'AI Cục Bộ (Fallback)',
+      noteVi: `Không sinh được từ Cloud AI (${errMsg}). Đã tự động dùng bộ thích ứng cục bộ ${local.questions.length} câu.`,
+    };
+  }
+}
+
+export async function generateVocabAiDeepDive(
+  card: VocabCard,
+  ai: AiConfig
+): Promise<{ text: string; providerLabel: string }> {
+  if (!hasActiveCloudAi(ai)) {
+    return {
+      text: buildLocalVocabDeepDive(card),
+      providerLabel: 'AI Cục Bộ',
+    };
+  }
+
+  const prompt = `Với từ vựng TOEIC "${card.term}" (${card.pos}, nghĩa: ${card.meaningVi}), hãy cung cấp ngắn gọn bằng tiếng Việt:
+1) 2 collocations hay gặp trong đề TOEIC Part 5/7
+2) 1 bẫy dễ nhầm (từ gần nghĩa hoặc sai giới từ)
+3) 1 câu ví dụ mới kèm dịch ngắn.`;
+
+  try {
+    if (ai.provider === 'gemini') {
+      const client = createGeminiClient(ai.geminiApiKey);
+      const interaction = await client.interactions.create({
+        model: ai.geminiModel,
+        input: prompt,
+        store: false,
+      });
+      const txt = interaction.output_text?.trim();
+      if (!txt) throw new Error('Empty output');
+      return { text: txt, providerLabel: `Gemini (${ai.geminiModel})` };
+    }
+    const txt = await callOpenAiCompatible(ai, [{ role: 'user', content: prompt }]);
+    return { text: txt, providerLabel: `BYOK (${ai.customModel})` };
+  } catch {
+    return {
+      text: buildLocalVocabDeepDive(card),
+      providerLabel: 'AI Cục Bộ (Fallback)',
+    };
+  }
+}

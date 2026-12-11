@@ -1,0 +1,283 @@
+export type ToeicPart = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+
+export type TrapType =
+  | 'Similar Sound'
+  | 'Indirect Answer'
+  | 'Distractor Detail'
+  | 'Inference'
+  | 'Paraphrase'
+  | 'Word Form'
+  | 'Grammar & Tense'
+  | 'Connector / Preposition'
+  | 'Collocation'
+  | 'Sentence Insertion'
+  | 'Cross-Reference'
+  | 'NOT / Detail';
+
+export type SpeakerRole = 'Narrator' | 'Man' | 'Woman' | 'Man 2' | 'Woman 2';
+
+export interface AudioLine {
+  speaker: SpeakerRole;
+  accent?: 'US' | 'UK' | 'AU';
+  text: string;
+}
+
+export interface GraphicTable {
+  kind: 'table' | 'schedule' | 'coupon' | 'chart' | 'floorplan';
+  title: string;
+  subtitle?: string;
+  headers?: string[];
+  rows?: string[][];
+  notes?: string[];
+}
+
+export interface ReadingDocument {
+  id: string;
+  docType:
+    | 'Email'
+    | 'Memo'
+    | 'Notice'
+    | 'Article'
+    | 'Text Chain'
+    | 'Invoice'
+    | 'Schedule'
+    | 'Webpage'
+    | 'Advertisement';
+  title: string;
+  meta?: string[];
+  paragraphs: string[];
+}
+
+export interface KeyVocabItem {
+  term: string;
+  meaningVi: string;
+}
+
+export type MockTestId =
+  | 'mock-1'
+  | 'mock-2'
+  | 'mock-3'
+  | 'mock-4'
+  | 'mock-5'
+  | 'mock-6'
+  | 'mock-7'
+  | 'mock-8'
+  | 'mock-triple'
+  | 'mock-full'
+  | 'mock-full-2'
+  | 'mock-200'
+  | 'mock-200-b';
+
+export type QuestionTestId =
+  | 'test-1'
+  | 'test-2'
+  | 'test-3'
+  | 'test-4'
+  | 'test-5'
+  | 'test-6'
+  | 'test-7'
+  | 'test-8'
+  | 'triple-pack'
+  | 'ai-generated'
+  | 'imported-ets';
+
+export interface Question {
+  id: string;
+  testId: QuestionTestId;
+  part: ToeicPart;
+  number: number;
+  groupId?: string;
+  sceneId?: string;
+  audioLines?: AudioLine[];
+  audioStartSec?: number;
+  audioEndSec?: number;
+  prompt: string;
+  options: string[];
+  correctIndex: number;
+  explanationVi: string;
+  trapType: TrapType;
+  trapNoteVi: string;
+  keyVocab?: KeyVocabItem[];
+}
+
+export interface QuestionGroup {
+  id: string;
+  testId: QuestionTestId;
+  part: 3 | 4 | 6 | 7;
+  title: string;
+  contextVi?: string;
+  audioLines?: AudioLine[];
+  audioStartSec?: number;
+  audioEndSec?: number;
+  graphic?: GraphicTable;
+  documents?: ReadingDocument[];
+  questionIds: string[];
+}
+
+export interface MockTestDefinition {
+  id: MockTestId;
+  title: string;
+  subtitle: string;
+  difficultyLabel: string;
+  durationMinutes: number;
+  questionIds: string[];
+}
+
+export type RunnerMode = 'exam' | 'practice';
+
+export interface TestAttempt {
+  id: string;
+  label: string;
+  sourceType: 'mock' | 'part' | 'mistakes';
+  sourceId: string;
+  mode: RunnerMode;
+  startedAt: string;
+  completedAt: string;
+  durationSeconds: number;
+  questionIds: string[];
+  answers: Record<string, number>;
+  flaggedIds: string[];
+  listeningCorrect: number;
+  listeningTotal: number;
+  readingCorrect: number;
+  readingTotal: number;
+  listeningScore: number;
+  readingScore: number;
+  totalScore: number;
+}
+
+export interface MistakeRecord {
+  questionId: string;
+  wrongCount: number;
+  lastWrongAt: string;
+  flagged: boolean;
+  mastered: boolean;
+}
+
+export type RoadmapAction =
+  | { type: 'mock'; testId: MockTestId }
+  | { type: 'part'; part: ToeicPart }
+  | { type: 'mistakes' }
+  | { type: 'vocab'; category?: string };
+
+export interface StudyDay {
+  day: number;
+  phase: 1 | 2 | 3 | 4;
+  phaseLabel: string;
+  title: string;
+  focusParts: string;
+  estimatedMinutes: number;
+  tasks: { id: string; text: string }[];
+  tipVi: string;
+  action: RoadmapAction;
+  actionLabel: string;
+}
+
+export interface VocabCard {
+  id: string;
+  category:
+    | 'Tài chính & Kế toán'
+    | 'Hợp đồng & Pháp lý'
+    | 'Vận hành & Logistics'
+    | 'Nhân sự & Quản trị'
+    | 'Marketing & Sự kiện'
+    | 'Cặp từ dễ nhầm & Collocations';
+  term: string;
+  ipa: string;
+  pos: string;
+  meaningVi: string;
+  exampleEn: string;
+  exampleVi: string;
+  toeicTipVi: string;
+}
+
+export type ThemePreference = 'system' | 'light' | 'dark';
+
+export type AiProviderMode = 'local' | 'gemini' | 'openai-compatible';
+
+export interface AiConfig {
+  provider: AiProviderMode;
+  geminiApiKey: string;
+  geminiModel: 'gemini-4-hydrogen' | 'gemini-3.5-flash-lite' | 'gemini-4-neon';
+  customBaseUrl: string;
+  customApiKey: string;
+  customModel: string;
+}
+
+export interface SrsCardState {
+  cardId: string;
+  intervalDays: number;
+  easeFactor: number;
+  reps: number;
+  dueAt: string;
+  lastQuality: 1 | 2 | 3 | 4;
+}
+
+export interface AiChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  createdAt: string;
+  providerLabel?: string;
+  contextQuestionId?: string;
+}
+
+export interface UserSettings {
+  targetScore: number;
+  examDate: string;
+  defaultSpeed: 0.85 | 1 | 1.15;
+  strictAudioInExam: boolean;
+  theme: ThemePreference;
+  ai: AiConfig;
+}
+
+export interface ImportedExam {
+  id: string;
+  title: string;
+  subtitle: string;
+  createdAt: string;
+  durationMinutes: number;
+  questionIds: string[];
+  audioMediaId?: string;
+  audioFileName?: string;
+  pdfMediaId?: string;
+  pdfFileName?: string;
+  kind: 'answer-sheet' | 'json-full';
+}
+
+export interface SessionDraft {
+  session: {
+    label: string;
+    sourceType: 'mock' | 'part' | 'mistakes';
+    sourceId: string;
+    mode: RunnerMode;
+    durationMinutes: number;
+    questionIds: string[];
+    importedExamId?: string;
+    audioMediaId?: string;
+    audioFileName?: string;
+    pdfMediaId?: string;
+    pdfFileName?: string;
+  };
+  currentIndex: number;
+  answers: Record<string, number>;
+  flaggedIds: string[];
+  eliminated: Record<string, number[]>;
+  remainingSeconds: number;
+  elapsedSeconds: number;
+  startedAt: string;
+  savedAt: string;
+}
+
+export interface AppState {
+  settings: UserSettings;
+  attempts: TestAttempt[];
+  mistakes: Record<string, MistakeRecord>;
+  completedTaskIds: string[];
+  masteredVocabIds: string[];
+  customQuestions: Question[];
+  customGroups: QuestionGroup[];
+  importedExams: ImportedExam[];
+  vocabSrs: Record<string, SrsCardState>;
+  aiChatHistory: AiChatMessage[];
+}

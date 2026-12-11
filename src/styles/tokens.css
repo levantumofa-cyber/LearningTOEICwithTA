@@ -1,0 +1,60 @@
+:root {
+  color-scheme: light dark;
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Surfaces */
+  --bg-page: light-dark(#f4f6fb, #090e1a);
+  --bg-surface: light-dark(#ffffff, #111827);
+  --bg-elevated: light-dark(#ffffff, #182235);
+  --bg-subtle: light-dark(#eef2f9, #1b253a);
+  --bg-muted: light-dark(#e2e8f0, #25324a);
+
+  /* Text */
+  --text-primary: light-dark(#0f172a, #f1f5f9);
+  --text-secondary: light-dark(#334155, #cbd5e1);
+  --text-muted: light-dark(#64748b, #94a3b8);
+
+  /* Borders */
+  --border: light-dark(#dde3ee, #26334d);
+  --border-strong: light-dark(#c3cde0, #384a6b);
+
+  /* Brand & Accents (High contrast >= 4.5:1 on surfaces) */
+  --brand: light-dark(#1d4ed8, #60a5fa);
+  --brand-hover: light-dark(#1e40af, #93c5fd);
+  --brand-soft: light-dark(#dbeafe, rgb(59 130 246 / 0.16));
+  --brand-on: light-dark(#ffffff, #091326);
+
+  --accent-indigo: light-dark(#4338ca, #818cf8);
+  --accent-indigo-soft: light-dark(#e0e7ff, rgb(129 140 248 / 0.16));
+
+  --amber: light-dark(#b45309, #fbbf24);
+  --amber-soft: light-dark(#fef3c7, rgb(251 191 36 / 0.16));
+
+  --success: light-dark(#047857, #34d399);
+  --success-soft: light-dark(#d1fae5, rgb(52 211 153 / 0.16));
+
+  --danger: light-dark(#b91c1c, #f87171);
+  --danger-soft: light-dark(#fee2e2, rgb(248 113 113 / 0.16));
+
+  /* Shadows */
+  --shadow-sm: light-dark(0 1px 2px rgb(15 23 42 / 0.05), 0 1px 2px rgb(0 0 0 / 0.35));
+  --shadow-md: light-dark(0 6px 20px -4px rgb(15 23 42 / 0.08), 0 8px 24px -4px rgb(0 0 0 / 0.45));
+  --shadow-lg: light-dark(0 18px 40px -12px rgb(15 23 42 / 0.16), 0 20px 44px -12px rgb(0 0 0 / 0.65));
+
+  /* Radii */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-full: 9999px;
+}
