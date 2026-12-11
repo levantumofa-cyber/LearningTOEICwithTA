@@ -206,6 +206,98 @@
   gap: 0.5rem;
 }
 
+.cloud-sync-card {
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.cloud-sync-header {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-inline-size: 0;
+}
+
+.cloud-avatar {
+  inline-size: 1.8rem;
+  block-size: 1.8rem;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+}
+
+.cloud-avatar-fallback {
+  inline-size: 1.8rem;
+  block-size: 1.8rem;
+  border-radius: var(--radius-full);
+  background: var(--brand-soft);
+  color: var(--brand);
+  display: grid;
+  place-items: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.cloud-user-meta {
+  min-inline-size: 0;
+  flex: 1;
+}
+
+.cloud-user-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cloud-status-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.cloud-dot {
+  inline-size: 0.45rem;
+  block-size: 0.45rem;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.cloud-dot-synced {
+  background-color: var(--success);
+}
+
+.cloud-dot-syncing {
+  background-color: var(--brand);
+}
+
+.cloud-dot-error {
+  background-color: var(--danger);
+}
+
+.cloud-sync-actions {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.cloud-sync-actions .btn {
+  flex: 1;
+  justify-content: center;
+  padding: 0.32rem 0.5rem;
+  font-size: 0.75rem;
+}
+
 /* ==========================================================================
    PAGE HEADERS, KPI GRIDS & CARDS
    ========================================================================== */

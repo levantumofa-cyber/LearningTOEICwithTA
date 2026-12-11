@@ -60,7 +60,7 @@ export function createInitialAppState(): AppState {
   };
 }
 
-function mergeAppState(parsed: Partial<AppState>, fallback: AppState): AppState {
+export function mergeAppState(parsed: Partial<AppState>, fallback: AppState): AppState {
   return {
     settings: {
       ...fallback.settings,

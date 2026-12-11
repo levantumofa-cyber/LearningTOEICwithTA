@@ -1,4 +1,23 @@
 {
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "TOEIC Sprint 14",
+        "supportEmail": "levantu.mofa@gmail.com",
+        "authorizedRedirectUris": [
+          "https://toeic-sprint-14-lvt.firebaseapp.com/__/auth/handler",
+          "https://toeic-sprint-14-lvt.web.app/__/auth/handler",
+          "http://localhost:5173"
+        ]
+      }
+    }
+  },
+  "firestore": {
+    "database": "(default)",
+    "location": "asia-southeast1",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
   "hosting": {
     "public": "dist",
     "ignore": [

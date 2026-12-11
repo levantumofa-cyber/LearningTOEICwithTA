@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bot, Download, Eye, EyeOff, Monitor, Moon, RotateCcw, Sparkles, Sun, Upload, X } from 'lucide-react';
+import { Bot, Cloud, Download, Eye, EyeOff, LogOut, Monitor, Moon, RefreshCw, RotateCcw, Sparkles, Sun, Upload, X } from 'lucide-react';
 import type { AiConfig, AiProviderMode, AppState, ThemePreference, UserSettings } from '../types/toeic';
 import { testAiConnection } from '../utils/aiClient';
+import type { CloudSyncStatus, CloudUserInfo } from '../utils/cloudSync';
 import { exportProgressJson, parseImportedProgress } from '../utils/storage';
 
 interface SettingsDialogProps {
@@ -11,6 +12,13 @@ interface SettingsDialogProps {
   onUpdateSettings: (next: Partial<UserSettings>) => void;
   onImportState: (nextState: AppState) => void;
   onResetAll: () => void;
+  cloudUser: CloudUserInfo | null;
+  cloudSyncStatus: CloudSyncStatus;
+  cloudError: string | null;
+  lastSyncedAt: string | null;
+  onSignInGoogle: () => void;
+  onSignOutCloud: () => void;
+  onManualSync: () => void;
 }
 
 export const SettingsDialog: React.FC<SettingsDialogProps> = ({
@@ -20,6 +28,13 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
   onUpdateSettings,
   onImportState,
   onResetAll,
+  cloudUser,
+  cloudSyncStatus,
+  cloudError,
+  lastSyncedAt,
+  onSignInGoogle,
+  onSignOutCloud,
+  onManualSync,
 }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -379,6 +394,77 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
             >
               {aiTestResult.message}
             </p>
+          )}
+        </div>
+
+        <div className="field-group" style={{ paddingBlockStart: '0.5rem', borderBlockStart: '1px solid var(--border)' }}>
+          <span className="field-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+            <Cloud size={15} />
+            Đồng bộ dữ liệu đám mây (Firebase Cloud Sync)
+          </span>
+          {cloudUser ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', padding: '0.75rem', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
+              <div style={{ fontSize: '0.86rem' }}>
+                Đang đăng nhập: <strong>{cloudUser.displayName || cloudUser.email}</strong>
+                {cloudUser.displayName && cloudUser.email ? ` (${cloudUser.email})` : ''}
+              </div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                Trạng thái:{' '}
+                <strong style={{ color: cloudSyncStatus === 'error' ? 'var(--danger)' : 'var(--success)' }}>
+                  {cloudSyncStatus === 'syncing'
+                    ? 'Đang đồng bộ...'
+                    : cloudSyncStatus === 'error'
+                      ? 'Lỗi đồng bộ'
+                      : 'Tự động đồng bộ real-time'}
+                </strong>
+                {lastSyncedAt && ` • Lần cuối: ${new Date(lastSyncedAt).toLocaleTimeString('vi-VN')}`}
+              </div>
+              {cloudError && (
+                <p role="alert" style={{ fontSize: '0.8rem', color: 'var(--danger)' }}>
+                  {cloudError}
+                </p>
+              )}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={onManualSync}
+                  disabled={cloudSyncStatus === 'syncing'}
+                >
+                  <RefreshCw size={14} />
+                  Đồng bộ ngay
+                </button>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={onSignOutCloud}>
+                  <LogOut size={14} />
+                  Đăng xuất
+                </button>
+              </div>
+              <p style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                Điểm thi, lộ trình 14 ngày, sổ lỗi sai, từ vựng SRS và bài làm dở tự động đồng bộ giữa mọi thiết bị. API key AI và file MP3/PDF vẫn giữ cục bộ trên từng máy.
+              </p>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                Đăng nhập Google để tự động lưu và đồng bộ tiến độ học giữa máy tính và điện thoại.
+              </p>
+              <div>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={onSignInGoogle}
+                  disabled={cloudSyncStatus === 'syncing'}
+                >
+                  <Cloud size={15} />
+                  {cloudSyncStatus === 'syncing' ? 'Đang kết nối...' : 'Đăng nhập bằng Google'}
+                </button>
+              </div>
+              {cloudError && (
+                <p role="alert" style={{ fontSize: '0.8rem', color: 'var(--danger)' }}>
+                  {cloudError}
+                </p>
+              )}
+            </div>
           )}
         </div>
 

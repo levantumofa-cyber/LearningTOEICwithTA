@@ -4,12 +4,17 @@ import {
   BookOpen,
   CalendarDays,
   ClipboardCheck,
+  Cloud,
+  CloudOff,
   LayoutDashboard,
+  LogOut,
   Menu,
+  RefreshCw,
   Settings,
   Sparkles,
   X,
 } from 'lucide-react';
+import type { CloudSyncStatus, CloudUserInfo } from '../utils/cloudSync';
 
 export type NavSection = 'dashboard' | 'roadmap' | 'exams' | 'mistakes' | 'vocab' | 'ai';
 
@@ -23,6 +28,12 @@ interface SidebarProps {
   aiModeBadge: string;
   mobileOpen: boolean;
   onToggleMobile: () => void;
+  cloudUser: CloudUserInfo | null;
+  cloudSyncStatus: CloudSyncStatus;
+  cloudError: string | null;
+  onSignInGoogle: () => void;
+  onSignOutCloud: () => void;
+  onManualSync: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -35,6 +46,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
   aiModeBadge,
   mobileOpen,
   onToggleMobile,
+  cloudUser,
+  cloudSyncStatus,
+  cloudError,
+  onSignInGoogle,
+  onSignOutCloud,
+  onManualSync,
 }) => {
   const navItems: { id: NavSection; label: string; icon: React.ReactNode; badge?: string | number }[] = [
     { id: 'dashboard', label: 'Tổng quan tiến độ', icon: <LayoutDashboard size={18} /> },
@@ -126,6 +143,93 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </nav>
 
         <div className="sidebar-footer">
+          <div className="cloud-sync-card">
+            {cloudUser ? (
+              <>
+                <div className="cloud-sync-header">
+                  {cloudUser.photoURL ? (
+                    <img
+                      src={cloudUser.photoURL}
+                      alt=""
+                      className="cloud-avatar"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <div className="cloud-avatar-fallback" aria-hidden="true">
+                      {(cloudUser.displayName || cloudUser.email || 'U').slice(0, 1).toUpperCase()}
+                    </div>
+                  )}
+                  <div className="cloud-user-meta">
+                    <div className="cloud-user-name" title={cloudUser.email || undefined}>
+                      {cloudUser.displayName || cloudUser.email || 'Tài khoản Google'}
+                    </div>
+                    <div className="cloud-status-row" title={cloudError || undefined}>
+                      <span
+                        className={`cloud-dot ${
+                          cloudSyncStatus === 'synced'
+                            ? 'cloud-dot-synced'
+                            : cloudSyncStatus === 'error'
+                              ? 'cloud-dot-error'
+                              : 'cloud-dot-syncing'
+                        }`}
+                      />
+                      <span>
+                        {cloudSyncStatus === 'syncing'
+                          ? 'Đang đồng bộ...'
+                          : cloudSyncStatus === 'error'
+                            ? 'Lỗi đồng bộ'
+                            : 'Đã đồng bộ Cloud'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div className="cloud-sync-actions">
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={onManualSync}
+                    disabled={cloudSyncStatus === 'syncing'}
+                    title="Đồng bộ tiến độ ngay"
+                  >
+                    <RefreshCw size={13} />
+                    Đồng bộ
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={onSignOutCloud}
+                    title="Đăng xuất tài khoản Google"
+                  >
+                    <LogOut size={13} />
+                    Thoát
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="cloud-status-row" style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>
+                  {cloudSyncStatus === 'error' ? <CloudOff size={14} /> : <Cloud size={14} />}
+                  <span>Đồng bộ tiến độ đa thiết bị</span>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  style={{ inlineSize: '100%', justifyContent: 'center' }}
+                  onClick={onSignInGoogle}
+                  disabled={cloudSyncStatus === 'syncing'}
+                >
+                  <Cloud size={14} />
+                  {cloudSyncStatus === 'syncing' ? 'Đang kết nối...' : 'Đăng nhập Google'}
+                </button>
+                {cloudError && (
+                  <p style={{ fontSize: '0.72rem', color: 'var(--danger)', lineHeight: 1.3 }}>
+                    {cloudError}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
+
           <button
             type="button"
             className="nav-btn"

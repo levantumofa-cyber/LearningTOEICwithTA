@@ -1,0 +1,358 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — TOEIC Sprint 14 (toeic-sprint-14-lvt)
+// ===============================================================
+//
+// Database: (default) — Cloud Firestore Standard edition
+// Note: Parent documents at /users/{userId} are virtual (not stored);
+// user ownership is enforced directly via the {userId} path segment
+// matched against request.auth.uid.
+//
+// Collection: /users/{userId}/sync
+// Allowed Document IDs: strictly 'state' or 'draft'
+//
+// 1. Document: /users/{userId}/sync/state
+//    Top-level fields (strict schema, no extra keys):
+//      - schemaVersion: int (required, immutable, == 1)
+//      - updatedAt: string (required, ISO 8601 date string, 19..40 chars)
+//          Note: Client-generated ISO string to support offline-first sync;
+//          regex validates format only, not logical calendar validity.
+//      - updatedByDevice: string (required, 1..128 chars) - device identifier
+//      - state: map (required) - AppState snapshot with exact keys:
+//          - settings: map (required) - UserSettings:
+//              - targetScore: number (0..990)
+//              - examDate: string (0..32 chars, empty or YYYY-MM-DD...)
+//              - defaultSpeed: number (0.5..2)
+//              - strictAudioInExam: bool
+//              - theme: string ('system' | 'light' | 'dark')
+//              - ai: map (allowed keys: provider, geminiApiKey, geminiModel,
+//                         customBaseUrl, customApiKey, customModel;
+//                         provider required in ['local', 'gemini', 'openai-compatible'];
+//                         all optional string fields <= 512 chars)
+//          - attempts: list (required, <= 500 items)
+//          - mistakes: map (required, <= 5000 entries)
+//          - completedTaskIds: list (required, <= 500 items)
+//          - masteredVocabIds: list (required, <= 5000 items)
+//          - customQuestions: list (required, <= 2000 items)
+//          - customGroups: list (required, <= 1000 items)
+//          - importedExams: list (required, <= 100 items)
+//          - vocabSrs: map (required, <= 5000 entries)
+//          - aiChatHistory: list (required, <= 500 items)
+//
+// 2. Document: /users/{userId}/sync/draft
+//    Top-level fields (strict schema, no extra keys):
+//      - schemaVersion: int (required, immutable, == 1)
+//      - updatedAt: string (required, ISO 8601 date string, 19..40 chars)
+//      - updatedByDevice: string (required, 1..128 chars) - device identifier
+//      - draft: map | null (required) - null when cleared, or SessionDraft map:
+//          - session: map (required) - ActiveSessionConfig:
+//              - label: string (1..200 chars)
+//              - sourceType: string ('mock' | 'part' | 'mistakes')
+//              - sourceId: string (1..128 chars)
+//              - mode: string ('exam' | 'practice')
+//              - durationMinutes: number (0..1440)
+//              - questionIds: list (<= 2000 items)
+//              - importedExamId?: string | null (<= 256 chars)
+//              - audioMediaId?: string | null (<= 256 chars)
+//              - audioFileName?: string | null (<= 256 chars)
+//              - pdfMediaId?: string | null (<= 256 chars)
+//              - pdfFileName?: string | null (<= 256 chars)
+//          - currentIndex: int (0..2000)
+//          - answers: map (<= 2000 entries)
+//          - flaggedIds: list (<= 2000 items)
+//          - eliminated: map (<= 2000 entries)
+//          - remainingSeconds: number (0..86400)
+//          - elapsedSeconds: number (0..864000)
+//          - startedAt: string (ISO 8601 date string, 19..40 chars)
+//          - savedAt: string (ISO 8601 date string, 19..40 chars)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the path scoped by userId
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check that the document contains all required top-level fields
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Check that the document contains only allowed top-level fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Ensure specified immutable fields are not modified on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate bounded non-empty string value
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Validate optional (or null) string field within a map
+    function isValidOptionalNullableString(mapData, field, maxLen) {
+      return !(field in mapData) ||
+        mapData[field] == null ||
+        (mapData[field] is string && mapData[field].size() <= maxLen);
+    }
+
+    // Validate ISO 8601 date string format (YYYY-MM-DDTHH:MM:SS...Z?) with length bounds
+    // Note: Validates format only, not logical calendar date values.
+    function isValidDateString(dateStr) {
+      return isBoundedString(dateStr, 19, 40) &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    // Validate list type and maximum size bound
+    function isValidList(listData, maxSize) {
+      return listData is list && listData.size() <= maxSize;
+    }
+
+    // Validate map type and maximum entry count
+    function isValidBoundedMap(mapData, maxSize) {
+      return mapData is map && mapData.size() <= maxSize;
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidSyncDocId(docId) {
+      return docId in ['state', 'draft'];
+    }
+
+    function isValidSyncMetadata(data) {
+      return data.schemaVersion is int &&
+        data.schemaVersion == 1 &&
+        isValidDateString(data.updatedAt) &&
+        isBoundedString(data.updatedByDevice, 1, 128);
+    }
+
+    function isValidAiConfig(ai) {
+      return ai is map &&
+        ai.keys().hasOnly([
+          'provider',
+          'geminiApiKey',
+          'geminiModel',
+          'customBaseUrl',
+          'customApiKey',
+          'customModel'
+        ]) &&
+        ai.keys().hasAll(['provider']) &&
+        ai.provider in ['local', 'gemini', 'openai-compatible'] &&
+        isValidOptionalNullableString(ai, 'geminiApiKey', 256) &&
+        isValidOptionalNullableString(ai, 'geminiModel', 128) &&
+        isValidOptionalNullableString(ai, 'customBaseUrl', 512) &&
+        isValidOptionalNullableString(ai, 'customApiKey', 256) &&
+        isValidOptionalNullableString(ai, 'customModel', 128);
+    }
+
+    function isValidSettings(settings) {
+      return settings is map &&
+        settings.keys().hasOnly([
+          'targetScore',
+          'examDate',
+          'defaultSpeed',
+          'strictAudioInExam',
+          'theme',
+          'ai'
+        ]) &&
+        settings.keys().hasAll([
+          'targetScore',
+          'examDate',
+          'defaultSpeed',
+          'strictAudioInExam',
+          'theme',
+          'ai'
+        ]) &&
+        settings.targetScore is number &&
+        settings.targetScore >= 0 &&
+        settings.targetScore <= 990 &&
+        settings.examDate is string &&
+        settings.examDate.size() <= 32 &&
+        (settings.examDate == '' || settings.examDate.matches("^\\d{4}-\\d{2}-\\d{2}.*$")) &&
+        settings.defaultSpeed is number &&
+        settings.defaultSpeed >= 0.5 &&
+        settings.defaultSpeed <= 2 &&
+        settings.strictAudioInExam is bool &&
+        settings.theme in ['system', 'light', 'dark'] &&
+        isValidAiConfig(settings.ai);
+    }
+
+    function isValidAppState(state) {
+      return state is map &&
+        state.keys().hasOnly([
+          'settings',
+          'attempts',
+          'mistakes',
+          'completedTaskIds',
+          'masteredVocabIds',
+          'customQuestions',
+          'customGroups',
+          'importedExams',
+          'vocabSrs',
+          'aiChatHistory'
+        ]) &&
+        state.keys().hasAll([
+          'settings',
+          'attempts',
+          'mistakes',
+          'completedTaskIds',
+          'masteredVocabIds',
+          'customQuestions',
+          'customGroups',
+          'importedExams',
+          'vocabSrs',
+          'aiChatHistory'
+        ]) &&
+        isValidSettings(state.settings) &&
+        isValidList(state.attempts, 500) &&
+        isValidBoundedMap(state.mistakes, 5000) &&
+        isValidList(state.completedTaskIds, 500) &&
+        isValidList(state.masteredVocabIds, 5000) &&
+        isValidList(state.customQuestions, 2000) &&
+        isValidList(state.customGroups, 1000) &&
+        isValidList(state.importedExams, 100) &&
+        isValidBoundedMap(state.vocabSrs, 5000) &&
+        isValidList(state.aiChatHistory, 500);
+    }
+
+    function isValidStateSyncDoc(data) {
+      return hasOnlyAllowedFields(['schemaVersion', 'updatedAt', 'updatedByDevice', 'state']) &&
+        hasRequiredFields(['schemaVersion', 'updatedAt', 'updatedByDevice', 'state']) &&
+        isValidSyncMetadata(data) &&
+        isValidAppState(data.state);
+    }
+
+    function isValidDraftSession(session) {
+      return session is map &&
+        session.keys().hasOnly([
+          'label',
+          'sourceType',
+          'sourceId',
+          'mode',
+          'durationMinutes',
+          'questionIds',
+          'importedExamId',
+          'audioMediaId',
+          'audioFileName',
+          'pdfMediaId',
+          'pdfFileName'
+        ]) &&
+        session.keys().hasAll([
+          'label',
+          'sourceType',
+          'sourceId',
+          'mode',
+          'durationMinutes',
+          'questionIds'
+        ]) &&
+        isBoundedString(session.label, 1, 200) &&
+        session.sourceType in ['mock', 'part', 'mistakes'] &&
+        isBoundedString(session.sourceId, 1, 128) &&
+        session.mode in ['exam', 'practice'] &&
+        session.durationMinutes is number &&
+        session.durationMinutes >= 0 &&
+        session.durationMinutes <= 1440 &&
+        isValidList(session.questionIds, 2000) &&
+        isValidOptionalNullableString(session, 'importedExamId', 256) &&
+        isValidOptionalNullableString(session, 'audioMediaId', 256) &&
+        isValidOptionalNullableString(session, 'audioFileName', 256) &&
+        isValidOptionalNullableString(session, 'pdfMediaId', 256) &&
+        isValidOptionalNullableString(session, 'pdfFileName', 256);
+    }
+
+    function isValidSessionDraft(draft) {
+      return draft is map &&
+        draft.keys().hasOnly([
+          'session',
+          'currentIndex',
+          'answers',
+          'flaggedIds',
+          'eliminated',
+          'remainingSeconds',
+          'elapsedSeconds',
+          'startedAt',
+          'savedAt'
+        ]) &&
+        draft.keys().hasAll([
+          'session',
+          'currentIndex',
+          'answers',
+          'flaggedIds',
+          'eliminated',
+          'remainingSeconds',
+          'elapsedSeconds',
+          'startedAt',
+          'savedAt'
+        ]) &&
+        isValidDraftSession(draft.session) &&
+        draft.currentIndex is int &&
+        draft.currentIndex >= 0 &&
+        draft.currentIndex <= 2000 &&
+        isValidBoundedMap(draft.answers, 2000) &&
+        isValidList(draft.flaggedIds, 2000) &&
+        isValidBoundedMap(draft.eliminated, 2000) &&
+        draft.remainingSeconds is number &&
+        draft.remainingSeconds >= 0 &&
+        draft.remainingSeconds <= 86400 &&
+        draft.elapsedSeconds is number &&
+        draft.elapsedSeconds >= 0 &&
+        draft.elapsedSeconds <= 864000 &&
+        isValidDateString(draft.startedAt) &&
+        isValidDateString(draft.savedAt);
+    }
+
+    function isValidDraftSyncDoc(data) {
+      return hasOnlyAllowedFields(['schemaVersion', 'updatedAt', 'updatedByDevice', 'draft']) &&
+        hasRequiredFields(['schemaVersion', 'updatedAt', 'updatedByDevice', 'draft']) &&
+        isValidSyncMetadata(data) &&
+        (data.draft == null || isValidSessionDraft(data.draft));
+    }
+
+    function isValidSyncDocument(docId, data) {
+      return (docId == 'state' && isValidStateSyncDoc(data)) ||
+        (docId == 'draft' && isValidDraftSyncDoc(data));
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Per-user private cloud sync documents: /users/{userId}/sync/state and /users/{userId}/sync/draft
+    match /users/{userId}/sync/{docId} {
+      allow read: if isOwner(userId) && isValidSyncDocId(docId);
+
+      allow create: if isOwner(userId) &&
+        isValidSyncDocument(docId, request.resource.data);
+
+      allow update: if isOwner(userId) &&
+        isValidSyncDocument(docId, request.resource.data) &&
+        areImmutableFieldsUnchanged(['schemaVersion']);
+
+      allow delete: if isOwner(userId) && isValidSyncDocId(docId);
+    }
+
+    // Default deny all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

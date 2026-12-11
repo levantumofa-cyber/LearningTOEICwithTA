@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AiHubView, type AiHubSubTab } from './components/AiHubView';
 import { DashboardView } from './components/DashboardView';
 import { ExamLobbyView } from './components/ExamLobbyView';
@@ -25,6 +25,17 @@ import type {
   UserSettings,
 } from './types/toeic';
 import { hasActiveCloudAi } from './utils/aiClient';
+import {
+  performInitialCloudSync,
+  pushDraftToCloud,
+  pushStateToCloud,
+  signInWithGoogle,
+  signOutFromCloud,
+  subscribeAuth,
+  subscribeCloudUpdates,
+  type CloudSyncStatus,
+  type CloudUserInfo,
+} from './utils/cloudSync';
 import { deleteMediaFile } from './utils/mediaStore';
 import { reviewSrsCard } from './utils/srs';
 import {
@@ -35,6 +46,7 @@ import {
   loadAppState,
   loadSessionDraft,
   saveAppState,
+  saveSessionDraft,
 } from './utils/storage';
 
 export function App() {
@@ -49,6 +61,19 @@ export function App() {
   const [vocabCategoryPreset, setVocabCategoryPreset] = useState<string | undefined>(undefined);
   const [aiSubTab, setAiSubTab] = useState<AiHubSubTab>('tutor');
   const [aiContextQuestionId, setAiContextQuestionId] = useState<string | null>(null);
+  const [cloudUser, setCloudUser] = useState<CloudUserInfo | null>(null);
+  const [cloudSyncStatus, setCloudSyncStatus] = useState<CloudSyncStatus>('signed-out');
+  const [cloudError, setCloudError] = useState<string | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+
+  const appStateRef = useRef<AppState>(appState);
+  const savedDraftRef = useRef<SessionDraft | null>(savedDraft);
+  const cloudReadyRef = useRef(false);
+  const skipNextStatePushRef = useRef(false);
+  const skipNextDraftPushRef = useRef(false);
+
+  appStateRef.current = appState;
+  savedDraftRef.current = savedDraft;
 
   const questionMap = useMemo(
     () => buildQuestionMap(appState.customQuestions),
@@ -64,6 +89,178 @@ export function App() {
   useEffect(() => {
     saveAppState(appState);
   }, [appState]);
+
+  // Listen to Firebase Auth state
+  useEffect(() => {
+    return subscribeAuth((user) => {
+      setCloudUser(user);
+      if (!user) {
+        cloudReadyRef.current = false;
+        setCloudSyncStatus('signed-out');
+        setCloudError(null);
+      }
+    });
+  }, []);
+
+  // Perform initial merge/sync and attach real-time Firestore listeners when signed in
+  useEffect(() => {
+    if (!cloudUser) return;
+    let active = true;
+    let unsubscribeRemote: (() => void) | null = null;
+    cloudReadyRef.current = false;
+    setCloudSyncStatus('syncing');
+    setCloudError(null);
+
+    performInitialCloudSync(cloudUser.uid, appStateRef.current, savedDraftRef.current)
+      .then(({ state: syncedState, draft: syncedDraft, syncedAt }) => {
+        if (!active) return;
+
+        skipNextStatePushRef.current = true;
+        setAppState(syncedState);
+        saveAppState(syncedState);
+        applyColorScheme(syncedState.settings.theme);
+
+        skipNextDraftPushRef.current = true;
+        setSavedDraft(syncedDraft);
+        if (syncedDraft) {
+          saveSessionDraft(syncedDraft);
+        } else {
+          clearSessionDraft();
+        }
+
+        cloudReadyRef.current = true;
+        setLastSyncedAt(syncedAt);
+        setCloudSyncStatus('synced');
+
+        unsubscribeRemote = subscribeCloudUpdates(cloudUser.uid, {
+          getLocalState: () => appStateRef.current,
+          onRemoteState: (remoteState, updatedAt) => {
+            if (!active) return;
+            skipNextStatePushRef.current = true;
+            setAppState(remoteState);
+            saveAppState(remoteState);
+            applyColorScheme(remoteState.settings.theme);
+            setLastSyncedAt(updatedAt);
+            setCloudSyncStatus('synced');
+          },
+          onRemoteDraft: (remoteDraft, updatedAt) => {
+            if (!active) return;
+            skipNextDraftPushRef.current = true;
+            setSavedDraft(remoteDraft);
+            if (remoteDraft) {
+              saveSessionDraft(remoteDraft);
+            } else {
+              clearSessionDraft();
+            }
+            setLastSyncedAt(updatedAt);
+            setCloudSyncStatus('synced');
+          },
+          onError: (msg) => {
+            if (!active) return;
+            setCloudError(msg);
+            setCloudSyncStatus('error');
+          },
+        });
+      })
+      .catch((err) => {
+        if (!active) return;
+        setCloudError(err instanceof Error ? err.message : 'Không thể đồng bộ dữ liệu từ cloud.');
+        setCloudSyncStatus('error');
+      });
+
+    return () => {
+      active = false;
+      cloudReadyRef.current = false;
+      if (unsubscribeRemote) unsubscribeRemote();
+    };
+  }, [cloudUser]);
+
+  // Debounced auto-push of appState to Firestore
+  useEffect(() => {
+    if (!cloudUser || !cloudReadyRef.current) return;
+    if (skipNextStatePushRef.current) {
+      skipNextStatePushRef.current = false;
+      return;
+    }
+
+    const uid = cloudUser.uid;
+    const timer = window.setTimeout(() => {
+      setCloudSyncStatus('syncing');
+      pushStateToCloud(uid, appState)
+        .then((ts) => {
+          setLastSyncedAt(ts);
+          setCloudError(null);
+          setCloudSyncStatus('synced');
+        })
+        .catch((err) => {
+          setCloudError(err instanceof Error ? err.message : 'Lỗi lưu tiến độ lên cloud.');
+          setCloudSyncStatus('error');
+        });
+    }, 800);
+
+    return () => window.clearTimeout(timer);
+  }, [appState, cloudUser]);
+
+  // Debounced auto-push of savedDraft to Firestore
+  useEffect(() => {
+    if (!cloudUser || !cloudReadyRef.current) return;
+    if (skipNextDraftPushRef.current) {
+      skipNextDraftPushRef.current = false;
+      return;
+    }
+
+    const uid = cloudUser.uid;
+    const timer = window.setTimeout(() => {
+      pushDraftToCloud(uid, savedDraft)
+        .then((ts) => {
+          setLastSyncedAt(ts);
+          setCloudError(null);
+        })
+        .catch((err) => {
+          setCloudError(err instanceof Error ? err.message : 'Lỗi đồng bộ bài làm dở lên cloud.');
+          setCloudSyncStatus('error');
+        });
+    }, 1000);
+
+    return () => window.clearTimeout(timer);
+  }, [savedDraft, cloudUser]);
+
+  const handleSignInGoogle = useCallback(async () => {
+    setCloudError(null);
+    setCloudSyncStatus('syncing');
+    try {
+      await signInWithGoogle();
+    } catch (err) {
+      setCloudError(err instanceof Error ? err.message : 'Đăng nhập Google thất bại.');
+      setCloudSyncStatus('error');
+    }
+  }, []);
+
+  const handleSignOutCloud = useCallback(async () => {
+    try {
+      await signOutFromCloud();
+    } catch (err) {
+      setCloudError(err instanceof Error ? err.message : 'Lỗi khi đăng xuất.');
+      setCloudSyncStatus('error');
+    }
+  }, []);
+
+  const handleManualSync = useCallback(async () => {
+    if (!cloudUser) return;
+    setCloudSyncStatus('syncing');
+    setCloudError(null);
+    try {
+      const [ts] = await Promise.all([
+        pushStateToCloud(cloudUser.uid, appStateRef.current),
+        pushDraftToCloud(cloudUser.uid, savedDraftRef.current),
+      ]);
+      setLastSyncedAt(ts);
+      setCloudSyncStatus('synced');
+    } catch (err) {
+      setCloudError(err instanceof Error ? err.message : 'Không thể đồng bộ lên cloud.');
+      setCloudSyncStatus('error');
+    }
+  }, [cloudUser]);
 
   // Sync <meta name="color-scheme"> + cross-tab storage listener (Modern Web Guidance)
   useEffect(() => {
@@ -362,6 +559,12 @@ export function App() {
         aiModeBadge={aiModeBadge}
         mobileOpen={mobileMenuOpen}
         onToggleMobile={() => setMobileMenuOpen((v) => !v)}
+        cloudUser={cloudUser}
+        cloudSyncStatus={cloudSyncStatus}
+        cloudError={cloudError}
+        onSignInGoogle={handleSignInGoogle}
+        onSignOutCloud={handleSignOutCloud}
+        onManualSync={handleManualSync}
       />
 
       <main className="app-main">
@@ -501,6 +704,13 @@ export function App() {
           setAppState(fresh);
           applyColorScheme(fresh.settings.theme);
         }}
+        cloudUser={cloudUser}
+        cloudSyncStatus={cloudSyncStatus}
+        cloudError={cloudError}
+        lastSyncedAt={lastSyncedAt}
+        onSignInGoogle={handleSignInGoogle}
+        onSignOutCloud={handleSignOutCloud}
+        onManualSync={handleManualSync}
       />
     </div>
   );

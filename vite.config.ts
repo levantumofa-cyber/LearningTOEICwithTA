@@ -8,6 +8,7 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
+            if (id.includes('firebase')) return 'vendor-firebase';
             if (id.includes('@google/genai')) return 'vendor-genai';
             if (id.includes('lucide-react')) return 'vendor-icons';
             return 'vendor-react';

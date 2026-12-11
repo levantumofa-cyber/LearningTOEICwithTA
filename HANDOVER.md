@@ -1,14 +1,16 @@
 # HANDOVER — Bàn giao trạng thái dự án
 
 - **Dự án:** TOEIC Sprint 14 — App luyện thi TOEIC L&R 14 ngày (React + Vite, chạy 100% trên trình duyệt)
-- **Cập nhật lần cuối:** 2026-12-11 09:50 +07
-- **Máy nguồn / Môi trường:** Windows PC — PowerShell 5.1 • Node v26.13.1 • npm 11.20.0 • Vite 6.4.6 • React 19 • TypeScript 5.8 • `@google/genai` ^3.9.0
+- **Cập nhật lần cuối:** 2026-12-11 11:00 +07
+- **Máy nguồn / Môi trường:** Windows PC — PowerShell 5.1 • Node v26.15.0 (dùng Node 22 cho `firebase-tools`) • Vite 6.4.6 • React 19 • TypeScript 5.8 • `@google/genai` ^3.9.0 • `firebase` (Modular Web SDK)
 - **Nhánh / Commit Git:** `main` — remote `origin` = https://github.com/levantumofa-cyber/LearningTOEICwithTA
-- **Bản web đang chạy:** https://toeic-sprint-14-lvt.web.app (Firebase Hosting, project `toeic-sprint-14-lvt`, tài khoản `levantu.mofa@gmail.com`)
+- **Bản web đang chạy:** https://toeic-sprint-14-lvt.web.app (Firebase Hosting + Auth + Cloud Firestore, project `toeic-sprint-14-lvt`, tài khoản `levantu.mofa@gmail.com`)
 
 ## 1. Mục tiêu & Trạng thái hiện tại
-- **Đang làm:** Đã xong toàn bộ tính năng cho chiến dịch 14 ngày; đang chuyển dự án sang máy khác để sửa tiếp (bước còn lại: đẩy code lên GitHub).
+- **Đang làm:** Đã bổ sung **Cloud Sync (Google Sign-In + Cloud Firestore real-time)** và **GitHub Actions auto-deploy** lên Firebase Hosting.
 - **Đã hoàn tất gần đây:**
+  - **Đồng bộ Cloud đa thiết bị:** Đăng nhập Google (Firebase Auth) + đồng bộ real-time hai chiều với Cloud Firestore (`users/{uid}/sync/state` và `users/{uid}/sync/draft`), tự động gộp thông minh tiến độ offline + cloud khi đăng nhập lần đầu, bảo vệ bằng `firestore.rules` (chỉ chủ tài khoản được đọc/ghi). API key AI và file MP3/PDF vẫn giữ cục bộ.
+  - **CI/CD GitHub Actions:** Thêm `.github/workflows/firebase-hosting-deploy.yml` tự động build (Node 22) và deploy lên https://toeic-sprint-14-lvt.web.app mỗi khi push lên `main` (cần thêm secret `FIREBASE_SERVICE_ACCOUNT_TOEIC_SPRINT_14_LVT` trong GitHub Repo Settings → Secrets → Actions).
   - +200 câu tĩnh mới (Đề #5–#8) → tổng **439 câu** (415 câu cốt lõi trong 75 nhóm + 24 câu AI cục bộ), **13 bộ đề**, gồm **2 đề Full 200 câu tách biệt 0% trùng** (`mock-200`, `mock-200-b`) và Marathon 100 câu #2 (`mock-full-2`).
   - +12 tranh SVG Part 1 mới (tổng 24 tranh).
   - Tính năng **Nạp Audio MP3 + Đề ETS**: phiếu đáp án (dán `1A 2B...` hoặc chuỗi `ABCD...`, tối đa 200 câu, tự chia Part 1–7) hoặc file JSON đầy đủ (có nút tải JSON mẫu); MP3/PDF lưu offline trong **IndexedDB**; thanh phát MP3 cố định không reset khi đổi câu (tốc độ, −5s/+10s, nhảy tới mốc giây, khóa tua ở chế độ thi nghiêm ngặt); PDF hiển thị chia đôi màn hình.
