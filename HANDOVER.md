@@ -39,7 +39,7 @@
 - `index.html`, `public/manifest.webmanifest`: PWA manifest + theme-color.
 - `Start-TOEIC-App.bat`: build nếu thiếu `dist/` rồi chạy `vite preview` cổng 4173 và mở trình duyệt.
 - `firebase.json`, `.firebaserc`: Hosting trỏ `dist/`, SPA rewrite, project mặc định `toeic-sprint-14-lvt`.
-- `.github/workflows/firebase-hosting.yml` (mới): tự động `npm ci` → `npm run build` → deploy lên Firebase Hosting mỗi khi push lên `main` (cần secret `FIREBASE_SERVICE_ACCOUNT_TOEIC_SPRINT_14_LVT` trên GitHub).
+- `.github/workflows/firebase-hosting-deploy.yml`: tự động `npm ci` → `npm run build` → deploy lên Firebase Hosting mỗi khi push lên `main` (cần secret `FIREBASE_SERVICE_ACCOUNT_TOEIC_SPRINT_14_LVT` trên GitHub).
 - `.gitignore`: bỏ `node_modules/`, `dist/`, `.firebase/`, `.env*`, log.
 
 ## 3. Cấu hình môi trường & Tài nguyên cần lưu ý
