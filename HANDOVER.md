@@ -3,7 +3,7 @@
 - **Dự án:** TOEIC Sprint 14 — App luyện thi TOEIC L&R 14 ngày (React + Vite, chạy 100% trên trình duyệt)
 - **Cập nhật lần cuối:** 2026-12-11 09:50 +07
 - **Máy nguồn / Môi trường:** Windows PC — PowerShell 5.1 • Node v26.13.1 • npm 11.20.0 • Vite 6.4.6 • React 19 • TypeScript 5.8 • `@google/genai` ^3.9.0
-- **Nhánh / Commit Git:** `main` @ `6e2093d` (commit gốc) + commit bổ sung `HANDOVER.md`. **Chưa có remote GitHub** (chưa push).
+- **Nhánh / Commit Git:** `main` — remote `origin` = https://github.com/levantumofa-cyber/LearningTOEICwithTA
 - **Bản web đang chạy:** https://toeic-sprint-14-lvt.web.app (Firebase Hosting, project `toeic-sprint-14-lvt`, tài khoản `levantu.mofa@gmail.com`)
 
 ## 1. Mục tiêu & Trạng thái hiện tại
@@ -17,7 +17,7 @@
   - Tách chunk build (core còn ~255 kB), thêm PWA manifest, file chạy 1-click `Start-TOEIC-App.bat`.
   - Deploy `dist/` lên Firebase Hosting; khởi tạo Git + `.gitignore`.
 - **Chưa hoàn tất / Đang dở:**
-  - Chưa tạo repo GitHub và chưa `git push` (cần người dùng tạo repo Private và đăng nhập GitHub).
+  - Không có. Code đã nằm trên GitHub (repo `LearningTOEICwithTA`).
 
 ## 2. Các file đã tạo hoặc chỉnh sửa gần đây
 - `src/data/test5Listening.ts`, `test5Reading.ts` … `test8Listening.ts`, `test8Reading.ts`: 8 file dữ liệu Đề #5–#8 (mỗi đề 26 Nghe + 24 Đọc, có Part 3/4 bảng biểu, Part 7 đoạn kép).
@@ -53,11 +53,8 @@
   - Script kiểm tra dữ liệu `verify-content.mjs` hiện nằm ngoài repo (thư mục scratch của Agent); nếu cần, yêu cầu Agent tạo lại để kiểm 439 câu / 0 trùng giữa 2 đề Full.
 
 ## 4. Việc cần làm ngay trên máy đích
-1. **Trên máy hiện tại — đẩy code lên GitHub:** tạo repo **Private** trống tại https://github.com/new (VD `toeic-sprint-14`, không tạo README), rồi trong thư mục dự án chạy:
-   `git remote add origin https://github.com/<tên-github>/toeic-sprint-14.git ; git push -u origin main`
-2. **Trên máy mới — cài & chạy:** cài **Node.js 22 LTS** (tránh Node 26 vì `firebase-tools` cảnh báo engine), Git, Antigravity; sau đó:
-   `git clone https://github.com/<tên-github>/toeic-sprint-14.git ; cd toeic-sprint-14 ; npm.cmd install ; npm.cmd run build ; npm.cmd run dev`
-   → mở http://localhost:5173. Nhập file sao lưu tiến độ trong **Cài đặt** nếu cần.
+1. **Trên máy mới — lấy code:** `git clone https://github.com/levantumofa-cyber/LearningTOEICwithTA.git ; cd LearningTOEICwithTA`
+2. **Cài & chạy:** cài **Node.js 22 LTS** (tránh Node 26 vì `firebase-tools` cảnh báo engine), Git, Antigravity; rồi chạy `npm.cmd install ; npm.cmd run build ; npm.cmd run dev` → mở http://localhost:5173. Nhập file sao lưu tiến độ trong **Cài đặt** nếu cần.
 3. **Giao việc cho Agent & deploy:** mở thư mục làm workspace trong Antigravity, yêu cầu Agent *"Đọc HANDOVER.md rồi tiếp tục …"*. Khi sửa xong: `npx.cmd -y firebase-tools@latest login` (tài khoản `levantu.mofa@gmail.com`) → `npm.cmd run build` → `npx.cmd -y firebase-tools@latest deploy --only hosting`; rồi `git add . ; git commit -m "..." ; git push`.
 
 ## 5. Vấn đề tồn đọng & Lỗi đã gặp
