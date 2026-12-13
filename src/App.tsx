@@ -25,6 +25,7 @@ import type {
   UserSettings,
 } from './types/toeic';
 import { hasActiveCloudAi } from './utils/aiClient';
+import { buildMistakeVocabDeck } from './utils/mistakeVocab';
 import {
   performInitialCloudSync,
   pushDraftToCloud,
@@ -83,6 +84,12 @@ export function App() {
   const groupMap = useMemo(
     () => buildGroupMap(appState.customGroups),
     [appState.customGroups]
+  );
+
+  // Bộ thẻ "Từ câu làm sai": lấy từ vựng trong các câu chưa nắm vững ở Sổ tay lỗi sai.
+  const mistakeVocab = useMemo(
+    () => buildMistakeVocabDeck(appState.mistakes, questionMap, groupMap),
+    [appState.mistakes, questionMap, groupMap]
   );
 
   // Persist appState whenever changed
@@ -673,6 +680,8 @@ export function App() {
               aiConfig={appState.settings.ai}
               initialCategory={vocabCategoryPreset}
               onRateSrs={handleRateVocabSrs}
+              mistakeExtraCards={mistakeVocab.extraCards}
+              mistakeCardIds={mistakeVocab.mistakeCardIds}
               onToggleMastered={(cardId, mastered) =>
                 setAppState((prev) => {
                   const exists = prev.masteredVocabIds.includes(cardId);

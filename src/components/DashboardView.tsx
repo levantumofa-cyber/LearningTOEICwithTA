@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { ROADMAP_14_DAYS } from '../data/roadmap14Days';
 import { VOCAB_CARDS } from '../data/vocabulary';
+import { buildMistakeVocabDeck } from '../utils/mistakeVocab';
 import type { AppState, MockTestId, Question, RoadmapAction, RunnerMode, SessionDraft, TestAttempt, ToeicPart } from '../types/toeic';
 import { getActiveProviderLabel } from '../utils/aiClient';
 import { analyzeLearnerProfile } from '../utils/aiCoach';
@@ -70,7 +71,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const unmasteredMistakes = Object.values(appState.mistakes).filter((m) => !m.mastered).length;
   const partStats = computePartStats(appState.attempts, questionMap);
   const aiProfile = analyzeLearnerProfile(appState, questionMap);
-  const dueVocabCount = getDueVocabIds(VOCAB_CARDS, appState.vocabSrs).length;
+  const mistakeVocab = buildMistakeVocabDeck(appState.mistakes, questionMap);
+  const dueVocabCount = getDueVocabIds([...VOCAB_CARDS, ...mistakeVocab.extraCards], appState.vocabSrs).length;
   const aiProviderLabel = getActiveProviderLabel(appState.settings.ai);
   const chartAttempts = [...mockAttempts].slice(0, 8).reverse();
 
