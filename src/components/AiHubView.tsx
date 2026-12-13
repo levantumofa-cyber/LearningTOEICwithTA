@@ -284,7 +284,7 @@ export const AiHubView: React.FC<AiHubViewProps> = ({
                 Chẩn đoán điểm yếu & Dự phóng 14 ngày
               </h2>
               <span className="badge badge-success mono-num">
-                Dự phóng: ~{profile.projectedScore}/990 • Ưu tiên Part {profile.recommendedFocusPart}
+                {profile.projectedScore !== null ? `Dự phóng: ~${profile.projectedScore}/990` : 'Chưa có dự phóng'} • Ưu tiên Part {profile.recommendedFocusPart}
               </span>
             </div>
 

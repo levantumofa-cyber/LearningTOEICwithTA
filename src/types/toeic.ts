@@ -144,6 +144,8 @@ export interface TestAttempt {
   listeningScore: number;
   readingScore: number;
   totalScore: number;
+  /** Thứ tự phương án mà `answers` dùng (xem utils/answerBalance). Thiếu = 1 (thứ tự cũ). */
+  answerOrderVersion?: number;
 }
 
 export interface MistakeRecord {
@@ -267,6 +269,7 @@ export interface SessionDraft {
   elapsedSeconds: number;
   startedAt: string;
   savedAt: string;
+  answerOrderVersion?: number;
 }
 
 export interface AppState {

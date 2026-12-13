@@ -28,6 +28,7 @@ import { loadMediaFile, saveMediaFile } from '../utils/mediaStore';
 import { calculateAttemptScores, formatDuration } from '../utils/scoring';
 import { toeicSpeech } from '../utils/speech';
 import { clearSessionDraft, saveSessionDraft } from '../utils/storage';
+import { ANSWER_ORDER_VERSION } from '../utils/answerBalance';
 import { AudioPlayer } from './AudioPlayer';
 import { GraphicCard, ReadingDocumentCard } from './GraphicCard';
 import { Mp3AudioPlayer } from './Mp3AudioPlayer';
@@ -206,6 +207,7 @@ export const TestRunnerView: React.FC<TestRunnerViewProps> = ({
       elapsedSeconds,
       startedAt: startedAtRef.current,
       savedAt: new Date().toISOString(),
+      answerOrderVersion: ANSWER_ORDER_VERSION,
     });
   }, [answers, currentIndex, elapsedSeconds, eliminated, flaggedIds, remainingSeconds, session]);
 
@@ -229,27 +231,38 @@ export const TestRunnerView: React.FC<TestRunnerViewProps> = ({
       answers,
       flaggedIds,
       ...scores,
+      answerOrderVersion: ANSWER_ORDER_VERSION,
     };
     onComplete(attempt);
   }, [answers, elapsedSeconds, flaggedIds, onComplete, session]);
 
-  // Timer effect
+  // Timer effect — tính theo đồng hồ thật thay vì đếm số lần setInterval chạy,
+  // vì trình duyệt làm chậm timer khi tab bị ẩn hoặc điện thoại khóa màn hình.
+  const remainingAtMountRef = useRef(remainingSeconds);
+  const elapsedAtMountRef = useRef(elapsedSeconds);
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setElapsedSeconds((prev) => prev + 1);
-      setQuestionElapsedSec((prev) => prev + 1);
+    const mountedAt = Date.now();
+    const tick = () => {
+      const passed = Math.floor((Date.now() - mountedAt) / 1000);
+      setElapsedSeconds(elapsedAtMountRef.current + passed);
       if (session.mode === 'exam') {
-        setRemainingSeconds((prev) => {
-          if (prev <= 1) {
-            window.clearInterval(timer);
-            return 0;
-          }
-          return prev - 1;
-        });
+        const left = Math.max(0, remainingAtMountRef.current - passed);
+        setRemainingSeconds(left);
+        if (left === 0) window.clearInterval(timer);
       }
+    };
+    const timer = window.setInterval(() => {
+      tick();
+      setQuestionElapsedSec((prev) => prev + 1);
     }, 1000);
+    // Cập nhật ngay khi quay lại tab để đồng hồ không "đứng" vài giây.
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') tick();
+    };
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
       toeicSpeech.stop();
     };
   }, [session.mode]);
@@ -598,7 +611,7 @@ export const TestRunnerView: React.FC<TestRunnerViewProps> = ({
           Câu trước
         </button>
 
-        <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+        <span className="shortcut-hint" style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
           Phím tắt: A–D chọn • Chuột phải gạch loại trừ • ←/→ chuyển câu • F gắn cờ
         </span>
 

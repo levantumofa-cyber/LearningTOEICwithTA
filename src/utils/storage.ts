@@ -1,4 +1,6 @@
 import type { AiConfig, AppState, SessionDraft, ThemePreference, UserSettings } from '../types/toeic';
+import { migrateAttempt, migrateDraft } from './answerBalance';
+import { balancedOptionCount } from '../data/balancedQuestions';
 
 const APP_STORAGE_KEY = 'toeic_sprint_14_v1';
 const DRAFT_STORAGE_KEY = 'toeic_sprint_14_draft_v1';
@@ -70,7 +72,10 @@ export function mergeAppState(parsed: Partial<AppState>, fallback: AppState): Ap
         ...(parsed.settings?.ai ?? {}),
       },
     },
-    attempts: Array.isArray(parsed.attempts) ? parsed.attempts : [],
+    // Bài làm cũ lưu chỉ số phương án theo thứ tự trước khi cân bằng đáp án -> chuyển đổi.
+    attempts: Array.isArray(parsed.attempts)
+      ? parsed.attempts.map((a) => migrateAttempt(a, balancedOptionCount))
+      : [],
     mistakes: parsed.mistakes && typeof parsed.mistakes === 'object' ? parsed.mistakes : {},
     completedTaskIds: Array.isArray(parsed.completedTaskIds) ? parsed.completedTaskIds : [],
     masteredVocabIds: Array.isArray(parsed.masteredVocabIds) ? parsed.masteredVocabIds : [],
@@ -187,7 +192,7 @@ export function loadSessionDraft(): SessionDraft | null {
     ) {
       return null;
     }
-    return {
+    const draft: SessionDraft = {
       session: parsed.session,
       currentIndex: typeof parsed.currentIndex === 'number' ? parsed.currentIndex : 0,
       answers: parsed.answers && typeof parsed.answers === 'object' ? parsed.answers : {},
@@ -197,7 +202,9 @@ export function loadSessionDraft(): SessionDraft | null {
       elapsedSeconds: typeof parsed.elapsedSeconds === 'number' ? parsed.elapsedSeconds : 0,
       startedAt: parsed.startedAt || new Date().toISOString(),
       savedAt: parsed.savedAt || new Date().toISOString(),
+      answerOrderVersion: parsed.answerOrderVersion,
     };
+    return migrateDraft(draft, balancedOptionCount);
   } catch {
     return null;
   }

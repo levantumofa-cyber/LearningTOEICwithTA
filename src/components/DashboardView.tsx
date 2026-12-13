@@ -237,7 +237,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
           <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
             <span className="badge badge-brand">{aiProviderLabel}</span>
-            <span className="badge badge-success mono-num">Dự phóng 14 ngày: ~{aiProfile.projectedScore}/990</span>
+            {aiProfile.projectedScore !== null && (
+              <span className="badge badge-success mono-num">Dự phóng 14 ngày: ~{aiProfile.projectedScore}/990</span>
+            )}
           </div>
         </div>
 

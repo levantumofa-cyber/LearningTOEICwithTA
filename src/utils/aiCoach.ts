@@ -1,5 +1,6 @@
 import type { AppState, Question, QuestionGroup, ToeicPart, TrapType, VocabCard } from '../types/toeic';
 import { computePartStats } from './scoring';
+import { balanceBank } from './answerBalance';
 
 export type AiGeneratorPart = 'auto' | 2 | 3 | 4 | 5 | 6 | 7 | '7-double' | '7-triple';
 
@@ -11,7 +12,8 @@ export interface TrapSummary {
 
 export interface LearnerAiProfile {
   latestScore: number | null;
-  projectedScore: number;
+  /** null khi chưa có bài thi thử đủ 2 phần — không có cơ sở để dự phóng. */
+  projectedScore: number | null;
   unmasteredCount: number;
   recommendedFocusPart: ToeicPart;
   topTraps: TrapSummary[];
@@ -33,7 +35,7 @@ const TRAP_ADVICE_MAP: Record<TrapType, string> = {
   'NOT / Detail': 'Với câu hỏi NOT, gạch loại trừ từng ý đúng xuất hiện trong bài thay vì đoán theo trí nhớ.',
 };
 
-export const LOCAL_ADAPTIVE_BANK: Question[] = [
+export const LOCAL_ADAPTIVE_BANK: Question[] = balanceBank([
   {
     id: 'ai-local-p2-1',
     testId: 'ai-generated',
@@ -426,7 +428,7 @@ export const LOCAL_ADAPTIVE_BANK: Question[] = [
     explanationVi: 'Đầu câu đảo ngữ thay cho "If any urgent technical questions arise" -> Should.',
     keyVocab: [{ term: 'on-call', meaningVi: 'trực ứng cứu ngoài giờ' }],
   },
-];
+]);
 
 export function analyzeLearnerProfile(
   appState: AppState,
@@ -467,9 +469,11 @@ export function analyzeLearnerProfile(
       : null;
 
   const recommendedFocusPart: ToeicPart = weakestPart?.part ?? 5;
-  const baseEstimate = latestScore ?? 720;
   const uplift = Math.min(165, 45 + Math.round(appState.completedTaskIds.length * 1.5) + Math.min(45, unmasteredCount * 3));
-  const projectedScore = Math.min(990, Math.max(baseEstimate, Math.min(appState.settings.targetScore + 25, baseEstimate + uplift)));
+  const projectedScore =
+    latestScore === null
+      ? null
+      : Math.min(990, Math.max(latestScore, Math.min(appState.settings.targetScore + 25, latestScore + uplift)));
 
   let dailyRecommendationVi = '';
   if (!latestScore) {
@@ -623,7 +627,7 @@ export function answerLocalTutor(
         : '- Chưa ghi nhận bẫy sai nào. Hãy làm Đề Thi Thử #1 để tôi quét lỗi chính xác hơn!';
     return [
       `### Chẩn đoán AI cá nhân hóa`,
-      `- **Điểm hiện tại:** ${profile.latestScore ? `${profile.latestScore}/990` : 'Chưa làm đề'} • **Dự phóng sau 14 ngày:** ~${profile.projectedScore}/990 (Mục tiêu: ${appState.settings.targetScore}).`,
+      `- **Điểm hiện tại:** ${profile.latestScore ? `${profile.latestScore}/990` : 'Chưa làm đề'} • **Dự phóng sau 14 ngày:** ${profile.projectedScore !== null ? `~${profile.projectedScore}/990` : 'cần làm 1 đề thi thử trước'} (Mục tiêu: ${appState.settings.targetScore}).`,
       `- **Phần ưu tiên số 1:** Part ${profile.recommendedFocusPart}.`,
       `**Top bẫy bạn hay vướng:**\n${trapsLine}`,
       `**Hành động ngay hôm nay:** ${profile.dailyRecommendationVi}`,

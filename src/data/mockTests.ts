@@ -16,8 +16,10 @@ import { TEST7_READING_GROUPS, TEST7_READING_QUESTIONS } from './test7Reading';
 import { TEST8_LISTENING_GROUPS, TEST8_LISTENING_QUESTIONS } from './test8Listening';
 import { TEST8_READING_GROUPS, TEST8_READING_QUESTIONS } from './test8Reading';
 import { TRIPLE_PASSAGE_GROUPS, TRIPLE_PASSAGE_QUESTIONS } from './part7TriplePassages';
+import { balanceBank } from '../utils/answerBalance';
 
-export const ALL_QUESTIONS: Question[] = [
+// Xáo phương án cố định theo id để đáp án đúng chia đều A/B/C/D (xem utils/answerBalance).
+export const ALL_QUESTIONS: Question[] = balanceBank([
   ...TEST1_LISTENING_QUESTIONS,
   ...TEST1_READING_QUESTIONS,
   ...TEST2_LISTENING_QUESTIONS,
@@ -35,7 +37,7 @@ export const ALL_QUESTIONS: Question[] = [
   ...TEST8_LISTENING_QUESTIONS,
   ...TEST8_READING_QUESTIONS,
   ...TRIPLE_PASSAGE_QUESTIONS,
-];
+]);
 
 export const ALL_GROUPS: QuestionGroup[] = [
   ...TEST1_LISTENING_GROUPS,
