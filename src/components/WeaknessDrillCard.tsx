@@ -65,6 +65,41 @@ export const WeaknessDrillCard: React.FC<WeaknessDrillCardProps> = ({
     }
   };
 
+  if (compact) {
+    const focusLabel = profile.focusPart ? `Part ${profile.focusPart}` : 'Part 2 & 5';
+    return (
+      <div className="queue-tile">
+        <div className="queue-count" data-tone="focus">
+          {profile.focusPart ? `P${profile.focusPart}` : '?'}
+        </div>
+        <div className="queue-body">
+          <h3>Đề theo điểm yếu</h3>
+          <p>
+            {profile.hasData
+              ? `${focusLabel}${profile.focusPartAccuracy !== null ? ` (đúng ${profile.focusPartAccuracy}%)` : ''}${profile.weakTraps[0] ? `, hay sai bẫy ${profile.weakTraps[0].trapType}` : ''}.`
+              : 'Chưa đủ dữ liệu, tạm trộn Part 2 và Part 5.'}
+          </p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={startBankDrill}>
+              <PlayCircle size={14} /> Luyện 10 câu
+            </button>
+            {cloud && (
+              <button type="button" className="btn btn-ghost btn-sm" onClick={startAiDrill} disabled={busy}>
+                {busy ? <Loader2 size={14} className="spin" /> : <Wand2 size={14} />}
+                {busy ? 'Đang soạn…' : 'AI soạn câu mới'}
+              </button>
+            )}
+          </div>
+          {note && (
+            <p role="status" style={{ color: 'var(--amber)' }}>
+              {note}
+            </p>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <section className="surface-card section-card" aria-label="Đề luyện theo điểm yếu">
       <h2 className="section-title" style={compact ? { fontSize: '1rem' } : undefined}>
