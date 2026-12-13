@@ -328,7 +328,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="panel-head">
             <h2 className="panel-title">Độ chính xác theo Part</h2>
             <span className="legend">
-              <span className="legend-tick" /> Mức cần cho {target} (~{partGoal}%)
+              <span className="legend-tick" /> Mức cần cho {target}: khoảng {partGoal}%
             </span>
           </div>
           <div className="part-list">
