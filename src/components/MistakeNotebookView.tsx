@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, PlayCircle, RotateCcw, Sparkles } from 'lucide-react';
-import type { MistakeRecord, Question, QuestionGroup, ToeicPart } from '../types/toeic';
+import type { AiConfig, MistakeRecord, Question, QuestionGroup, ToeicPart } from '../types/toeic';
+import { AiMistakeExplainer } from './AiMistakeExplainer';
 import { AudioPlayer } from './AudioPlayer';
 
 interface MistakeNotebookViewProps {
@@ -11,6 +12,7 @@ interface MistakeNotebookViewProps {
   onToggleMastered: (questionId: string) => void;
   onStartMistakeDrill: (questionIds: string[]) => void;
   onAskAi: (questionId: string) => void;
+  aiConfig: AiConfig;
 }
 
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -23,6 +25,7 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
   onToggleMastered,
   onStartMistakeDrill,
   onAskAi,
+  aiConfig,
 }) => {
   const [statusFilter, setStatusFilter] = useState<'pending' | 'mastered' | 'all'>('pending');
   const [partFilter, setPartFilter] = useState<'all' | ToeicPart>('all');
@@ -170,6 +173,13 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
                     <strong>Lưu ý tránh bẫy ({question.trapType}):</strong> {question.trapNoteVi}
                   </p>
                 </div>
+
+                <AiMistakeExplainer
+                  question={question}
+                  group={group}
+                  chosenIndex={rec.lastChoice}
+                  ai={aiConfig}
+                />
               </article>
             );
           })}

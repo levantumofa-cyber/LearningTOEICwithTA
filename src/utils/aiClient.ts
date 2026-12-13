@@ -592,3 +592,121 @@ export async function generateVocabAiDeepDive(
     };
   }
 }
+
+// ---------------------------------------------------------------------------
+// AI giải thích câu làm sai
+// ---------------------------------------------------------------------------
+
+const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
+
+function buildQuestionContext(question: Question, group?: QuestionGroup): string {
+  const parts: string[] = [];
+  const audio = question.audioLines ?? group?.audioLines;
+  if (audio && audio.length > 0) {
+    parts.push(`[Transcript audio]\n${audio.map((l) => `${l.speaker}: ${l.text}`).join('\n')}`);
+  }
+  if (group?.graphic) {
+    const g = group.graphic;
+    const table = [...(g.headers ? [g.headers.join(' | ')] : []), ...(g.rows ?? []).map((r) => r.join(' | ')), ...(g.notes ?? [])];
+    parts.push(`[${g.kind}: ${g.title}${g.subtitle ? ` — ${g.subtitle}` : ''}]\n${table.join('\n')}`);
+  }
+  if (group?.documents && group.documents.length > 0) {
+    parts.push(
+      group.documents
+        .map((d) => `[${d.docType}: ${d.title}]\n${[...(d.meta ?? []), ...d.paragraphs].join('\n')}`)
+        .join('\n\n')
+    );
+  }
+  return parts.join('\n\n');
+}
+
+/** Lời giải thích dựng từ dữ liệu có sẵn khi chưa bật Gemini/BYOK hoặc gọi AI lỗi. */
+export function buildLocalMistakeExplanation(question: Question, chosenIndex: number | undefined): string {
+  const correctLetter = OPTION_LETTERS[question.correctIndex];
+  const lines: string[] = [];
+  if (chosenIndex === undefined) {
+    lines.push('### Câu này bạn bỏ trống (hoặc chưa ghi nhận lựa chọn)');
+    lines.push(`- Dạng bẫy: **${question.trapType}** — ${question.trapNoteVi}`);
+  } else {
+    lines.push(`### Vì sao (${OPTION_LETTERS[chosenIndex]}) chưa đúng`);
+    lines.push(`- Bạn chọn: *${question.options[chosenIndex]}*`);
+    lines.push(`- Dạng bẫy: **${question.trapType}** — ${question.trapNoteVi}`);
+  }
+  lines.push(`### Vì sao (${correctLetter}) đúng`);
+  lines.push(`- *${question.options[question.correctIndex]}*`);
+  lines.push(`- ${question.explanationVi}`);
+  if (question.keyVocab && question.keyVocab.length > 0) {
+    lines.push('### Từ vựng cần nhớ');
+    for (const v of question.keyVocab) lines.push(`- **${v.term}**: ${v.meaningVi}`);
+  }
+  lines.push(
+    '\n*(Đây là giải thích có sẵn trong đề. Nhập khóa Gemini trong Cài đặt để AI phân tích riêng lựa chọn của bạn.)*'
+  );
+  return lines.join('\n');
+}
+
+export async function explainMistakeWithAi(params: {
+  ai: AiConfig;
+  question: Question;
+  group?: QuestionGroup;
+  chosenIndex: number | undefined;
+}): Promise<{ text: string; providerLabel: string; fromCloud: boolean }> {
+  const { ai, question, group, chosenIndex } = params;
+  if (!hasActiveCloudAi(ai)) {
+    return { text: buildLocalMistakeExplanation(question, chosenIndex), providerLabel: 'AI Cục Bộ', fromCloud: false };
+  }
+
+  const chosenText =
+    chosenIndex === undefined
+      ? 'Không rõ học viên chọn gì (có thể bỏ trống): hãy phân tích các phương án nhiễu dễ bị chọn nhất.'
+      : `Học viên chọn: ${OPTION_LETTERS[chosenIndex]}. ${question.options[chosenIndex]}`;
+  const context = buildQuestionContext(question, group);
+  const systemInstruction = [
+    'Bạn là giáo viên luyện thi TOEIC Listening & Reading, giải thích bằng tiếng Việt, ngắn gọn, đúng trọng tâm.',
+    'Dữ liệu câu hỏi và đáp án đúng đã được kiểm duyệt: KHÔNG được đổi đáp án đúng.',
+    'Trả lời bằng Markdown đơn giản (### tiêu đề, gạch đầu dòng, **đậm**), tối đa khoảng 220 từ, theo đúng 5 mục:',
+    '### Vì sao bạn chọn sai — đoán lý do học viên bị lừa (bẫy gì, nghe/đọc nhầm chỗ nào) và chỉ ra điểm sai cụ thể của phương án đã chọn.',
+    '### Vì sao đáp án đúng — trích câu/cụm từ làm bằng chứng trong transcript/văn bản (nếu có) và giải thích.',
+    '### Điểm ngữ pháp / kỹ năng — quy tắc cần nhớ, kèm 1 ví dụ ngắn.',
+    '### Từ vựng — 2–4 từ/cụm quan trọng: từ (loại từ): nghĩa tiếng Việt.',
+    '### Mẹo lần sau — 1 câu hành động cụ thể khi gặp dạng câu này.',
+  ].join('\n');
+  const input = [
+    `[Part ${question.part} • Dạng bẫy: ${question.trapType}]`,
+    context,
+    `[Câu hỏi] ${question.prompt}`,
+    `[Phương án]\n${question.options.map((o, i) => `${OPTION_LETTERS[i]}. ${o}`).join('\n')}`,
+    `[Đáp án đúng] ${OPTION_LETTERS[question.correctIndex]}`,
+    `[${chosenText}]`,
+    `[Ghi chú của đề] ${question.explanationVi} | Bẫy: ${question.trapNoteVi}`,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+
+  try {
+    if (ai.provider === 'gemini') {
+      const client = createGeminiClient(ai.geminiApiKey);
+      const interaction = await client.interactions.create({
+        model: ai.geminiModel,
+        system_instruction: systemInstruction,
+        input,
+        store: false,
+      });
+      const text = interaction.output_text?.trim();
+      if (!text) throw new Error('Mô hình không trả về nội dung.');
+      return { text, providerLabel: `Gemini (${ai.geminiModel})`, fromCloud: true };
+    }
+    const text = await callOpenAiCompatible(ai, [
+      { role: 'system', content: systemInstruction },
+      { role: 'user', content: input },
+    ]);
+    return { text, providerLabel: `BYOK (${ai.customModel})`, fromCloud: true };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return {
+      text: `${buildLocalMistakeExplanation(question, chosenIndex)}\n\n*(Không gọi được AI: ${msg})*`,
+      providerLabel: 'AI Cục Bộ (dự phòng)',
+      fromCloud: false,
+    };
+  }
+}

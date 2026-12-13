@@ -433,7 +433,7 @@ export function App() {
     }
   };
 
-  const handleRecordPracticeMistake = (questionId: string, isWrong: boolean, flagged: boolean) => {
+  const handleRecordPracticeMistake = (questionId: string, isWrong: boolean, flagged: boolean, choice?: number) => {
     if (!isWrong && !flagged) return;
     setAppState((prev) => {
       const existing = prev.mistakes[questionId];
@@ -443,6 +443,7 @@ export function App() {
         lastWrongAt: new Date().toISOString(),
         flagged: Boolean(existing?.flagged || flagged),
         mastered: isWrong ? false : existing?.mastered ?? false,
+        lastChoice: isWrong ? choice : existing?.lastChoice,
       };
       return {
         ...prev,
@@ -579,6 +580,7 @@ export function App() {
               onBack={() => setReviewAttempt(null)}
               onRetryWrong={handleStartMistakeDrill}
               onAskAi={handleAskAiAboutQuestion}
+              aiConfig={appState.settings.ai}
             />
           ) : activeTab === 'dashboard' ? (
             <DashboardView
@@ -641,6 +643,7 @@ export function App() {
               }
               onStartMistakeDrill={handleStartMistakeDrill}
               onAskAi={handleAskAiAboutQuestion}
+              aiConfig={appState.settings.ai}
             />
           ) : activeTab === 'ai' ? (
             <AiHubView
@@ -727,7 +730,7 @@ interface WrapperProps {
     attempt: TestAttempt,
     updater: (prev: Record<string, MistakeRecord>) => Record<string, MistakeRecord>
   ) => void;
-  onRecordPracticeMistake: (questionId: string, isWrong: boolean, flagged: boolean) => void;
+  onRecordPracticeMistake: (questionId: string, isWrong: boolean, flagged: boolean, choice?: number) => void;
   onAskAi: (questionId: string) => void;
   onUpdateImportedAudio?: (examId: string, audioMediaId: string, audioFileName: string) => void;
 }
@@ -764,6 +767,7 @@ const TestRunnerWithMistakeSync: React.FC<WrapperProps> = ({
             lastWrongAt: now,
             flagged: Boolean(existing?.flagged || isFlagged),
             mastered: isWrong ? false : existing?.mastered ?? false,
+            lastChoice: isWrong ? chosen : existing?.lastChoice,
           };
         } else if (session.sourceType === 'mistakes' && next[qId]) {
           // Answered right during mistake drill -> mark mastered!
