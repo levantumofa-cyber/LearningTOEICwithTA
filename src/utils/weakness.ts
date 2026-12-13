@@ -130,20 +130,32 @@ export function buildWeaknessDrill(
 
   const picked: string[] = [];
   const pickedSet = new Set<string>();
-  for (const { q } of ranked) {
-    if (picked.length >= targetSize) break;
-    if (pickedSet.has(q.id)) continue;
-    const group = q.groupId ? groupMap.get(q.groupId) : undefined;
-    const ids = group ? group.questionIds.filter((id) => questionMap.has(id)) : [q.id];
-    // Không để một cụm làm đề vượt quá xa kích thước mong muốn.
-    if (picked.length > 0 && picked.length + ids.length > targetSize + 2) continue;
-    for (const id of ids) {
-      if (!pickedSet.has(id)) {
-        pickedSet.add(id);
-        picked.push(id);
+  const take = (candidates: { q: Question }[], limit: number) => {
+    for (const { q } of candidates) {
+      if (picked.length >= limit) break;
+      if (pickedSet.has(q.id)) continue;
+      const group = q.groupId ? groupMap.get(q.groupId) : undefined;
+      const ids = group ? group.questionIds.filter((id) => questionMap.has(id)) : [q.id];
+      // Không để một cụm làm đề vượt quá xa kích thước mong muốn.
+      if (picked.length > 0 && picked.length + ids.length > limit + 2) continue;
+      for (const id of ids) {
+        if (!pickedSet.has(id)) {
+          pickedSet.add(id);
+          picked.push(id);
+        }
       }
     }
+  };
+
+  // Lượt 1: dành khoảng một nửa đề cho Part yếu nhất, để nhãn "Part X" luôn đúng.
+  if (profile.focusPart !== null) {
+    take(
+      ranked.filter((x) => x.q.part === profile.focusPart),
+      Math.ceil(targetSize / 2)
+    );
   }
+  // Lượt 2: phần còn lại theo điểm (dạng bẫy hay sai, câu mới).
+  take(ranked, targetSize);
 
   // Giữ thứ tự Part tăng dần như đề thật.
   picked.sort((a, b) => (questionMap.get(a)!.part - questionMap.get(b)!.part) || 0);
