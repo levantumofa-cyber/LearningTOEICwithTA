@@ -1,10 +1,30 @@
 {
-  "name": "TOEIC Sprint 14 — Luyện Thi Thử & Bứt Phá 14 Ngày",
-  "short_name": "TOEIC Sprint 14",
+  "name": "Learning with LevTu — TOEIC",
+  "short_name": "LevTu TOEIC",
   "description": "Ứng dụng luyện thi TOEIC L&R 14 ngày chạy 100% cục bộ với 439 câu hỏi, 2 đề Full 200 câu tách biệt, nạp Audio MP3 ETS và Gia sư AI.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#1d4ed8",
-  "lang": "vi"
+  "background_color": "#f3f5f8",
+  "theme_color": "#0b6b68",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
 }
