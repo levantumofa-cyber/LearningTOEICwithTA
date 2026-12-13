@@ -12,6 +12,7 @@ import type {
   TrapType,
   VocabCard,
 } from '../types/toeic';
+import type { WeaknessProfile } from './weakness';
 import {
   analyzeLearnerProfile,
   answerLocalTutor,
@@ -286,13 +287,15 @@ export async function generateAiQuestions(params: {
   appState: AppState;
   questionMap: Map<string, Question>;
   groupMap: Map<string, QuestionGroup>;
+  /** Hồ sơ điểm yếu: nếu có, AI tạo câu MỚI cùng dạng với các câu học viên hay sai. */
+  weakness?: WeaknessProfile;
 }): Promise<{
   questions: Question[];
   groups: QuestionGroup[];
   providerLabel: string;
   noteVi: string;
 }> {
-  const { part, difficulty, topic, count, ai, appState, questionMap, groupMap } = params;
+  const { part, difficulty, topic, count, ai, appState, questionMap, groupMap, weakness } = params;
   const profile = analyzeLearnerProfile(appState, questionMap);
 
   if (!hasActiveCloudAi(ai)) {
@@ -303,12 +306,9 @@ export async function generateAiQuestions(params: {
     };
   }
 
+  const autoPart = weakness?.focusPart ?? profile.recommendedFocusPart;
   const effectivePart: Exclude<AiGeneratorPart, 'auto'> =
-    part === 'auto'
-      ? profile.recommendedFocusPart === 1
-        ? 2
-        : profile.recommendedFocusPart
-      : part;
+    part === 'auto' ? (autoPart === 1 ? 2 : autoPart) : part;
 
   const isGrouped =
     effectivePart === 3 ||
@@ -344,7 +344,18 @@ export async function generateAiQuestions(params: {
   const generationPrompt = [
     `Biên soạn nội dung luyện thi TOEIC trình độ ${difficulty}, chủ đề "${topic || 'Kinh doanh & Công sở'}".`,
     partGuideMap[effectivePart],
-    `Ưu tiên bẫy học viên hay sai: ${profile.topTraps.map((t) => t.trapType).join(', ') || 'Cross-Reference, Indirect Answer, Paraphrase'}.`,
+    weakness && weakness.weakTraps.length > 0
+      ? `Học viên hay sai các dạng bẫy (tỷ lệ sai): ${weakness.weakTraps.map((t) => `${t.trapType} ${t.errorRate}%`).join(', ')}. MỌI câu phải gài đúng các dạng bẫy này, trapType ghi đúng tên dạng bẫy.`
+      : `Ưu tiên bẫy học viên hay sai: ${profile.topTraps.map((t) => t.trapType).join(', ') || 'Cross-Reference, Indirect Answer, Paraphrase'}.`,
+    ...(weakness && weakness.recentWrong.length > 0
+      ? [
+          'Các câu học viên vừa làm sai (KHÔNG chép lại; hãy viết câu MỚI cùng kiểu bẫy, cùng điểm ngữ pháp/kỹ năng nhưng khác ngữ cảnh và từ vựng):',
+          ...weakness.recentWrong.map(
+            (q, i) =>
+              `${i + 1}. [Part ${q.part}, ${q.trapType}] ${q.prompt} | Đáp án: ${q.options[q.correctIndex]} | Bẫy: ${q.trapNoteVi}`
+          ),
+        ]
+      : []),
     'Trả về JSON hợp lệ. Mọi giải thích explanationVi và trapNoteVi viết bằng tiếng Việt súc tích.',
   ].join('\n');
 

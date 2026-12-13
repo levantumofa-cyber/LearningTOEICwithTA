@@ -14,6 +14,7 @@ import {
 import type { AiChatMessage, AppState, Question, QuestionGroup } from '../types/toeic';
 import { askAiTutor, generateAiQuestions, getActiveProviderLabel } from '../utils/aiClient';
 import { analyzeLearnerProfile, type AiGeneratorPart } from '../utils/aiCoach';
+import { WeaknessDrillCard } from './WeaknessDrillCard';
 import {
   SHADOWING_SENTENCES,
   alignShadowingText,
@@ -413,6 +414,13 @@ export const AiHubView: React.FC<AiHubViewProps> = ({
       {/* TAB 2: AI ADAPTIVE QUESTION GENERATOR */}
       {subTab === 'generator' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
+          <WeaknessDrillCard
+            appState={appState}
+            questionMap={questionMap}
+            groupMap={groupMap}
+            onLaunchQuestions={onLaunchQuestions}
+            onSaveCustomContent={onSaveCustomContent}
+          />
           <section className="surface-card section-card" aria-label="Cấu hình sinh đề thích ứng">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
               <h2 className="section-title">
