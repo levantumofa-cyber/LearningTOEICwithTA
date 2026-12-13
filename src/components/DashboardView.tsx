@@ -1,17 +1,5 @@
 import React from 'react';
-import {
-  AlertTriangle,
-  ArrowRight,
-  Award,
-  Bot,
-  CalendarDays,
-  Mic,
-  PlayCircle,
-  Sparkles,
-  Target,
-  TrendingUp,
-  Wand2,
-} from 'lucide-react';
+import { ArrowRight, BookOpen, Bot, Mic, PlayCircle, RotateCcw } from 'lucide-react';
 import { ROADMAP_14_DAYS } from '../data/roadmap14Days';
 import { VOCAB_CARDS } from '../data/vocabulary';
 import { buildMistakeVocabDeck } from '../utils/mistakeVocab';
@@ -19,7 +7,7 @@ import { WeaknessDrillCard } from './WeaknessDrillCard';
 import type { AppState, MockTestId, Question, QuestionGroup, RoadmapAction, RunnerMode, SessionDraft, TestAttempt, ToeicPart } from '../types/toeic';
 import { getActiveProviderLabel } from '../utils/aiClient';
 import { analyzeLearnerProfile } from '../utils/aiCoach';
-import { computePartStats, formatDuration, getScoreBandInfo } from '../utils/scoring';
+import { computePartStats, formatDuration } from '../utils/scoring';
 import { getDueVocabIds } from '../utils/srs';
 import type { AiHubSubTab } from './AiHubView';
 
@@ -64,16 +52,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     (a) => a.sourceType === 'mock' && a.listeningTotal > 0 && a.readingTotal > 0
   );
   const latestMock = mockAttempts[0] ?? null;
+  const previousMock = mockAttempts[1] ?? null;
   const bestScore = mockAttempts.reduce((max, a) => Math.max(max, a.totalScore), 0);
+  const target = appState.settings.targetScore;
 
+  const completed = new Set(appState.completedTaskIds);
   const totalRoadmapTasks = ROADMAP_14_DAYS.reduce((sum, d) => sum + d.tasks.length, 0);
-  const completedCount = appState.completedTaskIds.length;
-  const roadmapPct = Math.round((completedCount / totalRoadmapTasks) * 100);
-
+  const completedCount = ROADMAP_14_DAYS.reduce((sum, d) => sum + d.tasks.filter((t) => completed.has(t.id)).length, 0);
   const nextDay =
-    ROADMAP_14_DAYS.find((d) =>
-      d.tasks.some((t) => !appState.completedTaskIds.includes(t.id))
-    ) ?? ROADMAP_14_DAYS[ROADMAP_14_DAYS.length - 1];
+    ROADMAP_14_DAYS.find((d) => d.tasks.some((t) => !completed.has(t.id))) ??
+    ROADMAP_14_DAYS[ROADMAP_14_DAYS.length - 1];
 
   const unmasteredMistakes = Object.values(appState.mistakes).filter((m) => !m.mastered).length;
   const partStats = computePartStats(appState.attempts, questionMap);
@@ -83,349 +71,422 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const aiProviderLabel = getActiveProviderLabel(appState.settings.ai);
   const chartAttempts = [...mockAttempts].slice(0, 8).reverse();
 
-  const scoreGap = latestMock ? appState.settings.targetScore - latestMock.totalScore : null;
-  const bandInfo = latestMock ? getScoreBandInfo(latestMock.totalScore) : null;
+  const scoreGap = latestMock ? target - latestMock.totalScore : null;
+  const delta = latestMock && previousMock ? latestMock.totalScore - previousMock.totalScore : null;
+  // ~850 tổng điểm cần khoảng 75% đúng mỗi Part (ước lượng theo bảng quy đổi của trang).
+  const partGoal = Math.round(Math.min(95, Math.max(50, (target / 990) * 88)));
+  const answeredParts = partStats.filter((p) => p.accuracy !== null);
+  const weakestPart = answeredParts.length
+    ? answeredParts.reduce((min, p) => ((p.accuracy ?? 101) < (min.accuracy ?? 101) ? p : min))
+    : null;
+
+  const examDateLabel = new Date(`${appState.settings.examDate}T00:00:00`).toLocaleDateString('vi-VN', {
+    day: 'numeric',
+    month: 'numeric',
+    year: 'numeric',
+  });
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
-      <div className="page-header">
+    <div className="dash">
+      <header className="dash-header">
         <div>
-          <h1 className="page-title">Chiến dịch TOEIC 14 Ngày</h1>
-          <p className="page-subtitle">
-            Làm đề thi thử, nhận diện bẫy điểm cao và quét sạch lỗi sai trước ngày thi.
+          <h1 className="dash-title">
+            {daysLeft > 0 ? `Còn ${daysLeft} ngày đến kỳ thi` : daysLeft === 0 ? 'Hôm nay là ngày thi' : 'Kỳ thi đã qua'}
+          </h1>
+          <p className="dash-sub">
+            Thi ngày {examDateLabel} • Mục tiêu <strong className="mono-num">{target}</strong> điểm
           </p>
         </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => onExecuteRoadmapAction(nextDay.action)}
-          >
-            <PlayCircle size={17} />
-            Ngày {nextDay.day}: {nextDay.actionLabel}
-          </button>
-          <button type="button" className="btn btn-primary" onClick={() => onStartMock('mock-1', 'exam')}>
-            Thi thử Đề #1 ngay
-            <ArrowRight size={17} />
-          </button>
-        </div>
-      </div>
+        <button type="button" className="btn btn-primary" onClick={() => onExecuteRoadmapAction(nextDay.action)}>
+          <PlayCircle size={17} />
+          Ngày {nextDay.day}: {nextDay.actionLabel}
+        </button>
+      </header>
 
       {savedDraft && onResumeDraft && (
         <section className="resume-banner" aria-label="Tiếp tục bài làm dở">
           <div>
-            <div style={{ fontWeight: 800, fontSize: '0.96rem', color: 'var(--brand)' }}>
-              Đang có bài thi làm dở được tự động lưu nháp
-            </div>
-            <div style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginBlockStart: '0.2rem' }}>
-              <strong>{savedDraft.session.label}</strong> • Đã làm{' '}
+            <div style={{ fontWeight: 700 }}>Bạn đang làm dở {savedDraft.session.label}</div>
+            <div style={{ fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
+              Đã làm{' '}
               <span className="mono-num">
                 {Object.keys(savedDraft.answers).length}/{savedDraft.session.questionIds.length}
               </span>{' '}
-              câu • Đang ở câu <span className="mono-num">#{savedDraft.currentIndex + 1}</span>
-              {savedDraft.session.mode === 'exam'
-                ? ` • Còn lại ${formatDuration(savedDraft.remainingSeconds)}`
-                : ''}
+              câu
+              {savedDraft.session.mode === 'exam' ? `, còn ${formatDuration(savedDraft.remainingSeconds)}` : ''}
             </div>
           </div>
           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
             <button type="button" className="btn btn-primary btn-sm" onClick={onResumeDraft}>
-              <PlayCircle size={15} />
-              Làm tiếp ngay
+              Làm tiếp
             </button>
             {onDiscardDraft && (
-              <button type="button" className="btn btn-secondary btn-sm" onClick={onDiscardDraft}>
-                Xóa nháp
+              <button type="button" className="btn btn-ghost btn-sm" onClick={onDiscardDraft}>
+                Bỏ bài này
               </button>
             )}
           </div>
         </section>
       )}
 
-      {/* KPI Strip */}
-      <section className="kpi-grid" aria-label="Tổng quan chỉ số học tập">
-        <div className="surface-card kpi-card">
-          <div className="kpi-label">
-            <span>Đếm ngược kỳ thi</span>
-            <CalendarDays size={16} />
-          </div>
-          <div className="kpi-value mono-num">{daysLeft} ngày</div>
-          <p className="kpi-note">Ngày thi dự kiến: {appState.settings.examDate}</p>
-        </div>
-
-        <div className="surface-card kpi-card">
-          <div className="kpi-label">
-            <span>Điểm ước lượng gần nhất</span>
-            <Target size={16} />
-          </div>
-          <div className="kpi-value mono-num" style={{ color: 'var(--brand)' }}>
-            {latestMock ? `${latestMock.totalScore}` : 'Chưa thi'}
-            {latestMock && (
-              <span style={{ fontSize: '0.9rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-                {' '}
-                / {appState.settings.targetScore}
-              </span>
-            )}
-          </div>
-          <p className="kpi-note">
-            {latestMock
-              ? scoreGap !== null && scoreGap > 0
-                ? `Còn cách mục tiêu ${scoreGap} điểm (Cao nhất: ${bestScore})`
-                : `Đã vượt mục tiêu ${appState.settings.targetScore} điểm! (${bandInfo?.cefr})`
-              : 'Làm Đề Thi Thử #1 để đo mức điểm xuất phát (10–990)'}
-          </p>
-        </div>
-
-        <div className="surface-card kpi-card">
-          <div className="kpi-label">
-            <span>Tiến độ Lộ trình 14 ngày</span>
-            <Award size={16} />
-          </div>
-          <div className="kpi-value mono-num">{roadmapPct}%</div>
-          <div className="meter-track" aria-hidden="true">
-            <div className="meter-fill success" style={{ inlineSize: `${roadmapPct}%` }} />
-          </div>
-          <p className="kpi-note">
-            Hoàn thành {completedCount}/{totalRoadmapTasks} nhiệm vụ • Đang ở Ngày {nextDay.day}
-          </p>
-        </div>
-
-        <div className="surface-card kpi-card">
-          <div className="kpi-label">
-            <span>Sổ tay lỗi sai</span>
-            <AlertTriangle size={16} />
-          </div>
-          <div className="kpi-value mono-num" style={{ color: unmasteredMistakes > 0 ? 'var(--amber)' : 'var(--success)' }}>
-            {unmasteredMistakes} câu
-          </div>
-          <p className="kpi-note">
-            {unmasteredMistakes > 0
-              ? 'Cần ôn lại để triệt tiêu điểm yếu trước giờ G'
-              : 'Tuyệt vời! Bạn chưa có câu lỗi tồn đọng.'}
-          </p>
-        </div>
-      </section>
-
-      {/* Quick Spotlight Card for Today's Roadmap Day */}
-      <section className="surface-card section-card" aria-label="Nhiệm vụ trọng tâm hôm nay">
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
-          <div>
-            <span className="badge badge-brand">NGÀY {nextDay.day} / 14 • {nextDay.phaseLabel}</span>
-            <h2 style={{ fontSize: '1.12rem', fontWeight: 800, marginBlockStart: '0.45rem' }}>
-              {nextDay.title}
-            </h2>
-            <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginBlockStart: '0.2rem' }}>
-              Trọng tâm: {nextDay.focusParts} • Thời lượng đề xuất ~{nextDay.estimatedMinutes} phút
-            </p>
-          </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenRoadmap}>
-              Xem toàn bộ 14 ngày
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              onClick={() => onExecuteRoadmapAction(nextDay.action)}
-            >
-              {nextDay.actionLabel}
-              <ArrowRight size={15} />
-            </button>
-          </div>
-        </div>
-        <div className="tip-box">
-          <strong>Mẹo cao thủ:</strong> {nextDay.tipVi}
-        </div>
-      </section>
-
-      {/* AI Coach Card */}
-      <section className="ai-hero-banner" aria-label="AI Coach phân tích và gợi ý học tập">
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.6rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-            <Bot size={19} style={{ color: 'var(--brand)' }} />
-            <h2 style={{ fontSize: '1.05rem', fontWeight: 800 }}>AI Coach — Khuyến nghị thông minh hôm nay</h2>
-          </div>
-          <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
-            <span className="badge badge-brand">{aiProviderLabel}</span>
-            {aiProfile.projectedScore !== null && (
-              <span className="badge badge-success mono-num">Dự phóng 14 ngày: ~{aiProfile.projectedScore}/990</span>
-            )}
-          </div>
-        </div>
-
-        <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-          {aiProfile.dailyRecommendationVi}
-        </p>
-
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => onOpenAiHub('tutor')}>
-            <Sparkles size={15} />
-            Hỏi Gia sư AI
-          </button>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={() => onOpenAiHub('generator')}>
-            <Wand2 size={15} />
-            AI Sinh đề luyện Part {aiProfile.recommendedFocusPart}
-          </button>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={() => onOpenAiHub('shadowing')}>
-            <Mic size={15} />
-            Luyện Shadowing
-          </button>
-          <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginInlineStart: 'auto' }}>
-            Từ vựng SRS đến hạn: <strong className="mono-num">{dueVocabCount}</strong> thẻ
-          </span>
-        </div>
-      </section>
-
-      {/* Score Trend + 7-Part Accuracy Matrix */}
-      {groupMap && onLaunchQuestions && onSaveCustomContent && (
-        <WeaknessDrillCard
-          appState={appState}
-          questionMap={questionMap}
-          groupMap={groupMap}
-          onLaunchQuestions={onLaunchQuestions}
-          onSaveCustomContent={onSaveCustomContent}
-          compact
-        />
-      )}
-
-      <div className="dashboard-split">
-        <section className="surface-card section-card" aria-label="Biểu đồ xu hướng điểm thi thử">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-            <h2 className="section-title">
-              <TrendingUp size={18} />
-              Xu hướng điểm Thi thử (10–990)
-            </h2>
+      <div className="dash-hero">
+        {/* Điểm hiện tại trên thước 10–990 */}
+        <section className="panel score-panel" aria-label="Điểm thi thử so với mục tiêu">
+          <div className="panel-head">
+            <h2 className="panel-title">Điểm thi thử gần nhất</h2>
             {latestMock && (
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => onViewAttempt(latestMock)}>
-                Xem bài gần nhất
+                Xem bài làm
               </button>
             )}
           </div>
 
-          {chartAttempts.length === 0 ? (
-            <div style={{ padding: '1.5rem 1rem', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--bg-subtle)', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '0.75rem', alignItems: 'center' }}>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', maxWidth: '30ch' }}>
-                Hoàn thành bài Thi thử đầu tiên để mở khóa biểu đồ điểm Listening / Reading và lộ trình sửa lỗi tự động.
+          {latestMock ? (
+            <>
+              <div className="score-line">
+                <span className="score-big mono-num">{latestMock.totalScore}</span>
+                <span className="score-of mono-num">/990</span>
+                {delta !== null && delta !== 0 && (
+                  <span className={`score-delta mono-num ${delta > 0 ? 'up' : 'down'}`}>
+                    {delta > 0 ? '+' : ''}
+                    {delta} so với lần trước
+                  </span>
+                )}
+              </div>
+              <p className="score-gap">
+                {scoreGap !== null && scoreGap > 0 ? (
+                  <>
+                    Cần thêm <strong className="mono-num">{scoreGap}</strong> điểm để đạt {target}.
+                    {bestScore > latestMock.totalScore && (
+                      <>
+                        {' '}Cao nhất từng đạt <span className="mono-num">{bestScore}</span>.
+                      </>
+                    )}
+                  </>
+                ) : (
+                  <>Đã đạt mục tiêu {target}. Giữ phong độ bằng đề nâng cao.</>
+                )}
               </p>
-              <button type="button" className="btn btn-primary btn-sm" onClick={() => onStartMock('mock-1', 'exam')}>
-                Bắt đầu Đề Thi Thử #1
-              </button>
-            </div>
+
+              <ScoreRuler score={latestMock.totalScore} best={bestScore} target={target} />
+
+              <div className="section-bars">
+                <SectionBar label="Listening" value={latestMock.listeningScore} goal={Math.round(target / 2)} tone="listening" />
+                <SectionBar label="Reading" value={latestMock.readingScore} goal={Math.round(target / 2)} tone="reading" />
+              </div>
+            </>
           ) : (
-            <div>
-              <svg viewBox="0 0 460 200" role="img" aria-label="Biểu đồ tiến bộ điểm TOEIC" style={{ inlineSize: '100%', blockSize: 'auto' }}>
-                {/* Target Score Line */}
-                {(() => {
-                  const targetY = 175 - ((appState.settings.targetScore - 10) / 980) * 145;
-                  return (
-                    <>
-                      <line x1="36" y1={targetY} x2="442" y2={targetY} stroke="var(--amber)" strokeDasharray="5 4" strokeWidth="1.5" />
-                      <text x="440" y={targetY - 5} textAnchor="end" fontSize="10" fill="var(--amber)" fontWeight="700">
-                        Mục tiêu {appState.settings.targetScore}
-                      </text>
-                    </>
-                  );
-                })()}
-                {/* Grid baselines */}
-                {[250, 500, 750, 990].map((val) => {
-                  const y = 175 - ((val - 10) / 980) * 145;
-                  return (
-                    <g key={val}>
-                      <line x1="36" y1={y} x2="442" y2={y} stroke="var(--border)" strokeWidth="1" />
-                      <text x="30" y={y + 3} textAnchor="end" fontSize="10" fill="var(--text-muted)">
-                        {val}
-                      </text>
-                    </g>
-                  );
-                })}
-                {/* Polyline & Points */}
-                {(() => {
-                  const pts = chartAttempts.map((a, idx) => {
-                    const x =
-                      chartAttempts.length === 1
-                        ? 238
-                        : 56 + (idx / (chartAttempts.length - 1)) * 368;
-                    const y = 175 - ((a.totalScore - 10) / 980) * 145;
-                    return { x, y, a };
-                  });
-                  const poly = pts.map((p) => `${p.x},${p.y}`).join(' ');
-                  return (
-                    <>
-                      {pts.length > 1 && (
-                        <polyline
-                          points={poly}
-                          fill="none"
-                          stroke="var(--brand)"
-                          strokeWidth="3"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      )}
-                      {pts.map((p, idx) => (
-                        <g key={p.a.id}>
-                          <circle cx={p.x} cy={p.y} r="5.5" fill="var(--brand)" stroke="var(--bg-surface)" strokeWidth="2" />
-                          <text x={p.x} y={p.y - 10} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-primary)">
-                            {p.a.totalScore}
-                          </text>
-                          <text x={p.x} y="193" textAnchor="middle" fontSize="10" fill="var(--text-muted)">
-                            Lần {idx + 1}
-                          </text>
-                        </g>
-                      ))}
-                    </>
-                  );
-                })()}
-              </svg>
-              {latestMock && (
-                <div style={{ display: 'flex', justifyContent: 'space-around', paddingTop: '0.65rem', borderTop: '1px solid var(--border)', fontSize: '0.85rem' }}>
-                  <span>
-                    Listening: <strong className="mono-num">{latestMock.listeningScore}/495</strong>
-                  </span>
-                  <span>
-                    Reading: <strong className="mono-num">{latestMock.readingScore}/495</strong>
-                  </span>
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={onOpenMistakes}>
-                    Ôn lỗi sai ({unmasteredMistakes})
-                  </button>
-                </div>
-              )}
+            <div className="empty-block">
+              <p>Làm một đề thi thử để biết điểm xuất phát. Mọi biểu đồ ở trang này sẽ dựa trên kết quả đó.</p>
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => onStartMock('mock-1', 'exam')}>
+                Làm Đề thi thử #1
+              </button>
             </div>
           )}
         </section>
 
-        <section className="surface-card section-card" aria-label="Độ chính xác từng Part 1 đến 7">
-          <h2 className="section-title">Độ chính xác theo 7 Parts TOEIC</h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.72rem' }}>
-            {partStats.map((stat) => {
-              const pct = stat.accuracy;
-              const fillClass =
-                pct === null ? '' : pct >= 80 ? 'success' : pct >= 60 ? 'amber' : 'danger';
+        {/* 14 ngày nước rút */}
+        <section className="panel sprint-panel" aria-label="Lộ trình 14 ngày">
+          <div className="panel-head">
+            <h2 className="panel-title">Lộ trình 14 ngày</h2>
+            <span className="panel-meta mono-num">
+              {completedCount}/{totalRoadmapTasks} nhiệm vụ
+            </span>
+          </div>
+
+          <ol className="sprint-strip" aria-label="Tiến độ từng ngày">
+            {ROADMAP_14_DAYS.map((d) => {
+              const done = d.tasks.filter((t) => completed.has(t.id)).length;
+              const state = done === d.tasks.length ? 'done' : d.day === nextDay.day ? 'today' : done > 0 ? 'partial' : 'todo';
               return (
-                <div key={stat.part} style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', fontSize: '0.86rem' }}>
-                    <span style={{ fontWeight: 600 }}>{stat.label}</span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                      <span className="mono-num" style={{ color: 'var(--text-secondary)', fontSize: '0.82rem' }}>
-                        {pct !== null ? `${pct}% (${stat.correct}/${stat.answered})` : 'Chưa làm'}
-                      </span>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        style={{ padding: '0.2rem 0.55rem', fontSize: '0.76rem' }}
-                        onClick={() => onStartPart(stat.part)}
-                      >
-                        Luyện
-                      </button>
-                    </div>
-                  </div>
-                  <div className="meter-track" aria-hidden="true">
-                    <div className={`meter-fill ${fillClass}`} style={{ inlineSize: `${pct ?? 0}%` }} />
-                  </div>
-                </div>
+                <li
+                  key={d.day}
+                  className={`sprint-cell ${state}`}
+                  title={`Ngày ${d.day}: ${d.title} (${done}/${d.tasks.length})`}
+                >
+                  <span className="mono-num">{d.day}</span>
+                </li>
               );
             })}
+          </ol>
+
+          <div className="today-block">
+            <p className="today-kicker">
+              Ngày {nextDay.day}, {nextDay.phaseLabel.toLowerCase()}
+            </p>
+            <h3 className="today-title">{nextDay.title}</h3>
+            <p className="today-meta">
+              {nextDay.focusParts}, khoảng {nextDay.estimatedMinutes} phút
+            </p>
+            <p className="today-tip">{nextDay.tipVi}</p>
+            <div className="today-actions">
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => onExecuteRoadmapAction(nextDay.action)}>
+                {nextDay.actionLabel}
+                <ArrowRight size={15} />
+              </button>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={onOpenRoadmap}>
+                Xem cả lộ trình
+              </button>
+            </div>
           </div>
         </section>
       </div>
+
+      {/* Việc ôn hôm nay: các hành động song song, mỗi ô một con số */}
+      <section aria-label="Việc ôn hôm nay">
+        <h2 className="group-title">Ôn hôm nay</h2>
+        <div className="queue">
+          <div className="queue-tile">
+            <div className="queue-count mono-num" data-tone={unmasteredMistakes > 0 ? 'warn' : 'ok'}>
+              {unmasteredMistakes}
+            </div>
+            <div className="queue-body">
+              <h3>Câu làm sai cần ôn</h3>
+              <p>{unmasteredMistakes > 0 ? 'Làm lại cho tới khi đúng để gỡ khỏi sổ tay.' : 'Sổ tay đang trống.'}</p>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenMistakes} disabled={unmasteredMistakes === 0}>
+                <RotateCcw size={14} /> Mở sổ tay lỗi sai
+              </button>
+            </div>
+          </div>
+          <div className="queue-tile">
+            <div className="queue-count mono-num" data-tone={dueVocabCount > 0 ? 'warn' : 'ok'}>
+              {dueVocabCount}
+            </div>
+            <div className="queue-body">
+              <h3>Thẻ từ vựng đến hạn</h3>
+              <p>{mistakeVocab.extraCards.length > 0 ? `Gồm ${mistakeVocab.extraCards.length} từ lấy từ câu bạn làm sai.` : 'Ôn theo lịch lặp lại ngắt quãng.'}</p>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => onExecuteRoadmapAction({ type: 'vocab' })}>
+                <BookOpen size={14} /> Ôn thẻ từ
+              </button>
+            </div>
+          </div>
+          {groupMap && onLaunchQuestions && onSaveCustomContent && (
+            <WeaknessDrillCard
+              appState={appState}
+              questionMap={questionMap}
+              groupMap={groupMap}
+              onLaunchQuestions={onLaunchQuestions}
+              onSaveCustomContent={onSaveCustomContent}
+              compact
+            />
+          )}
+        </div>
+      </section>
+
+      <div className="dash-analysis">
+        <section className="panel" aria-label="Xu hướng điểm thi thử">
+          <div className="panel-head">
+            <h2 className="panel-title">Điểm qua các lần thi thử</h2>
+            {chartAttempts.length > 0 && (
+              <span className="legend">
+                <span className="legend-swatch" style={{ background: 'var(--text-primary)' }} /> Tổng
+                <span className="legend-swatch dashed" /> Mục tiêu
+              </span>
+            )}
+          </div>
+          {chartAttempts.length === 0 ? (
+            <div className="empty-block">
+              <p>Biểu đồ xuất hiện sau bài thi thử đầu tiên.</p>
+            </div>
+          ) : (
+            <>
+              <TrendChart attempts={chartAttempts} target={target} />
+              <table className="attempt-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Bài thi</th>
+                    <th scope="col">Listening</th>
+                    <th scope="col">Reading</th>
+                    <th scope="col">Tổng</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {mockAttempts.slice(0, 4).map((a) => (
+                    <tr key={a.id}>
+                      <td>
+                        <button type="button" className="btn-link" onClick={() => onViewAttempt(a)}>
+                          {a.label.split('—')[0].trim()}
+                        </button>
+                        <span className="attempt-date">
+                          {new Date(a.completedAt).toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric' })}
+                        </span>
+                      </td>
+                      <td className="mono-num">{a.listeningScore}</td>
+                      <td className="mono-num">{a.readingScore}</td>
+                      <td className="mono-num">
+                        <strong>{a.totalScore}</strong>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          )}
+        </section>
+
+        <section className="panel" aria-label="Độ chính xác theo Part">
+          <div className="panel-head">
+            <h2 className="panel-title">Độ chính xác theo Part</h2>
+            <span className="legend">
+              <span className="legend-tick" /> Mức cần cho {target} (~{partGoal}%)
+            </span>
+          </div>
+          <div className="part-list">
+            {partStats.map((stat, idx) => {
+              const pct = stat.accuracy;
+              const tone = pct === null ? 'none' : pct >= partGoal ? 'ok' : pct >= partGoal - 15 ? 'warn' : 'bad';
+              const isWeakest = weakestPart?.part === stat.part && pct !== null && pct < partGoal;
+              return (
+                <React.Fragment key={stat.part}>
+                  {idx === 0 && <div className="part-group">Listening</div>}
+                  {stat.part === 5 && <div className="part-group">Reading</div>}
+                  <button
+                    type="button"
+                    className="part-row"
+                    onClick={() => onStartPart(stat.part)}
+                    title={`Luyện ${stat.label}`}
+                  >
+                    <span className="part-name">
+                      {stat.label}
+                      {isWeakest && <span className="badge badge-danger">Yếu nhất</span>}
+                    </span>
+                    <span className="part-value mono-num">
+                      {pct !== null ? `${pct}%` : 'Chưa làm'}
+                      {pct !== null && <span className="part-count"> {stat.correct}/{stat.answered}</span>}
+                    </span>
+                    <span className="part-bar" aria-hidden="true">
+                      <span className={`part-fill ${tone}`} style={{ inlineSize: `${pct ?? 0}%` }} />
+                      <span className="part-goal" style={{ insetInlineStart: `${partGoal}%` }} />
+                    </span>
+                  </button>
+                </React.Fragment>
+              );
+            })}
+          </div>
+          <p className="panel-foot">Bấm vào một Part để luyện ngay.</p>
+        </section>
+      </div>
+
+      <section className="coach-strip" aria-label="Gợi ý của AI Coach">
+        <Bot size={18} aria-hidden="true" />
+        <p>
+          <strong>Gợi ý hôm nay:</strong> {aiProfile.dailyRecommendationVi}
+          <span className="coach-provider"> ({aiProviderLabel})</span>
+        </p>
+        <div className="coach-actions">
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => onOpenAiHub('tutor')}>
+            Hỏi gia sư AI
+          </button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => onOpenAiHub('speaking')}>
+            <Mic size={14} /> Luyện nói, viết
+          </button>
+        </div>
+      </section>
     </div>
+  );
+};
+
+/* ---------- Thước điểm 10–990 ---------- */
+const ScoreRuler: React.FC<{ score: number; best: number; target: number }> = ({ score, best, target }) => {
+  const pos = (v: number) => `${((Math.min(990, Math.max(10, v)) - 10) / 980) * 100}%`;
+  return (
+    <div className="ruler" role="img" aria-label={`Điểm ${score} trên thang 10 đến 990, mục tiêu ${target}, cao nhất ${best}`}>
+      <div className="ruler-track">
+        <div className="ruler-fill" style={{ inlineSize: pos(score) }} />
+        {best > score && <div className="ruler-best" style={{ insetInlineStart: pos(best) }} title={`Cao nhất ${best}`} />}
+        <div className="ruler-target" style={{ insetInlineStart: pos(target) }}>
+          <span className="ruler-target-label mono-num">{target}</span>
+        </div>
+      </div>
+      <div className="ruler-scale mono-num" aria-hidden="true">
+        {[10, 250, 500, 750, 990].map((v) => (
+          <span key={v} style={{ insetInlineStart: pos(v) }}>
+            {v}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const SectionBar: React.FC<{ label: string; value: number; goal: number; tone: 'listening' | 'reading' }> = ({
+  label,
+  value,
+  goal,
+  tone,
+}) => (
+  <div className="section-bar">
+    <span className="section-bar-label">{label}</span>
+    <span className="section-bar-track" aria-hidden="true">
+      <span className={`section-bar-fill ${tone}`} style={{ inlineSize: `${(value / 495) * 100}%` }} />
+      <span className="section-bar-goal" style={{ insetInlineStart: `${(goal / 495) * 100}%` }} />
+    </span>
+    <span className="section-bar-value mono-num">
+      {value}
+      <span className="muted">/495</span>
+    </span>
+  </div>
+);
+
+/* ---------- Biểu đồ xu hướng: trục Y co theo dữ liệu để thấy rõ tiến bộ ---------- */
+const TrendChart: React.FC<{ attempts: TestAttempt[]; target: number }> = ({ attempts, target }) => {
+  const W = 480;
+  const H = 210;
+  const padL = 42;
+  const padR = 16;
+  const padT = 18;
+  const padB = 30;
+  const values = attempts.map((a) => a.totalScore);
+  const lo = Math.max(10, Math.floor((Math.min(...values, target) - 60) / 50) * 50);
+  const hi = Math.min(990, Math.ceil((Math.max(...values, target) + 40) / 50) * 50);
+  const y = (v: number) => padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB);
+  const x = (i: number) => (attempts.length === 1 ? (padL + W - padR) / 2 : padL + (i / (attempts.length - 1)) * (W - padL - padR));
+  const step = hi - lo > 300 ? 100 : 50;
+  const grid: number[] = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) grid.push(v);
+  const pts = attempts.map((a, i) => ({ x: x(i), y: y(a.totalScore), a }));
+  const last = pts[pts.length - 1];
+
+  return (
+    <svg
+      className="trend-chart"
+      viewBox={`0 0 ${W} ${H}`}
+      role="img"
+      aria-label={`Điểm các lần thi thử: ${values.join(', ')}. Mục tiêu ${target}.`}
+    >
+      {grid.map((v) => (
+        <g key={v}>
+          <line x1={padL} x2={W - padR} y1={y(v)} y2={y(v)} stroke="var(--border)" />
+          <text x={padL - 6} y={y(v) + 3.5} textAnchor="end" fontSize="12" fill="var(--text-muted)">
+            {v}
+          </text>
+        </g>
+      ))}
+      <line x1={padL} x2={W - padR} y1={y(target)} y2={y(target)} stroke="var(--target)" strokeWidth="2" strokeDasharray="6 5" />
+      <text x={W - padR} y={y(target) - 6} textAnchor="end" fontSize="12" fontWeight="700" fill="var(--amber)">
+        {target}
+      </text>
+      {pts.length > 1 && (
+        <polyline
+          points={pts.map((p) => `${p.x},${p.y}`).join(' ')}
+          fill="none"
+          stroke="var(--text-primary)"
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+      )}
+      {pts.map((p, i) => (
+        <g key={p.a.id}>
+          <circle cx={p.x} cy={p.y} r={p === last ? 5.5 : 4} fill={p === last ? 'var(--brand)' : 'var(--bg-surface)'} stroke={p === last ? 'var(--bg-surface)' : 'var(--text-primary)'} strokeWidth="2" />
+          <text x={p.x} y={p.y - 10} textAnchor="middle" fontSize={p === last ? 14 : 12} fontWeight={p === last ? 700 : 500} fill={p === last ? 'var(--text-primary)' : 'var(--text-secondary)'}>
+            {p.a.totalScore}
+          </text>
+          <text x={p.x} y={H - 8} textAnchor="middle" fontSize="12" fill="var(--text-muted)">
+            {new Date(p.a.completedAt).toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric' }) || `Lần ${i + 1}`}
+          </text>
+        </g>
+      ))}
+    </svg>
   );
 };

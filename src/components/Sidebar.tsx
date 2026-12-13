@@ -109,20 +109,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="brand-mark">T14</div>
           <div>
             <div className="brand-title">TOEIC Sprint 14</div>
-            <div className="brand-sub">Tự luyện Offline • Không cần API Key</div>
-          </div>
-        </div>
-
-        <div className="countdown-pill">
-          <div className="countdown-row">
-            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
-              ĐẾM NGƯỢC NGÀY THI
-            </span>
-            <span className="badge badge-brand mono-num">{targetScore} pts</span>
-          </div>
-          <div className="countdown-row">
-            <span className="countdown-days mono-num">{daysLeft} ngày</span>
-            <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>tăng tốc thực chiến</span>
+            <div className="brand-sub">Còn {daysLeft} ngày • Mục tiêu {targetScore}</div>
           </div>
         </div>
 
