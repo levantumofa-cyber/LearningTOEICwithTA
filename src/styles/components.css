@@ -1301,3 +1301,14 @@
     animation: none;
   }
 }
+
+/* Nút dạng liên kết trong đoạn văn (phòng luyện Speaking/Writing) */
+.btn-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--brand);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

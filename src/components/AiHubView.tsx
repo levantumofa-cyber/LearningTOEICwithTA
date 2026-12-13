@@ -24,8 +24,9 @@ import {
 } from '../utils/shadowing';
 import { toeicSpeech } from '../utils/speech';
 import { RichText } from './RichText';
+import { SpeakingWritingLab } from './SpeakingWritingLab';
 
-export type AiHubSubTab = 'tutor' | 'generator' | 'shadowing';
+export type AiHubSubTab = 'tutor' | 'generator' | 'shadowing' | 'speaking';
 
 interface AiHubViewProps {
   appState: AppState;
@@ -273,7 +274,20 @@ export const AiHubView: React.FC<AiHubViewProps> = ({
         >
           Luyện Nghe & Shadowing AI
         </button>
+        <button
+          type="button"
+          role="tab"
+          className="tab-btn"
+          aria-selected={subTab === 'speaking'}
+          onClick={() => setSubTab('speaking')}
+        >
+          Speaking & Writing AI chấm
+        </button>
       </div>
+
+      {subTab === 'speaking' && (
+        <SpeakingWritingLab ai={appState.settings.ai} onOpenSettings={onOpenSettings} />
+      )}
 
       {/* TAB 1: AI TUTOR & TRAP ANALYSIS */}
       {subTab === 'tutor' && (

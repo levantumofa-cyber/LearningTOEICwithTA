@@ -13,6 +13,8 @@ import type {
   VocabCard,
 } from '../types/toeic';
 import type { WeaknessProfile } from './weakness';
+import type { SwPrompt, SwTaskMeta } from '../data/swTasks';
+import { parseSwFeedbackJson, scoreSwLocally, type SwFeedback } from './swScoring';
 import {
   analyzeLearnerProfile,
   answerLocalTutor,
@@ -718,6 +720,81 @@ export async function explainMistakeWithAi(params: {
       text: `${buildLocalMistakeExplanation(question, chosenIndex)}\n\n*(Không gọi được AI: ${msg})*`,
       providerLabel: 'AI Cục Bộ (dự phòng)',
       fromCloud: false,
+    };
+  }
+}
+
+/**
+ * Chấm bài Speaking/Writing theo rubric TOEIC (điểm từng câu) và gợi ý sửa.
+ * Speaking được chấm qua bản chép lời (máy nhận diện giọng nói), nên phát âm chỉ đánh giá gián tiếp.
+ */
+export async function scoreSpeakingWritingWithAi(params: {
+  ai: AiConfig;
+  task: SwTaskMeta;
+  prompt: SwPrompt;
+  response: string;
+  /** Số giây đã dùng để nói/viết. */
+  usedSec?: number;
+}): Promise<SwFeedback> {
+  const { ai, task, prompt, response, usedSec } = params;
+  const local = scoreSwLocally(task, prompt, response);
+  if (!hasActiveCloudAi(ai) || !response.trim()) return local;
+
+  const isSpeaking = task.skill === 'speaking';
+  const systemInstruction = [
+    `Bạn là giám khảo chấm TOEIC ${isSpeaking ? 'Speaking' : 'Writing'} được ETS đào tạo, phản hồi bằng tiếng Việt cho học viên người Việt mục tiêu 850 L&R.`,
+    `Dạng câu: ${task.titleVi} (${task.examQuestionsVi}). Thang điểm câu này: 0–${task.maxScore}. Tiêu chí: ${task.rubricVi}`,
+    isSpeaking
+      ? 'Bài nói được đưa vào dưới dạng bản chép lời tự động: lỗi chính tả hoặc từ lạ có thể do máy nhận diện sai, đừng trừ điểm ngữ pháp vì lỗi đó; nếu nhiều từ bị nhận sai thì đó là dấu hiệu phát âm chưa rõ.'
+      : 'Chấm đúng như giám khảo Writing: chú ý hoàn thành nhiệm vụ, ngữ pháp, từ vựng, bố cục.',
+    'Chỉ trả về MỘT JSON object hợp lệ, không thêm chữ nào khác, theo đúng khóa:',
+    '{"score": số nguyên, "summaryVi": "1–2 câu nhận xét chung", "criteria": [{"nameVi": "tên tiêu chí", "commentVi": "nhận xét cụ thể"}], "corrections": [{"original": "đoạn nguyên văn của học viên", "better": "cách viết/nói đúng hoặc tự nhiên hơn", "whyVi": "giải thích ngắn"}], "improved": "bài mẫu cải thiện bằng tiếng Anh, giữ ý của học viên, đúng độ dài đề yêu cầu", "tipsVi": ["mẹo hành động cụ thể"]}',
+    'criteria: 3–5 mục. corrections: tối đa 8 lỗi quan trọng nhất (original phải trích đúng nguyên văn). tipsVi: 2–3 mục.',
+  ].join('\n');
+  const input = [
+    prompt.material ? `[Tài liệu / bối cảnh]\n${prompt.material}` : '',
+    `[Đề]\n${prompt.prompt}`,
+    prompt.keywords ? `[Từ bắt buộc] ${prompt.keywords.join(' / ')}` : '',
+    `[Thời gian cho phép] ${task.responseSec} giây${usedSec !== undefined ? ` • học viên dùng ${usedSec} giây` : ''}`,
+    local.readAloudAccuracy !== undefined ? `[Máy đối chiếu từng từ với đoạn gốc] khớp ${local.readAloudAccuracy}%` : '',
+    `[Bài làm của học viên]\n${response.trim()}`,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+
+  try {
+    let raw: string;
+    let providerLabel: string;
+    if (ai.provider === 'gemini') {
+      const client = createGeminiClient(ai.geminiApiKey);
+      const interaction = await client.interactions.create({
+        model: ai.geminiModel,
+        system_instruction: systemInstruction,
+        input,
+        store: false,
+      });
+      raw = interaction.output_text?.trim() ?? '';
+      if (!raw) throw new Error('Mô hình không trả về nội dung.');
+      providerLabel = `Gemini (${ai.geminiModel})`;
+    } else {
+      raw = await callOpenAiCompatible(
+        ai,
+        [
+          { role: 'system', content: systemInstruction },
+          { role: 'user', content: input },
+        ],
+        true
+      );
+      providerLabel = `BYOK (${ai.customModel})`;
+    }
+    const parsed = parseSwFeedbackJson(raw, task);
+    return { ...parsed, providerLabel, fromCloud: true, readAloudAccuracy: local.readAloudAccuracy };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return {
+      ...local,
+      providerLabel: 'AI Cục Bộ (dự phòng)',
+      summaryVi: `${local.summaryVi} Không gọi được AI đám mây: ${msg}`,
     };
   }
 }
