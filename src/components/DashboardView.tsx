@@ -285,8 +285,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             )}
           </div>
           {chartAttempts.length === 0 ? (
-            <div className="empty-block">
+            <div
+              className="empty-block"
+              style={{
+                flex: 1,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '0.75rem',
+                paddingBlock: '2rem',
+              }}
+            >
               <p>Biểu đồ xuất hiện sau bài thi thử đầu tiên.</p>
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => onStartMock('mock-1', 'exam')}>
+                Bắt đầu Đề Thi Thử #1
+              </button>
             </div>
           ) : (
             <>

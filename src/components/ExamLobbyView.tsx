@@ -126,9 +126,9 @@ export const ExamLobbyView: React.FC<ExamLobbyViewProps> = ({
 
             return (
               <article key={test.id} className="surface-card section-card">
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-                  <span className="badge badge-brand">{test.difficultyLabel}</span>
-                  <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
+                  <span className="badge badge-brand" style={{ whiteSpace: 'nowrap' }}>{test.difficultyLabel}</span>
+                  <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '0.3rem', whiteSpace: 'nowrap' }}>
                     <Timer size={14} />
                     {test.durationMinutes} phút • {test.questionIds.length} câu
                   </span>
@@ -147,14 +147,14 @@ export const ExamLobbyView: React.FC<ExamLobbyViewProps> = ({
                   </div>
                 )}
 
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem', marginBlockStart: 'auto' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.5rem', marginBlockStart: 'auto' }}>
                   <button
                     type="button"
                     className="btn btn-primary btn-sm"
                     onClick={() => onStartMock(test.id, 'exam')}
                   >
                     <Clock size={15} />
-                    Thi thật (Tính giờ)
+                    Thi thật
                   </button>
                   <button
                     type="button"
@@ -162,7 +162,7 @@ export const ExamLobbyView: React.FC<ExamLobbyViewProps> = ({
                     onClick={() => onStartMock(test.id, 'practice')}
                   >
                     <Sparkles size={15} />
-                    Luyện tập (Xem giải thích)
+                    Luyện tập
                   </button>
                 </div>
               </article>

@@ -857,7 +857,7 @@ export const TestRunnerView: React.FC<TestRunnerViewProps> = ({
 
             <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
               <span>• Chấm vàng ở góc: Đã gắn cờ xem lại</span>
-              <span>• Xanh dương: Đã chọn đáp án</span>
+              <span>• Xanh ngọc: Đã chọn đáp án</span>
             </div>
           </aside>
         )}
@@ -866,9 +866,9 @@ export const TestRunnerView: React.FC<TestRunnerViewProps> = ({
       {/* Native Submit Confirmation Dialog */}
       <dialog ref={submitDialogRef} aria-labelledby="submit-dialog-title" onClose={() => setSubmitModalOpen(false)}>
         <div className="dialog-header">
-          <h1 id="submit-dialog-title" style={{ fontSize: '1.1rem', fontWeight: 800 }}>
+          <h2 id="submit-dialog-title" style={{ fontSize: '1.1rem', fontWeight: 800 }}>
             Xác nhận nộp bài?
-          </h1>
+          </h2>
         </div>
         <div className="dialog-body">
           <p>
@@ -903,9 +903,9 @@ export const TestRunnerView: React.FC<TestRunnerViewProps> = ({
       {/* Native Exit Confirmation Dialog */}
       <dialog ref={exitDialogRef} aria-labelledby="exit-dialog-title" onClose={() => setExitModalOpen(false)}>
         <div className="dialog-header">
-          <h1 id="exit-dialog-title" style={{ fontSize: '1.1rem', fontWeight: 800 }}>
+          <h2 id="exit-dialog-title" style={{ fontSize: '1.1rem', fontWeight: 800 }}>
             Thoát khỏi bài làm?
-          </h1>
+          </h2>
         </div>
         <div className="dialog-body">
           <p style={{ color: 'var(--text-secondary)' }}>

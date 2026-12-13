@@ -153,9 +153,9 @@ export const EtsImportDialog: React.FC<EtsImportDialogProps> = ({
       style={{ width: 'min(44rem, calc(100vw - 2rem))' }}
     >
       <div className="dialog-header">
-        <h1 id="ets-import-title" style={{ fontSize: '1.12rem', fontWeight: 800 }}>
+        <h2 id="ets-import-title" style={{ fontSize: '1.12rem', fontWeight: 800 }}>
           Nạp Audio MP3 & Đề ETS Của Riêng Bạn
-        </h1>
+        </h2>
         <button type="button" className="btn btn-ghost btn-sm" onClick={onClose} aria-label="Đóng">
           <X size={18} />
         </button>

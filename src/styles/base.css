@@ -81,7 +81,7 @@ dialog {
   box-shadow: var(--shadow-lg);
   inline-size: min(92vw, 34rem);
   max-block-size: min(90dvh, 46rem);
-  overflow: auto;
+  overflow: hidden;
 }
 
 dialog[open] {

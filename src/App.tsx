@@ -97,6 +97,11 @@ export function App() {
     saveAppState(appState);
   }, [appState]);
 
+  // Reset scroll to top whenever switching top-level views, review, or test session
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [activeTab, reviewAttempt, activeSession]);
+
   // Listen to Firebase Auth state
   useEffect(() => {
     return subscribeAuth((user) => {

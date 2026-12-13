@@ -132,7 +132,7 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
   };
 
   const themeOptions: { value: ThemePreference; label: string; icon: React.ReactNode }[] = [
-    { value: 'system', label: 'Theo hệ thống', icon: <Monitor size={15} /> },
+    { value: 'system', label: 'Hệ thống', icon: <Monitor size={15} /> },
     { value: 'light', label: 'Sáng', icon: <Sun size={15} /> },
     { value: 'dark', label: 'Tối', icon: <Moon size={15} /> },
   ];
@@ -145,9 +145,9 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
       onClose={handleClose}
     >
       <div className="dialog-header">
-        <h1 id="settings-dialog-title" style={{ fontSize: '1.15rem', fontWeight: 800 }}>
+        <h2 id="settings-dialog-title" style={{ fontSize: '1.15rem', fontWeight: 800 }}>
           Cài đặt học tập & Giao diện
-        </h1>
+        </h2>
         <button type="button" className="btn btn-ghost btn-sm" onClick={handleClose} aria-label="Đóng cài đặt">
           <X size={18} />
         </button>
@@ -246,7 +246,7 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
               [
                 { value: 'local', label: 'AI Cục Bộ' },
                 { value: 'gemini', label: 'Gemini API' },
-                { value: 'openai-compatible', label: 'OpenAI-Compat' },
+                { value: 'openai-compatible', label: 'OpenAI' },
               ] as { value: AiProviderMode; label: string }[]
             ).map((opt) => (
               <label key={opt.value} className="radio-tile">
