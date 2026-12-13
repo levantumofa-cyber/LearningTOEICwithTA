@@ -258,6 +258,8 @@ export function isSpeechRecognitionSupported(): boolean {
 
 export function startShadowingRecognition(callbacks: {
   accent?: 'US' | 'UK' | 'AU';
+  /** Nghe liên tục cho tới khi gọi hàm dừng (dùng cho bài nói dài). */
+  continuous?: boolean;
   onTranscript: (text: string, isFinal: boolean) => void;
   onError: (message: string) => void;
   onEnd: () => void;
@@ -272,7 +274,7 @@ export function startShadowingRecognition(callbacks: {
   recognition.lang =
     callbacks.accent === 'UK' ? 'en-GB' : callbacks.accent === 'AU' ? 'en-AU' : 'en-US';
   recognition.interimResults = true;
-  recognition.continuous = false;
+  recognition.continuous = callbacks.continuous ?? false;
   recognition.maxAlternatives = 1;
 
   recognition.onresult = (event) => {
