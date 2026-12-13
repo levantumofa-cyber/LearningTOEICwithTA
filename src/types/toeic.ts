@@ -185,7 +185,8 @@ export interface VocabCard {
     | 'Vận hành & Logistics'
     | 'Nhân sự & Quản trị'
     | 'Marketing & Sự kiện'
-    | 'Cặp từ dễ nhầm & Collocations';
+    | 'Cặp từ dễ nhầm & Collocations'
+    | 'Từ câu làm sai';
   term: string;
   ipa: string;
   pos: string;

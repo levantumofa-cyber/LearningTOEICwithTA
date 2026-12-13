@@ -14,6 +14,7 @@ import { generateVocabAiDeepDive } from '../utils/aiClient';
 import { toeicSpeech } from '../utils/speech';
 import { formatNextDueLabel, getDueVocabIds, isCardDue } from '../utils/srs';
 import { RichText } from './RichText';
+import { MISTAKE_VOCAB_CATEGORY } from '../utils/mistakeVocab';
 
 interface VocabTrainerViewProps {
   masteredVocabIds: string[];
@@ -22,6 +23,10 @@ interface VocabTrainerViewProps {
   initialCategory?: string;
   onToggleMastered: (cardId: string, mastered: boolean) => void;
   onRateSrs: (cardId: string, quality: 1 | 2 | 3 | 4) => void;
+  /** Thẻ sinh từ câu làm sai (không trùng bộ có sẵn). */
+  mistakeExtraCards?: VocabCard[];
+  /** Id mọi thẻ thuộc bộ "Từ câu làm sai". */
+  mistakeCardIds?: Set<string>;
 }
 
 export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
@@ -31,7 +36,13 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
   initialCategory,
   onToggleMastered,
   onRateSrs,
+  mistakeExtraCards = [],
+  mistakeCardIds = new Set<string>(),
 }) => {
+  const allCards = useMemo(() => [...VOCAB_CARDS, ...mistakeExtraCards], [mistakeExtraCards]);
+  const inCategory = (c: VocabCard, cat: string) =>
+    cat === 'all' || (cat === MISTAKE_VOCAB_CATEGORY ? mistakeCardIds.has(c.id) : c.category === cat);
+
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory ?? 'all');
   const [mode, setMode] = useState<'flashcards' | 'quiz'>('flashcards');
   const [filterMastery, setFilterMastery] = useState<'all' | 'due' | 'learning' | 'mastered'>('all');
@@ -53,31 +64,34 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
     }
   }, [initialCategory]);
 
-  const dueIds = useMemo(() => getDueVocabIds(VOCAB_CARDS, vocabSrs), [vocabSrs]);
+  const dueIds = useMemo(
+    () => getDueVocabIds(allCards.filter((c) => inCategory(c, selectedCategory)), vocabSrs),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [allCards, mistakeCardIds, selectedCategory, vocabSrs]
+  );
 
   const filteredCards = useMemo(() => {
-    return VOCAB_CARDS.filter((c) => {
-      if (selectedCategory !== 'all' && c.category !== selectedCategory) return false;
+    return allCards.filter((c) => {
+      if (!inCategory(c, selectedCategory)) return false;
       const isMastered = masteredVocabIds.includes(c.id);
       if (filterMastery === 'due' && !isCardDue(vocabSrs[c.id])) return false;
       if (filterMastery === 'learning' && isMastered) return false;
       if (filterMastery === 'mastered' && !isMastered) return false;
       return true;
     });
-  }, [filterMastery, masteredVocabIds, selectedCategory, vocabSrs]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allCards, filterMastery, masteredVocabIds, mistakeCardIds, selectedCategory, vocabSrs]);
 
   const safeIndex = Math.min(cardIndex, Math.max(0, filteredCards.length - 1));
   const currentCard = filteredCards[safeIndex];
 
   const startQuiz = () => {
-    const pool =
-      selectedCategory === 'all'
-        ? VOCAB_CARDS
-        : VOCAB_CARDS.filter((c) => c.category === selectedCategory);
+    const pool = allCards.filter((c) => inCategory(c, selectedCategory));
     const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(10, pool.length));
 
     const built = shuffled.map((target) => {
-      const distractors = VOCAB_CARDS.filter((c) => c.id !== target.id)
+      const distractors = allCards
+        .filter((c) => c.id !== target.id && c.meaningVi !== target.meaningVi)
         .sort(() => Math.random() - 0.5)
         .slice(0, 3)
         .map((c) => c.meaningVi);
@@ -108,7 +122,7 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
-          <span className="badge badge-success mono-num">Đã thuộc {masteredCount}/{VOCAB_CARDS.length}</span>
+          <span className="badge badge-success mono-num">Đã thuộc {masteredCount}/{allCards.length}</span>
           {mode === 'flashcards' ? (
             <button type="button" className="btn btn-primary btn-sm" onClick={startQuiz}>
               <HelpCircle size={15} />
@@ -135,8 +149,23 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
             setFlipped(false);
           }}
         >
-          Tất cả ({VOCAB_CARDS.length})
+          Tất cả ({allCards.length})
         </button>
+        {mistakeCardIds.size > 0 && (
+          <button
+            type="button"
+            role="tab"
+            className="tab-btn"
+            aria-selected={selectedCategory === MISTAKE_VOCAB_CATEGORY}
+            onClick={() => {
+              setSelectedCategory(MISTAKE_VOCAB_CATEGORY);
+              setCardIndex(0);
+              setFlipped(false);
+            }}
+          >
+            Từ câu làm sai ({mistakeCardIds.size})
+          </button>
+        )}
         {VOCAB_CATEGORIES.map((cat) => (
           <button
             key={cat}
@@ -236,7 +265,9 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
                       {currentCard.term}
                     </div>
                     <div style={{ color: 'var(--text-muted)', fontSize: '0.96rem' }}>
-                      <span className="mono-num">{currentCard.ipa}</span> • <em>{currentCard.pos}</em>
+                      {currentCard.ipa && <span className="mono-num">{currentCard.ipa}</span>}
+                      {currentCard.ipa && currentCard.pos && ' • '}
+                      {currentCard.pos && <em>{currentCard.pos}</em>}
                     </div>
                     <p style={{ fontSize: '0.84rem', color: 'var(--brand)', marginBlockStart: '0.8rem', fontWeight: 600 }}>
                       Nhấn vào thẻ (hoặc phím Space) để lật xem nghĩa & bẫy TOEIC
@@ -252,9 +283,11 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
                     </div>
                     <div style={{ padding: '0.75rem', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--bg-subtle)' }}>
                       <p style={{ fontWeight: 600 }}>{currentCard.exampleEn}</p>
-                      <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginBlockStart: '0.2rem' }}>
-                        {currentCard.exampleVi}
-                      </p>
+                      {currentCard.exampleVi && (
+                        <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginBlockStart: '0.2rem' }}>
+                          {currentCard.exampleVi}
+                        </p>
+                      )}
                     </div>
                     <div className="tip-box">
                       <strong>Bẫy & Cách dùng TOEIC:</strong> {currentCard.toeicTipVi}
