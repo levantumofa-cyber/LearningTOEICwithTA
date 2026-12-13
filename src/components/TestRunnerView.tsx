@@ -29,6 +29,7 @@ import { calculateAttemptScores, formatDuration } from '../utils/scoring';
 import { toeicSpeech } from '../utils/speech';
 import { clearSessionDraft, saveSessionDraft } from '../utils/storage';
 import { ANSWER_ORDER_VERSION } from '../utils/answerBalance';
+import { AiMistakeExplainer } from './AiMistakeExplainer';
 import { AudioPlayer } from './AudioPlayer';
 import { GraphicCard, ReadingDocumentCard } from './GraphicCard';
 import { Mp3AudioPlayer } from './Mp3AudioPlayer';
@@ -65,7 +66,7 @@ interface TestRunnerViewProps {
   groupMap: Map<string, QuestionGroup>;
   onExit: (discardDraft: boolean) => void;
   onComplete: (attempt: TestAttempt) => void;
-  onRecordPracticeMistake?: (questionId: string, isWrong: boolean, flagged: boolean) => void;
+  onRecordPracticeMistake?: (questionId: string, isWrong: boolean, flagged: boolean, choice?: number) => void;
   onAskAi?: (questionId: string) => void;
   onUpdateImportedAudio?: (examId: string, audioMediaId: string, audioFileName: string) => void;
 }
@@ -302,7 +303,7 @@ export const TestRunnerView: React.FC<TestRunnerViewProps> = ({
       if (session.mode === 'practice' && onRecordPracticeMistake) {
         const isWrong = optionIndex !== currentQ.correctIndex;
         const isFlagged = flaggedIds.includes(currentQ.id);
-        onRecordPracticeMistake(currentQ.id, isWrong, isFlagged);
+        onRecordPracticeMistake(currentQ.id, isWrong, isFlagged, optionIndex);
       }
     },
     [answers, currentQ, flaggedIds, onRecordPracticeMistake, session.mode]
@@ -335,7 +336,8 @@ export const TestRunnerView: React.FC<TestRunnerViewProps> = ({
         onRecordPracticeMistake(
           currentQ.id,
           chosen !== undefined && chosen !== currentQ.correctIndex,
-          true
+          true,
+          chosen
         );
       }
       return next;
@@ -584,6 +586,15 @@ export const TestRunnerView: React.FC<TestRunnerViewProps> = ({
                 </span>
               ))}
             </div>
+          )}
+          {chosenIndex !== currentQ.correctIndex && (
+            <AiMistakeExplainer
+              key={currentQ.id}
+              question={currentQ}
+              group={currentGroup}
+              chosenIndex={chosenIndex}
+              ai={settings.ai}
+            />
           )}
           {onAskAi && (
             <button

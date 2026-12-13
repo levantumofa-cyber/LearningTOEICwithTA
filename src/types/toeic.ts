@@ -154,6 +154,8 @@ export interface MistakeRecord {
   lastWrongAt: string;
   flagged: boolean;
   mastered: boolean;
+  /** Phương án đã chọn ở lần sai gần nhất (để AI giải thích đúng lựa chọn đó). */
+  lastChoice?: number;
 }
 
 export type RoadmapAction =

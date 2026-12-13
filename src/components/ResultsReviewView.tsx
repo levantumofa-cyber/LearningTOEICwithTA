@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, CheckCircle2, Flag, RotateCcw, Sparkles, XCircle } from 'lucide-react';
 import { Part1SceneSvg } from '../data/part1Scenes';
-import type { Question, QuestionGroup, TestAttempt, ToeicPart } from '../types/toeic';
+import type { AiConfig, Question, QuestionGroup, TestAttempt, ToeicPart } from '../types/toeic';
+import { AiMistakeExplainer } from './AiMistakeExplainer';
 import { PART_METADATA, computePartStats, formatDuration, getScoreBandInfo } from '../utils/scoring';
 import { AudioPlayer } from './AudioPlayer';
 import { GraphicCard, ReadingDocumentCard } from './GraphicCard';
@@ -15,6 +16,7 @@ interface ResultsReviewViewProps {
   onBack: () => void;
   onRetryWrong: (wrongIds: string[]) => void;
   onAskAi: (questionId: string) => void;
+  aiConfig: AiConfig;
 }
 
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -28,6 +30,7 @@ export const ResultsReviewView: React.FC<ResultsReviewViewProps> = ({
   onBack,
   onRetryWrong,
   onAskAi,
+  aiConfig,
 }) => {
   const [filterTab, setFilterTab] = useState<'all' | 'wrong' | 'flagged'>('all');
   const [partFilter, setPartFilter] = useState<'all' | ToeicPart>('all');
@@ -335,6 +338,10 @@ export const ResultsReviewView: React.FC<ResultsReviewViewProps> = ({
                   <strong>Phân tích bẫy ({q.trapType}):</strong> {q.trapNoteVi}
                 </p>
               </div>
+
+              {!isCorrect && (
+                <AiMistakeExplainer question={q} group={group} chosenIndex={userChoice} ai={aiConfig} />
+              )}
             </article>
           );
         })}
