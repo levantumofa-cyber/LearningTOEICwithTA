@@ -607,6 +607,9 @@ export function App() {
               }}
               onExecuteRoadmapAction={handleExecuteRoadmapAction}
               onViewAttempt={(att) => setReviewAttempt(att)}
+              groupMap={groupMap}
+              onLaunchQuestions={handleLaunchCustomQuestions}
+              onSaveCustomContent={handleSaveCustomContent}
             />
           ) : activeTab === 'roadmap' ? (
             <RoadmapView

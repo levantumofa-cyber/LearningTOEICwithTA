@@ -15,7 +15,8 @@ import {
 import { ROADMAP_14_DAYS } from '../data/roadmap14Days';
 import { VOCAB_CARDS } from '../data/vocabulary';
 import { buildMistakeVocabDeck } from '../utils/mistakeVocab';
-import type { AppState, MockTestId, Question, RoadmapAction, RunnerMode, SessionDraft, TestAttempt, ToeicPart } from '../types/toeic';
+import { WeaknessDrillCard } from './WeaknessDrillCard';
+import type { AppState, MockTestId, Question, QuestionGroup, RoadmapAction, RunnerMode, SessionDraft, TestAttempt, ToeicPart } from '../types/toeic';
 import { getActiveProviderLabel } from '../utils/aiClient';
 import { analyzeLearnerProfile } from '../utils/aiCoach';
 import { computePartStats, formatDuration, getScoreBandInfo } from '../utils/scoring';
@@ -36,6 +37,9 @@ interface DashboardViewProps {
   onOpenAiHub: (tab: AiHubSubTab) => void;
   onExecuteRoadmapAction: (action: RoadmapAction) => void;
   onViewAttempt: (attempt: TestAttempt) => void;
+  groupMap?: Map<string, QuestionGroup>;
+  onLaunchQuestions?: (label: string, questionIds: string[]) => void;
+  onSaveCustomContent?: (questions: Question[], groups: QuestionGroup[]) => void;
 }
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
@@ -52,6 +56,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onOpenAiHub,
   onExecuteRoadmapAction,
   onViewAttempt,
+  groupMap,
+  onLaunchQuestions,
+  onSaveCustomContent,
 }) => {
   const mockAttempts = appState.attempts.filter(
     (a) => a.sourceType === 'mock' && a.listeningTotal > 0 && a.readingTotal > 0
@@ -269,6 +276,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </section>
 
       {/* Score Trend + 7-Part Accuracy Matrix */}
+      {groupMap && onLaunchQuestions && onSaveCustomContent && (
+        <WeaknessDrillCard
+          appState={appState}
+          questionMap={questionMap}
+          groupMap={groupMap}
+          onLaunchQuestions={onLaunchQuestions}
+          onSaveCustomContent={onSaveCustomContent}
+          compact
+        />
+      )}
+
       <div className="dashboard-split">
         <section className="surface-card section-card" aria-label="Biểu đồ xu hướng điểm thi thử">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
