@@ -1266,3 +1266,10 @@
   border: 1px solid var(--brand);
   background-color: var(--brand-soft);
 }
+
+/* Gợi ý phím tắt chỉ có ích khi có bàn phím/chuột — ẩn trên điện thoại & máy tính bảng cảm ứng */
+@media (hover: none) and (pointer: coarse) {
+  .shortcut-hint {
+    display: none;
+  }
+}

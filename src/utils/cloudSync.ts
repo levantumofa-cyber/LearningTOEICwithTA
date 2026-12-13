@@ -18,6 +18,8 @@ import type {
 } from '../types/toeic';
 import { auth, db, googleProvider } from './firebase';
 import { createInitialAppState, mergeAppState } from './storage';
+import { migrateDraft } from './answerBalance';
+import { balancedOptionCount } from '../data/balancedQuestions';
 
 export type CloudSyncStatus = 'signed-out' | 'syncing' | 'synced' | 'error';
 
@@ -310,7 +312,7 @@ export async function performInitialCloudSync(
 
   if (draftSnap.exists()) {
     const data = draftSnap.data() as Partial<CloudDraftDoc>;
-    const cloudDraft = data.draft ?? null;
+    const cloudDraft = data.draft ? migrateDraft(data.draft, balancedOptionCount) : null;
     if (cloudDraft && (!localDraft || (cloudDraft.savedAt || '') >= (localDraft.savedAt || ''))) {
       resolvedDraft = cloudDraft;
     } else if (localDraft) {
@@ -368,7 +370,10 @@ export function subscribeCloudUpdates(
       if (!snap.exists() || snap.metadata.hasPendingWrites) return;
       const data = snap.data() as Partial<CloudDraftDoc>;
       if (data.updatedByDevice === DEVICE_ID) return;
-      handlers.onRemoteDraft(data.draft ?? null, data.updatedAt || new Date().toISOString());
+      handlers.onRemoteDraft(
+        data.draft ? migrateDraft(data.draft, balancedOptionCount) : null,
+        data.updatedAt || new Date().toISOString()
+      );
     },
     (err) => {
       handlers.onError(err.message || 'Lỗi lắng nghe đồng bộ nháp bài thi.');

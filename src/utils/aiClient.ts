@@ -1,4 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
+import { balanceQuestion } from './answerBalance';
 import type {
   AiChatMessage,
   AiConfig,
@@ -451,14 +452,19 @@ export async function generateAiQuestions(params: {
       }
       const cleanOptions = item.options.map((o) => String(o).trim()).filter(Boolean);
       if (cleanOptions.length !== expectedOptLen) return;
-      const correctIndex =
-        typeof item.correctIndex === 'number' &&
-        item.correctIndex >= 0 &&
-        item.correctIndex < expectedOptLen
-          ? item.correctIndex
-          : 0;
+      // Đáp án không hợp lệ thì bỏ câu, không đoán bừa là A.
+      if (
+        typeof item.correctIndex !== 'number' ||
+        !Number.isInteger(item.correctIndex) ||
+        item.correctIndex < 0 ||
+        item.correctIndex >= expectedOptLen
+      ) {
+        return;
+      }
+      const correctIndex = item.correctIndex;
 
-      validQuestions.push({
+      // Mô hình AI cũng hay để đáp án ở A/B -> xáo phương án cố định theo id.
+      validQuestions.push(balanceQuestion({
         id: `ai-gen-${stamp}-${idx}`,
         testId: 'ai-generated',
         part: numericPart,
@@ -480,7 +486,7 @@ export async function generateAiQuestions(params: {
               ],
             }
           : {}),
-      });
+      }));
     });
 
     if (validQuestions.length === 0) {
