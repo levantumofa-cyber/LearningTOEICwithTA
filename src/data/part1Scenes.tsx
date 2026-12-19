@@ -1,10 +1,13 @@
 import React from 'react';
+import { TrendSceneSvg } from './trend2026/trendScenes';
 
 interface SceneProps {
   sceneId: string;
 }
 
 export const Part1SceneSvg: React.FC<SceneProps> = ({ sceneId }) => {
+  // Tranh của bộ Đề Xu Hướng 2026 (trend2026/trendScenes.tsx)
+  if (sceneId.startsWith('scene-x-')) return <TrendSceneSvg sceneId={sceneId} />;
   switch (sceneId) {
     case 'scene-office-meeting':
       return (

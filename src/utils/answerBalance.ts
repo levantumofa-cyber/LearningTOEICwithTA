@@ -74,9 +74,15 @@ function remapLetters(text: string | undefined, oldToNew: number[]): string | un
   return out.split(MARK).join('');
 }
 
+/** Câu chèn vị trí Part 7 ("[1]", "[2]", "[3]", "[4]") giữ nguyên thứ tự như đề thật. */
+function isPositionInsertion(q: Question): boolean {
+  return q.options.length === 4 && q.options.every((o, i) => o === `[${i + 1}]`);
+}
+
 export function balanceQuestion(q: Question): Question {
   const n = q.options.length;
   if (n < 3 || n > 4) return q;
+  if (isPositionInsertion(q)) return q;
   const perm = permutationFor(q.id, n);
   const oldToNew: number[] = [];
   perm.forEach((oldIdx, newIdx) => {

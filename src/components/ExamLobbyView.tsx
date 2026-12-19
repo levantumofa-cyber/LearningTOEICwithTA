@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Clock, Eye, FileAudio, FileText, Headphones, Play, Sparkles, Timer, Trash2, Upload } from 'lucide-react';
+import { BookOpen, Clock, ExternalLink, Eye, FileAudio, FileText, Headphones, Play, Sparkles, Timer, Trash2, TrendingUp, Upload } from 'lucide-react';
 import { ALL_QUESTIONS, MOCK_TESTS, getQuestionsByPart } from '../data/mockTests';
+import { OFFICIAL_SOURCES, TREND_2026_POINTS } from '../data/officialSources';
 import type { ImportedExam, MockTestId, Question, QuestionGroup, RunnerMode, SessionDraft, TestAttempt, ToeicPart } from '../types/toeic';
 import { PART_METADATA, computePartStats, formatDuration } from '../utils/scoring';
 import { EtsImportDialog } from './EtsImportDialog';
@@ -38,7 +39,7 @@ export const ExamLobbyView: React.FC<ExamLobbyViewProps> = ({
   onStartPart,
   onViewAttempt,
 }) => {
-  const [tab, setTab] = useState<'mocks' | 'parts' | 'imported'>('mocks');
+  const [tab, setTab] = useState<'mocks' | 'parts' | 'imported' | 'sources'>('mocks');
   const [importOpen, setImportOpen] = useState(false);
   const partStats = computePartStats(attempts, questionMap);
 
@@ -48,7 +49,7 @@ export const ExamLobbyView: React.FC<ExamLobbyViewProps> = ({
         <div>
           <h1 className="page-title">Phòng Thi Thử & Luyện Từng Part</h1>
           <p className="page-subtitle">
-            {ALL_QUESTIONS.length} câu hỏi chuẩn TOEIC L&amp;R mới nhất chạy 100% cục bộ — kèm 2 đề Full 200 câu tách biệt và tính năng nạp Audio MP3 + Đề ETS gốc.
+            {ALL_QUESTIONS.length} câu hỏi chuẩn TOEIC L&amp;R chạy 100% cục bộ — kèm 3 đề Full 200 câu (có Đề Xu Hướng 2026 đúng cấu trúc đề thật) và tính năng nạp Audio MP3 + Đề ETS gốc.
           </p>
         </div>
         <button type="button" className="btn btn-primary" onClick={() => setImportOpen(true)}>
@@ -116,6 +117,15 @@ export const ExamLobbyView: React.FC<ExamLobbyViewProps> = ({
         >
           Luyện sâu từng Part 1–7
         </button>
+        <button
+          type="button"
+          role="tab"
+          className="tab-btn"
+          aria-selected={tab === 'sources'}
+          onClick={() => setTab('sources')}
+        >
+          Nguồn đề chính thức
+        </button>
       </div>
 
       {tab === 'mocks' ? (
@@ -168,6 +178,91 @@ export const ExamLobbyView: React.FC<ExamLobbyViewProps> = ({
               </article>
             );
           })}
+        </div>
+      ) : tab === 'sources' ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <section className="surface-card section-card" style={{ alignItems: 'flex-start' }}>
+            <h2 className="section-title">Làm đề chính thức ở đâu?</h2>
+            <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+              Đề ETS và đề của các trang luyện thi có bản quyền, nên app không chép lại vào ngân hàng câu hỏi. Anh làm
+              trên trang gốc qua các liên kết dưới đây. Sách ETS anh đã mua thì nạp MP3 + PDF + đáp án vào app để làm
+              trên giao diện thi thật (file chỉ lưu trên máy anh).
+            </p>
+          </section>
+
+          <div className="card-grid">
+            <article className="surface-card section-card">
+              <div>
+                <span className="badge badge-amber">
+                  <BookOpen size={12} />
+                  Sách ETS bản quyền của anh
+                </span>
+              </div>
+              <div>
+                <h2 style={{ fontSize: '1.04rem', fontWeight: 800 }}>Sách ETS 2026 (10 đề) và các cuốn ETS khác</h2>
+                <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginBlockStart: '0.3rem' }}>
+                  Nạp file MP3 gốc, PDF đề và phiếu đáp án (dán chuỗi "1A 2B…") cho từng đề. App tự chia Part 1–7, bấm giờ
+                  120 phút, khóa tua như phòng thi và quy đổi điểm 990.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                style={{ marginBlockStart: 'auto', alignSelf: 'flex-start' }}
+                onClick={() => setImportOpen(true)}
+              >
+                <Upload size={15} />
+                Nạp đề ETS của tôi
+              </button>
+            </article>
+
+            {OFFICIAL_SOURCES.map((src) => (
+              <article key={src.id} className="surface-card section-card">
+                <div>
+                  <span className={`badge badge-${src.badgeTone}`}>{src.badge}</span>
+                </div>
+                <div>
+                  <h2 style={{ fontSize: '1.04rem', fontWeight: 800 }}>{src.name}</h2>
+                  <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginBlockStart: '0.3rem' }}>
+                    {src.descriptionVi}
+                  </p>
+                  <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBlockStart: '0.35rem' }}>
+                    Cách dùng: {src.howToVi}
+                  </p>
+                </div>
+                <a
+                  href={src.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-secondary btn-sm"
+                  style={{ marginBlockStart: 'auto', alignSelf: 'flex-start' }}
+                >
+                  <ExternalLink size={15} />
+                  Mở trang gốc
+                </a>
+              </article>
+            ))}
+          </div>
+
+          <section className="surface-card section-card" style={{ alignItems: 'flex-start' }}>
+            <h2 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+              <TrendingUp size={18} />
+              Xu hướng đề gần đây đã đưa vào Đề Xu Hướng 2026 #1
+            </h2>
+            <ul style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', paddingInlineStart: '1.1rem', display: 'grid', gap: '0.3rem' }}>
+              {TREND_2026_POINTS.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
+            <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+              Tổng hợp từ các bài review đề thi công khai (không phải thông tin chính thức của ETS). Nội dung đề trong app
+              là đề mới, tự soạn.
+            </p>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => onStartMock('trend-1-full', 'exam')}>
+              <Clock size={15} />
+              Thi thật Đề Xu Hướng 2026 #1 (200 câu)
+            </button>
+          </section>
         </div>
       ) : tab === 'imported' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
