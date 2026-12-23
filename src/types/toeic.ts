@@ -75,7 +75,10 @@ export type MockTestId =
   | 'trend-2-reading'
   | 'trend-3-full'
   | 'trend-3-listening'
-  | 'trend-3-reading';
+  | 'trend-3-reading'
+  | 'trend-4-full'
+  | 'trend-4-listening'
+  | 'trend-4-reading';
 
 export type QuestionTestId =
   | 'test-1'
@@ -90,6 +93,7 @@ export type QuestionTestId =
   | 'trend-1'
   | 'trend-2'
   | 'trend-3'
+  | 'trend-4'
   | 'lesson-pack'
   | 'ai-generated'
   | 'imported-ets';

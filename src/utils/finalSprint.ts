@@ -34,13 +34,14 @@ export function isFinalSprint(daysLeft: number): boolean {
 }
 
 /**
- * Theo thứ tự ưu tiên. Lộ trình 28 ngày dùng Đề Xu Hướng #1, để dành #2 và #3 cho hai buổi cuối.
+ * Theo thứ tự ưu tiên. Lộ trình 28 ngày dùng Đề Xu Hướng #1 và #2, để dành #3 và #4 cho hai buổi cuối.
  * Hai bộ 200 câu xếp sau vì gồm câu của Đề #1–#8, vốn đã gặp khi thi thử ngắn và khi luyện Part.
  */
 const FULL_TESTS: { id: MockTestId; name: string }[] = [
   { id: 'trend-1-full', name: 'Đề Xu Hướng 2026 #1' },
   { id: 'trend-2-full', name: 'Đề Xu Hướng 2026 #2' },
   { id: 'trend-3-full', name: 'Đề Xu Hướng 2026 #3' },
+  { id: 'trend-4-full', name: 'Đề Xu Hướng 2026 #4' },
   { id: 'mock-200-b', name: 'Đề 200 câu bộ #2' },
   { id: 'mock-200', name: 'Đề 200 câu bộ #1' },
 ];

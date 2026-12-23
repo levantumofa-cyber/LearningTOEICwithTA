@@ -29,6 +29,12 @@ import {
   X3_READING_QUESTIONS,
 } from './trend2026/x3Index';
 import {
+  X4_GROUPS,
+  X4_LISTENING_QUESTIONS,
+  X4_QUESTIONS,
+  X4_READING_QUESTIONS,
+} from './trend2026/x4Index';
+import {
   X2_GROUPS,
   X2_LISTENING_QUESTIONS,
   X2_QUESTIONS,
@@ -59,6 +65,7 @@ export const ALL_QUESTIONS: Question[] = balanceBank([
   ...X1_QUESTIONS,
   ...X2_QUESTIONS,
   ...X3_QUESTIONS,
+  ...X4_QUESTIONS,
   ...LESSON_QUESTIONS,
 ]);
 
@@ -83,6 +90,7 @@ export const ALL_GROUPS: QuestionGroup[] = [
   ...X1_GROUPS,
   ...X2_GROUPS,
   ...X3_GROUPS,
+  ...X4_GROUPS,
   ...LESSON_GROUPS,
 ];
 
@@ -254,6 +262,31 @@ export const MOCK_TESTS: MockTestDefinition[] = [
     difficultyLabel: 'Xu hướng 2026 • Đọc',
     durationMinutes: 75,
     questionIds: X3_READING_QUESTIONS.map((q) => q.id),
+  },
+  {
+    id: 'trend-4-full',
+    title: 'Đề Xu Hướng 2026 #4 — Full 200 câu như đề thật',
+    subtitle:
+      'Đề mới hoàn toàn, chủ đề không trùng ba đề trước: nhà hát, tiệm kính, kho hàng, bảo tàng, bãi đỗ xe. Part 2 nhiều câu đáp gián tiếp, Part 3–4 có câu hàm ý và bảng phải đối chiếu, Part 7 nhiều câu ghép dữ kiện từ hai, ba văn bản. 120 phút.',
+    difficultyLabel: 'Xu hướng 2026 • Full',
+    durationMinutes: 120,
+    questionIds: X4_QUESTIONS.map((q) => q.id),
+  },
+  {
+    id: 'trend-4-listening',
+    title: 'Đề Xu Hướng 2026 #4 — Riêng phần Nghe (100 câu)',
+    subtitle: 'Câu 1–100 của đề Xu Hướng 2026 #4 (Part 1–4), canh giờ 45 phút như đề thật.',
+    difficultyLabel: 'Xu hướng 2026 • Nghe',
+    durationMinutes: 45,
+    questionIds: X4_LISTENING_QUESTIONS.map((q) => q.id),
+  },
+  {
+    id: 'trend-4-reading',
+    title: 'Đề Xu Hướng 2026 #4 — Riêng phần Đọc (100 câu)',
+    subtitle: 'Câu 101–200 của đề Xu Hướng 2026 #4 (Part 5–7), canh giờ 75 phút như đề thật.',
+    difficultyLabel: 'Xu hướng 2026 • Đọc',
+    durationMinutes: 75,
+    questionIds: X4_READING_QUESTIONS.map((q) => q.id),
   },
   {
     id: 'mock-1',
