@@ -481,7 +481,7 @@ export const TEST5_READING_QUESTIONS: Question[] = [
     part: 7,
     number: 50,
     groupId: 't5-g-p7-3',
-    prompt: 'In Document 2, the word "settled" in paragraph 4 is closest in meaning to:',
+    prompt: 'In Document 2, the word "settled" in paragraph 3 is closest in meaning to:',
     options: ['relocated', 'paid in full', 'calmed down', 'established'],
     correctIndex: 1,
     trapType: 'Paraphrase',

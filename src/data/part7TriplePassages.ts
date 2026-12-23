@@ -398,7 +398,7 @@ export const TRIPLE_PASSAGE_QUESTIONS: Question[] = [
     options: ['November 11', 'November 14', 'November 17', 'November 18'],
     correctIndex: 2,
     trapType: 'Inference',
-    trapNoteVi: 'Bẫy ngày tháng kinh điển Part 7: Email Doc 3 gửi ngày **November 18** và viết "submitted yesterday" -> ngày nộp là **November 17**!',
+    trapNoteVi: 'Bẫy ngày tháng kinh điển Part 7: Email Doc 3 gửi ngày November 18 và viết "submitted yesterday" -> ngày nộp là November 17!',
     explanationVi: 'Email viết ngày 18/11 nhắc rằng hóa đơn đã được nộp vào "hôm qua" (submitted yesterday) -> ngày 17/11.',
     keyVocab: [{ term: 'payout', meaningVi: 'khoản tiền chi trả' }],
   },

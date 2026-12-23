@@ -264,7 +264,7 @@ export const X2_PART7_MULTI = merge(
         meta: ['From: Ruth Adler, Accounting', 'To: Kenji Mori', 'Date: February 2'],
         paragraphs: [
           'Dear Mr. Mori,',
-          'We have reviewed your report for the Boston conference. Strictly speaking, it arrived after the deadline in our new policy. Because the policy only took effect this month, however, we will process it this time.',
+          'We have reviewed your report for the Boston conference. Strictly speaking, it arrived after the deadline in our new policy. Because the policy only took effect last month, however, we will process it this time.',
           'Please note that your hotel rate is above the limit for that city, so we can reimburse only the maximum allowed amount per night. In addition, the rental car still needs to be approved. Please ask Dr. Fuller to approve it in the expense system so that we can include it in your payment.',
           'Regards,',
           'Ruth Adler',

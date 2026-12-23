@@ -606,7 +606,7 @@ export const TEST3_LISTENING_QUESTIONS: Question[] = [
     part: 4,
     number: 25,
     groupId: 't3-g-p4-2',
-    prompt: 'Look at the graphic. On which date will department heads need to verify tax codes beforehand?',
+    prompt: 'Look at the graphic. When will the update that requires tax-code verification take place?',
     options: ['July 8', 'July 15', 'July 22', 'July 29'],
     correctIndex: 2,
     trapType: 'Cross-Reference',

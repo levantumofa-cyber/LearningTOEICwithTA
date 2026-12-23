@@ -501,7 +501,7 @@ export const TEST7_READING_QUESTIONS: Question[] = [
     correctIndex: 1,
     explanationVi: 'Document 1 yêu cầu: State Class-A Electrical Infrastructure License + ít nhất 2 dự án coastal microgrid trong 5 năm qua. Document 2 xác nhận HeliosGrid có giấy phép Class-A và đã hoàn thành 2 dự án tại cảng Tacoma & Longview (2024, 2025).',
     trapType: 'Cross-Reference',
-    trapNoteVi: 'Phải kết nối điều kiện Eligibility ở Document 1 với hồ sơ năng lực ở đoạn 2 của Document 2.',
+    trapNoteVi: 'Phải kết nối điều kiện Eligibility ở Document 1 với hồ sơ năng lực ở đoạn 1 của Document 2.',
     keyVocab: [
       { term: 'prime contractor', meaningVi: 'nhà thầu chính' },
       { term: 'commission (a project)', meaningVi: 'nghiệm thu và đưa vào vận hành' },
@@ -543,7 +543,7 @@ export const TEST7_READING_QUESTIONS: Question[] = [
       'Whether the 10-year maintenance fee is billed separately from the bid',
     ],
     correctIndex: 1,
-    explanationVi: 'Đoạn 3 Document 2: "could you confirm whether Warehouse C’s roof membrane was replaced ... or whether roof resurfacing must be priced into our $9.2 million bid ceiling?"',
+    explanationVi: 'Đoạn 2 Document 2: "could you confirm whether Warehouse C’s roof membrane was replaced ... or whether roof resurfacing must be priced into our $9.2 million bid ceiling?"',
     trapType: 'Paraphrase',
     trapNoteVi: '"priced into our $9.2 million bid ceiling" = "fit within the $9.2 million budget limit".',
     keyVocab: [

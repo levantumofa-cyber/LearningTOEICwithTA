@@ -140,7 +140,7 @@ export const X4_PART7_MULTI = merge(
         note: 'Phải lấy hạn trong bản ghi nhớ so với ngày trong e-mail.',
       },
       {
-        q: 'In the e-mail, the phrase “chip in for” in paragraph 3, line 1, is closest in meaning to',
+        q: 'In the e-mail, the phrase “chip in for” in paragraph 3 is closest in meaning to',
         opts: ['help pay for', 'cut down on', 'search for', 'fill up with'],
         ok: 0,
         vi: '"chip in for gas" = góp tiền xăng.',

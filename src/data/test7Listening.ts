@@ -6,11 +6,11 @@ export const TEST7_LISTENING_GROUPS: QuestionGroup[] = [
     testId: 'test-7',
     part: 3,
     title: 'Hội thoại 1 (Câu 12–14): Xử lý tắc nghẽn thông quan tại cảng container',
-    contextVi: 'Điều phối viên cảng và quản lý vận tải biển trao đổi về lô hàng linh kiện điện tử bị giữ lại tại cầu cảng.',
+    contextVi: 'Điều phối viên cảng và quản lý vận tải biển trao đổi về lô thiết bị làm lạnh bị hải quan giữ lại tại cảng.',
     audioLines: [
       { speaker: 'Narrator', accent: 'US', text: 'Questions 12 through 14 refer to the following conversation.' },
       { speaker: 'Woman', accent: 'US', text: 'Hector, we just got an alert from Terminal Four. Container vessel Nordic Horizon cleared mooring, but customs flagged our refrigeration units for secondary inspection.' },
-      { speaker: 'Man', accent: 'US', text: 'That’s going to push back our inland rail transfer. Did the broker forget to attach the revised phytosanitary certificate again?' },
+      { speaker: 'Man', accent: 'US', text: 'That’s going to push back our inland rail transfer. Did the broker forget to attach the revised certificate of origin again?' },
       { speaker: 'Woman', accent: 'US', text: 'No, the paperwork was fine—it’s a random security screening. Still, if the containers sit on the apron past six o’clock, we’ll incur overnight demurrage charges.' },
       { speaker: 'Man', accent: 'US', text: 'Let’s not risk that. I’ll call the terminal duty officer right now to request a priority scan slot and alert our drayage dispatcher to hold the flatbed trucks until four.' },
     ],
@@ -464,7 +464,7 @@ export const TEST7_LISTENING_QUESTIONS: Question[] = [
     groupId: 't7-g-p3-1',
     prompt: 'What will the man do next?',
     options: [
-      'Submit a revised phytosanitary form online',
+      'Submit a revised certificate of origin online',
       'Contact the terminal officer to expedite scanning',
       'Drive a flatbed truck to Terminal Four himself',
       'Cancel the rail transfer until next week',
@@ -532,7 +532,7 @@ export const TEST7_LISTENING_QUESTIONS: Question[] = [
     groupId: 't7-g-p3-2',
     prompt: 'When does Kenji expect the nacelle lift to take place?',
     options: [
-      'Today afternoon',
+      'This afternoon',
       'Wednesday evening',
       'Thursday afternoon',
       'Monday',
@@ -642,7 +642,7 @@ export const TEST7_LISTENING_QUESTIONS: Question[] = [
     groupId: 't7-g-p4-1',
     prompt: 'What are visitors asked NOT to do during the tour?',
     options: [
-      'Remove their high-visibility vests outdoors',
+      'Put questions to the lead grid architect',
       'Photograph the photovoltaic walkways',
       'Take photos inside the grid-control telemetry room',
       'Board the electric shuttles before lunch',

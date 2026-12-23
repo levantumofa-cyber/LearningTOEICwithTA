@@ -370,7 +370,7 @@ export const X1_PART4 = merge(
     },
     qs: [
       {
-        q: 'Look at the graphic. Which task will be completed late?',
+        q: 'Look at the graphic. Which task has been delayed by a supplier’s problem?',
         opts: ['Demolition', 'Electrical wiring', 'Flooring installation', 'Furniture delivery'],
         ok: 2,
         vi: 'Vật liệu sàn vinyl về trễ một tuần nên "the floors won’t be finished on schedule" → Flooring installation.',

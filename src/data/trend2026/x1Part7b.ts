@@ -258,7 +258,7 @@ export const X1_PART7_MULTI = merge(
         meta: ['From: Kevin Shaw, Brightside Event Rentals', 'To: Dana Whitfield', 'Date: June 10'],
         paragraphs: [
           'Dear Ms. Whitfield,',
-          'Thank you for choosing Brightside Event Rentals for your company picnic. I am writing about one item in your order. Unfortunately, both of our 20 × 20 ft canopy tents have already been reserved for another event on June 21. We can instead provide three 10 × 20 ft tents, which together cover a larger area. They rent for $110 each.',
+          'Thank you for choosing Brightside Event Rentals for your company picnic. I am writing about one item in your order. Unfortunately, both of our 20 × 20 ft canopy tents have already been reserved for another event on June 21. We can instead provide three 10 × 20 ft tents, which can be set up side by side to form one covered space. They rent for $110 each.',
           'Also, because your order includes more than 100 chairs, you qualify for our volume discount of 10 percent on chair rentals.',
           'Please let me know by June 13 whether the substitute tents are acceptable, and I will send you a revised invoice.',
           'Best regards, Kevin Shaw, Customer Accounts',
@@ -302,7 +302,7 @@ export const X1_PART7_MULTI = merge(
         ok: 0,
         vi: '3 lều × 110 = 330 đô la, ít hơn 2 lều × 175 = 350 đô la ban đầu.',
         trap: 'Cross-Reference',
-        note: 'Mỗi lều mới NHỎ hơn (10×20) dù tổng diện tích lớn hơn — bẫy chữ "larger".',
+        note: 'Bẫy "larger": mỗi lều mới chỉ 10 × 20 ft, nhỏ hơn lều 20 × 20 ft ban đầu. Số lều tăng từ 2 lên 3 nhưng giá mỗi lều thấp hơn.',
       },
       {
         q: 'Why was a discount applied to the order?',

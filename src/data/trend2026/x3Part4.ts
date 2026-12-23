@@ -59,7 +59,7 @@ export const X3_PART4 = merge(
         note: 'Điểm đến vẫn là Vancouver.',
       },
       {
-        q: 'Why will boarding begin later than scheduled?',
+        q: 'According to the speaker, what has delayed boarding?',
         opts: ['Bad weather', 'A crew shortage', 'Cleaning of the aircraft', 'A security check of the baggage'],
         ok: 2,
         vi: '"because the aircraft is being cleaned after an earlier delay".',

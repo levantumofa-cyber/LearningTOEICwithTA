@@ -272,7 +272,7 @@ export const TEST1_READING_QUESTIONS: Question[] = [
     correctIndex: 0,
     trapType: 'Grammar & Tense',
     trapNoteVi: 'Rút gọn mệnh đề quan hệ bị động: "the labeled crates (which are) located outside..." -> dùng V3 "located".',
-    explanationVi: 'Các thùng nhựa được đặt bên ngoài khu vực thang máy (bị động) -> located.',
+    explanationVi: 'Các thùng dán nhãn được đặt bên ngoài khu vực thang máy (bị động) -> located.',
     keyVocab: [{ term: 'crate', meaningVi: 'thùng chứa đồ' }],
   },
   {
@@ -440,7 +440,7 @@ export const TEST1_READING_QUESTIONS: Question[] = [
     correctIndex: 1,
     trapType: 'Paraphrase',
     trapNoteVi: '"everything inside the boxes matched what we ordered" = hàng giao khớp hoàn toàn; sai sót chỉ nằm trên HÓA ĐƠN.',
-    explanationVi: 'Ở đoạn 2 email, cô Kim xác nhận toàn bộ vật tư trong thùng đều đúng với đơn đặt hàng; vấn đề là bị tính sai tiền trên hóa đơn.',
+    explanationVi: 'Ngay đoạn đầu e-mail, cô Kim xác nhận toàn bộ vật tư trong thùng đều đúng với đơn đặt hàng; vấn đề là bị tính sai tiền trên hóa đơn.',
     keyVocab: [{ term: 'discrepancy', meaningVi: 'sự sai lệch, chênh lệch' }],
   },
   {

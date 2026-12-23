@@ -179,7 +179,7 @@ export const X4_PART7_SINGLE = merge(
         note: 'Bình nước dành cho mọi người đạt trung bình 8.000 bước, không phải giải của đội thắng.',
       },
       {
-        q: 'The word “cover” in paragraph 3, line 1, is closest in meaning to',
+        q: 'The word “cover” in paragraph 3 is closest in meaning to',
         opts: ['include', 'hide', 'protect', 'pay for'],
         ok: 0,
         vi: '"cover as many departments as possible" = bao gồm càng nhiều phòng ban càng tốt.',
@@ -410,7 +410,7 @@ export const X4_PART7_SINGLE = merge(
         note: 'Nhà in cũ chỉ là tòa nhà anh ấy đang dùng.',
       },
       {
-        q: 'The word “drawback” in paragraph 4, line 1, is closest in meaning to',
+        q: 'The word “drawback” in paragraph 4 is closest in meaning to',
         opts: ['disadvantage', 'refund', 'delay', 'tradition'],
         ok: 0,
         vi: '"drawback" = điểm bất lợi, ở đây là tốn nhiều điện.',

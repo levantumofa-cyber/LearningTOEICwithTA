@@ -382,7 +382,7 @@ export const TEST4_LISTENING_QUESTIONS: Question[] = [
     correctIndex: 1,
     trapType: 'Distractor Detail',
     trapNoteVi: 'Khách doanh nghiệp lớn giữ ổn định ở mức 91%; nhóm giảm nhẹ là doanh nghiệp nhỏ ("small-business renewals dipped slightly").',
-    explanationVi: 'Báo cáo kiểm toán cho thấy tỷ lệ gia hạn ở nhóm khách hàng doanh nghiệp nhỏ giảm nhẹ.',
+    explanationVi: 'Đợt rà soát tỷ lệ giữ chân khách hàng cho thấy tỷ lệ gia hạn ở nhóm doanh nghiệp nhỏ giảm nhẹ.',
     keyVocab: [{ term: 'dip slightly', meaningVi: 'giảm nhẹ' }],
   },
   {
