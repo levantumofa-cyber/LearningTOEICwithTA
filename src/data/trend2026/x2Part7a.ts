@@ -311,7 +311,7 @@ export const X2_PART7_SINGLE = merge(
         note: 'Giao nhanh miễn phí chỉ áp dụng cho đơn đĩa thay thế, không phải mọi đơn.',
       },
       {
-        q: 'The word “token” in paragraph 4, line 2, is closest in meaning to',
+        q: 'The word “token” in paragraph 3 is closest in meaning to',
         opts: ['coin', 'sign', 'password', 'ticket'],
         ok: 1,
         vi: '"As a token of our appreciation" = như một biểu hiện / dấu hiệu của lòng biết ơn → "sign".',
@@ -408,7 +408,7 @@ export const X2_PART7_SINGLE = merge(
         note: '"rising" = "have increased".',
       },
       {
-        q: 'The word “combining” in paragraph 2, line 1, is closest in meaning to',
+        q: 'The word “combining” in paragraph 2 is closest in meaning to',
         opts: ['canceling', 'joining', 'shortening', 'comparing'],
         ok: 1,
         vi: '"combining meetings into one longer journey" = gộp các cuộc họp → "joining".',

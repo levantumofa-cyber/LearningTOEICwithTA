@@ -255,8 +255,8 @@ export const X3_PART7_MULTI = merge(
         meta: ['From: Minh Tran', 'To: careers@seasideresort.com', 'Date: May 15'],
         paragraphs: [
           'Dear Hiring Manager,',
-          'I am applying for the position of Guest Relations Manager. For the past five years, I have worked as assistant front office manager at a 300-room hotel in Da Nang, where I supervise eight receptionists. I speak English and Korean fluently.',
-          'I currently live in Hanoi, about 760 km from your resort, so I would like to request a video interview. I am available on any weekday after 2:00 P.M.',
+          'I am applying for the position of Guest Relations Manager. For five years, I worked as assistant front office manager at a 300-room hotel in Da Nang, where I supervised eight receptionists. I speak English and Korean fluently.',
+          'I recently moved to Hanoi, about 760 km from your resort, so I would like to request a video interview. I am available on any weekday after 2:00 P.M.',
           'Sincerely,',
           'Minh Tran',
         ],
@@ -288,7 +288,7 @@ export const X3_PART7_MULTI = merge(
         ok: 0,
         vi: 'Anh nói thạo tiếng Hàn — đúng điểm cộng "Knowledge of Japanese or Korean is a plus".',
         trap: 'Cross-Reference',
-        note: 'Anh làm ở Đà Nẵng, sống ở Hà Nội; nộp 15/5, trước hạn 20/5.',
+        note: 'Anh từng làm ở khách sạn tại Đà Nẵng, nay sống ở Hà Nội; đã giám sát tám lễ tân; nộp 15/5, trước hạn 20/5.',
       },
       {
         q: 'Why will Mr. Tran be interviewed by video?',

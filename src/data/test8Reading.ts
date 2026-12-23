@@ -232,7 +232,7 @@ export const TEST8_READING_QUESTIONS: Question[] = [
     correctIndex: 1,
     trapType: 'Grammar & Tense',
     trapNoteVi: 'Rút gọn mệnh đề trạng ngữ cùng chủ ngữ: chủ ngữ mệnh đề chính là "the summit white paper" (vật — được thẩm định bởi luật sư -> bị động) và hành động xảy ra trước -> "Having been scrutinized".',
-    explanationVi: 'Sách trắng hội nghị *đã được thẩm định kỹ lưỡng* trước khi được duyệt phát hành toàn cầu -> phân từ hoàn thành bị động "Having been scrutinized" -> Đáp án B.',
+    explanationVi: 'Sách trắng hội nghị đã được thẩm định kỹ lưỡng trước khi được duyệt phát hành toàn cầu -> phân từ hoàn thành bị động "Having been scrutinized" -> Đáp án B.',
     keyVocab: [
       { term: 'scrutinize', meaningVi: 'xem xét, thẩm định kỹ lưỡng' },
     ],
@@ -281,7 +281,7 @@ export const TEST8_READING_QUESTIONS: Question[] = [
     correctIndex: 0,
     trapType: 'Connector / Preposition',
     trapNoteVi: '"provided that" = miễn là, với điều kiện là (đi với mệnh đề phía sau: "that visible on-screen attribution is maintained").',
-    explanationVi: 'Các tòa soạn được cấp phép phát lại tối đa 3 phút *với điều kiện là* giữ nguyên ghi nhận nguồn hiển thị trên màn hình -> "provided (that)" -> Đáp án A.',
+    explanationVi: 'Các tòa soạn được cấp phép phát lại tối đa 3 phút với điều kiện là giữ nguyên ghi nhận nguồn hiển thị trên màn hình -> "provided (that)" -> Đáp án A.',
     keyVocab: [
       { term: 'provided that', meaningVi: 'với điều kiện là, miễn là' },
       { term: 'attribution', meaningVi: 'sự ghi nhận nguồn/tác giả' },
@@ -335,7 +335,7 @@ export const TEST8_READING_QUESTIONS: Question[] = [
     options: ['revocation', 'ratification', 'consolidation', 'remuneration'],
     correctIndex: 0,
     trapType: 'Collocation',
-    trapNoteVi: 'Vi phạm điều khoản dẫn đến việc *thu hồi* ngay lập tức thẻ tác nghiệp -> "revocation of credentials". Loại ratification (phê chuẩn), consolidation (hợp nhất), remuneration (thù lao).',
+    trapNoteVi: 'Vi phạm điều khoản dẫn đến việc thu hồi ngay lập tức thẻ tác nghiệp -> "revocation of credentials". Loại ratification (phê chuẩn), consolidation (hợp nhất), remuneration (thù lao).',
     explanationVi: 'Hậu quả của việc vi phạm quy chế bản quyền là thu hồi ngay lập tức thẻ tác nghiệp hiện tại và tương lai -> "revocation" -> Đáp án A.',
     keyVocab: [
       { term: 'revocation of credentials', meaningVi: 'thu hồi thẻ/giấy chứng nhận tác nghiệp' },

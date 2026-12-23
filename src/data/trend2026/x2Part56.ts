@@ -27,12 +27,12 @@ export const X2_PART5: Question[] = [
   }),
   part5(X2, {
     n: 103,
-    s: '_______ you have any questions about the new leave policy, please contact the human resources department.',
+    s: '_______ a guest need a late checkout, please notify the housekeeping team by ten o’clock.',
     opts: ['Would', 'Should', 'Had', 'Were'],
     ok: 1,
-    vi: 'Câu điều kiện đảo loại 1: "Should you have..." = "If you have...". Vế sau là câu mệnh lệnh.',
+    vi: 'Câu điều kiện đảo loại 1: "Should a guest need..." = "If a guest needs...". Vế sau là câu mệnh lệnh.',
     trap: 'Grammar & Tense',
-    note: '"Had" dùng cho đảo ngữ loại 3 (Had + S + V3), "Were" cho loại 2 (Were + S + to V/adj).',
+    note: 'Động từ "need" để nguyên mẫu, không thêm "-s", là dấu hiệu của "Should". "Had" cần V3, "Were" cần to V hoặc tính từ.',
   }),
   part5(X2, {
     n: 104,
@@ -112,12 +112,12 @@ export const X2_PART5: Question[] = [
   }),
   part5(X2, {
     n: 112,
-    s: 'By the time the new branch opens in March, the company _______ more than fifty additional staff.',
+    s: 'By the end of next month, Fenwick Logistics _______ enough drivers to cover all of its holiday routes.',
     opts: ['hired', 'has hired', 'will have hired', 'is hiring'],
     ok: 2,
-    vi: '"By the time + hiện tại đơn (tương lai)" → vế chính dùng tương lai hoàn thành "will have hired".',
+    vi: '"By + mốc tương lai" → tương lai hoàn thành "will have hired": việc tuyển xong trước mốc đó.',
     trap: 'Grammar & Tense',
-    note: 'Dấu hiệu "By the time ... opens in March" là mốc tương lai.',
+    note: 'Dấu hiệu là "By the end of next month". "is hiring" chỉ việc đang diễn ra, không nói đến lúc đã tuyển xong.',
   }),
   part5(X2, {
     n: 113,
@@ -168,12 +168,12 @@ export const X2_PART5: Question[] = [
   }),
   part5(X2, {
     n: 118,
-    s: 'Neither the department manager _______ her assistant was able to attend the safety workshop.',
+    s: 'The building manager was neither informed of the water leak _______ asked to approve the repairs.',
     opts: ['or', 'nor', 'and', 'but'],
     ok: 1,
-    vi: 'Cặp liên từ: "Neither ... nor ...".',
+    vi: 'Cặp liên từ "neither ... nor ..." nối hai phân từ "informed" và "asked".',
     trap: 'Grammar & Tense',
-    note: 'Either ... or / Both ... and / Not only ... but also — nhớ theo cặp.',
+    note: 'Thấy "neither" ở vế trước là tìm "nor". Các cặp khác: either ... or, both ... and, not only ... but also.',
   }),
   part5(X2, {
     n: 119,
@@ -223,12 +223,12 @@ export const X2_PART5: Question[] = [
   }),
   part5(X2, {
     n: 124,
-    s: 'Customers must present the original receipt _______ a refund for any returned item.',
+    s: 'Subscribers should update their e-mail address _______ the monthly newsletter without interruption.',
     opts: ['receiving', 'to receive', 'received', 'receives'],
     ok: 1,
-    vi: 'To V chỉ mục đích: trình hóa đơn ĐỂ nhận tiền hoàn lại.',
+    vi: 'To V chỉ mục đích: cập nhật địa chỉ e-mail ĐỂ nhận bản tin đều đặn.',
     trap: 'Word Form',
-    note: 'Câu đã có động từ chính "must present", chỗ trống không thể là động từ chia.',
+    note: 'Câu đã có động từ chính "should update", chỗ trống không thể là động từ chia.',
   }),
   part5(X2, {
     n: 125,
@@ -250,12 +250,12 @@ export const X2_PART5: Question[] = [
   }),
   part5(X2, {
     n: 127,
-    s: 'The board of directors is _______ to approve the merger at next week’s meeting.',
+    s: 'Tickets for the closing concert are _______ to sell out within a few hours.',
     opts: ['probable', 'likely', 'possibly', 'potential'],
     ok: 1,
     vi: '"be likely to + V" = có khả năng sẽ.',
     trap: 'Collocation',
-    note: '"probable" không dùng với chủ ngữ là người + to V (phải là "It is probable that...").',
+    note: '"probable" không đi với "be ... to V" (phải là "It is probable that..."); "possibly" là trạng từ.',
   }),
   part5(X2, {
     n: 128,
@@ -277,13 +277,13 @@ export const X2_PART5: Question[] = [
   }),
   part5(X2, {
     n: 130,
-    s: 'The revised travel policy will take _______ on January 1 and applies to all full-time employees.',
+    s: 'The new parking fees will go into _______ at the start of next month.',
     opts: ['place', 'part', 'effect', 'action'],
     ok: 2,
-    vi: '"take effect" = có hiệu lực (chính sách, luật).',
+    vi: '"go into effect" = bắt đầu có hiệu lực (mức phí, quy định, luật), đồng nghĩa với "take effect".',
     trap: 'Collocation',
-    note: '"take place" dùng cho sự kiện diễn ra, không dùng cho chính sách.',
-    vocab: [['take effect', 'có hiệu lực']],
+    note: '"go into action" nói về người hoặc đội nhóm bắt tay vào việc, không dùng cho mức phí.',
+    vocab: [['go into effect', 'bắt đầu có hiệu lực']],
   }),
 ];
 

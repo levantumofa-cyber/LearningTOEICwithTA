@@ -62,12 +62,12 @@ export const X3_PART5: Question[] = [
   }),
   part5(X3, {
     n: 107,
-    s: 'The Bayside Hotel offers a _______ shuttle service to and from the airport.',
+    s: 'Each conference attendee will receive a _______ tote bag at the registration desk.',
     opts: ['complementary', 'compliment', 'complimentary', 'complimenting'],
     ok: 2,
-    vi: '"complimentary" = miễn phí (dịch vụ tặng kèm).',
+    vi: '"complimentary" = miễn phí, được tặng (túi tặng cho người dự hội nghị).',
     trap: 'Collocation',
-    note: '"complementary" (bổ sung cho nhau) chỉ khác một chữ cái — kiểu phương án giống hình thức được nhắc trong review gần đây.',
+    note: '"complementary" (bổ sung cho nhau) chỉ khác một chữ cái, nên phải nhìn kỹ chính tả.',
     vocab: [['complimentary', 'miễn phí, tặng kèm']],
   }),
   part5(X3, {
@@ -90,12 +90,12 @@ export const X3_PART5: Question[] = [
   }),
   part5(X3, {
     n: 110,
-    s: 'All employees are required to wear their identification badges _______ while in the building.',
+    s: 'The emergency exits must be kept clear _______, even during deliveries.',
     opts: ['on time', 'at all times', 'in time', 'by the time'],
     ok: 1,
-    vi: '"at all times" = mọi lúc.',
+    vi: '"at all times" = mọi lúc. "even during deliveries" (kể cả khi giao hàng) cho thấy yêu cầu này áp dụng liên tục.',
     trap: 'Collocation',
-    note: '"on time" (đúng giờ), "in time" (kịp lúc) — các cụm "time" dễ nhầm.',
+    note: '"on time" (đúng giờ), "in time" (kịp lúc); "by the time" là liên từ, cần mệnh đề theo sau.',
   }),
   part5(X3, {
     n: 111,

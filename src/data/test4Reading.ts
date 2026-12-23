@@ -55,7 +55,7 @@ export const TEST4_READING_GROUPS: QuestionGroup[] = [
         title: 'Suite 900 Move-In (#facilities-ops)',
         meta: ['Participants: Kevin Park, Lisa Morales, Ben Taylor'],
         paragraphs: [
-          'Kevin Park [2:10 P.M.]: Morning check-in for tomorrow’s Suite 900 handover. Lisa, did the building engineer test all twelve conference-room badge readers?',
+          'Kevin Park [2:10 P.M.]: Quick check-in about tomorrow’s Suite 900 handover. Lisa, did the building engineer test all twelve conference-room badge readers?',
           'Lisa Morales [2:12 P.M.]: Eleven are active, but Room 904’s reader kept flashing red. Ben, did security issue a replacement chip yet?',
           'Ben Taylor [2:14 P.M.]: Just picked up the replacement module from Security! I’m heading up to the ninth floor right now to swap it out before the movers bring the heavy credenzas.',
           'Kevin Park [2:16 P.M.]: Great timing. Also, the furniture vendor called saying the standing desks are stuck in port traffic and won’t make today’s 4:00 P.M. delivery window—they’re aiming for 8:00 A.M. tomorrow.',

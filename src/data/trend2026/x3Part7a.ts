@@ -303,7 +303,7 @@ export const X3_PART7_SINGLE = merge(
         note: 'Phải so sánh hai mức giá trong cùng câu.',
       },
       {
-        q: 'The word “subject” in paragraph 3, line 1, is closest in meaning to',
+        q: 'The word “subject” in paragraph 3 is closest in meaning to',
         opts: ['liable', 'topic', 'loyal', 'opposed'],
         ok: 0,
         vi: '"be subject to a fee" = phải chịu một khoản phí → "liable".',
