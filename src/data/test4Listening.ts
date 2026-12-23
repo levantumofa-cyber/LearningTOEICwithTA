@@ -160,14 +160,14 @@ export const TEST4_LISTENING_QUESTIONS: Question[] = [
     sceneId: 'scene-farmers-market',
     audioLines: [
       { speaker: 'Narrator', accent: 'US', text: 'Look at the picture marked Number 3.' },
-      { speaker: 'Man', accent: 'AU', text: 'A: Fruit has been displayed in wooden containers beneath an awning.' },
+      { speaker: 'Man', accent: 'AU', text: 'A: Fruit has been displayed in wooden containers.' },
       { speaker: 'Man', accent: 'AU', text: 'B: Customers are unloading crates from a parked van.' },
       { speaker: 'Man', accent: 'AU', text: 'C: The striped awning is being rolled up for the evening.' },
       { speaker: 'Man', accent: 'AU', text: 'D: A vendor is sweeping the sidewalk next to the stall.' },
     ],
     prompt: 'Nghe 4 câu mô tả (A–D) và chọn câu miêu tả chính xác nhất bức tranh.',
     options: [
-      'Fruit has been displayed in wooden containers beneath an awning.',
+      'Fruit has been displayed in wooden containers.',
       'Customers are unloading crates from a parked van.',
       'The striped awning is being rolled up for the evening.',
       'A vendor is sweeping the sidewalk next to the stall.',
@@ -542,7 +542,7 @@ export const TEST4_LISTENING_QUESTIONS: Question[] = [
     groupId: 't4-g-p4-1',
     prompt: 'Why was the rare map collection temporarily moved?',
     options: [
-      'Moisture-monitoring sensors are being installed in East Gallery.',
+      'Moisture-monitoring sensors are being installed.',
       'Level Two is hosting a private civic ceremony.',
       'Several historical maps are being restored off-site.',
       'Visitor attendance exceeded fire capacity.',
@@ -634,7 +634,7 @@ export const TEST4_LISTENING_QUESTIONS: Question[] = [
     options: [
       'By calling the security gate desk',
       'By submitting a request via the management portal',
-      'By visiting the Ground Floor Lobby kiosk',
+      'By visiting the information kiosk in the Ground Floor Lobby',
       'By emailing their neighboring companies',
     ],
     correctIndex: 1,

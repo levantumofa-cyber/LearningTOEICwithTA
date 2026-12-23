@@ -691,7 +691,7 @@ export const TEST7_LISTENING_QUESTIONS: Question[] = [
       'To expand toll plazas for freight trucks',
       'To perform structural maintenance and lighting upgrades',
       'To build a new pedestrian ferry terminal',
-      'To inspect storm drains after heavy flooding',
+      'To inspect storm drains and tunnels after heavy flooding',
     ],
     correctIndex: 1,
     explanationVi: 'Phát thanh viên nói: "our weekend structural reinforcement program. Crews will be working across four major crossings ... to replace expansion joints and install LED corridor lighting."',
