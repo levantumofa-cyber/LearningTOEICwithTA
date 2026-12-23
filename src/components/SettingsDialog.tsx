@@ -448,7 +448,7 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
                 </button>
               </div>
               <p style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-                Điểm thi, lộ trình 14 ngày, sổ lỗi sai, từ vựng SRS và bài làm dở tự động đồng bộ giữa mọi thiết bị. API key AI và file MP3/PDF vẫn giữ cục bộ trên từng máy.
+                Điểm thi, lộ trình 28 ngày, sổ lỗi sai, từ vựng SRS và bài làm dở tự động đồng bộ giữa mọi thiết bị. API key AI và file MP3/PDF vẫn giữ cục bộ trên từng máy.
               </p>
             </div>
           ) : (

@@ -55,7 +55,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const navItems: { id: NavSection; label: string; icon: React.ReactNode; badge?: string | number }[] = [
     { id: 'dashboard', label: 'Tổng quan tiến độ', icon: <LayoutDashboard size={18} /> },
-    { id: 'roadmap', label: 'Lộ trình 14 ngày', icon: <CalendarDays size={18} /> },
+    { id: 'roadmap', label: 'Lộ trình 28 ngày', icon: <CalendarDays size={18} /> },
     { id: 'exams', label: 'Phòng thi thử & Luyện Part', icon: <ClipboardCheck size={18} /> },
     {
       id: 'mistakes',

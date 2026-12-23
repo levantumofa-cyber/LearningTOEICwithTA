@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight, BookOpen, Bot, Mic, PlayCircle, RotateCcw } from 'lucide-react';
-import { ROADMAP_14_DAYS } from '../data/roadmap14Days';
+import { ROADMAP_DAYS } from '../data/roadmap';
 import { VOCAB_CARDS } from '../data/vocabulary';
 import { buildMistakeVocabDeck } from '../utils/mistakeVocab';
 import { WeaknessDrillCard } from './WeaknessDrillCard';
@@ -9,6 +9,7 @@ import { getActiveProviderLabel } from '../utils/aiClient';
 import { analyzeLearnerProfile } from '../utils/aiCoach';
 import { computePartStats, formatDuration } from '../utils/scoring';
 import { buildFinalSprint, isFinalSprint, isTaskDone } from '../utils/finalSprint';
+import { buildStudyPace } from '../utils/studyPace';
 import { getDueVocabIds } from '../utils/srs';
 import type { AiHubSubTab } from './AiHubView';
 import { FinalSprintPanel } from './FinalSprint';
@@ -61,14 +62,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const target = appState.settings.targetScore;
 
   const completed = new Set(appState.completedTaskIds);
-  const totalRoadmapTasks = ROADMAP_14_DAYS.reduce((sum, d) => sum + d.tasks.length, 0);
-  const completedCount = ROADMAP_14_DAYS.reduce((sum, d) => sum + d.tasks.filter((t) => completed.has(t.id)).length, 0);
+  const totalRoadmapTasks = ROADMAP_DAYS.reduce((sum, d) => sum + d.tasks.length, 0);
+  const completedCount = ROADMAP_DAYS.reduce((sum, d) => sum + d.tasks.filter((t) => completed.has(t.id)).length, 0);
   const nextDay =
-    ROADMAP_14_DAYS.find((d) => d.tasks.some((t) => !completed.has(t.id))) ??
-    ROADMAP_14_DAYS[ROADMAP_14_DAYS.length - 1];
+    ROADMAP_DAYS.find((d) => d.tasks.some((t) => !completed.has(t.id))) ??
+    ROADMAP_DAYS[ROADMAP_DAYS.length - 1];
 
-  // Còn 4 ngày trở xuống: thay lộ trình 14 ngày bằng kế hoạch về đích theo ngày thi.
+  // Còn 4 ngày trở xuống: thay lộ trình 28 ngày bằng kế hoạch về đích theo ngày thi.
   const finalSprint = isFinalSprint(daysLeft) ? buildFinalSprint(appState, questionMap) : [];
+  const studyPace = buildStudyPace(appState.settings.examDate, daysLeft, appState.completedTaskIds);
   const sprintToday = finalSprint.find((d) => d.daysLeft === daysLeft);
   const sprintTask = sprintToday?.tasks.find((t) => t.action && !isTaskDone(t, appState.completedTaskIds));
 
@@ -213,16 +215,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             onOpenRoadmap={onOpenRoadmap}
           />
         ) : (
-          <section className="panel sprint-panel" aria-label="Lộ trình 14 ngày">
+          <section className="panel sprint-panel" aria-label="Lộ trình 28 ngày">
             <div className="panel-head">
-              <h2 className="panel-title">Lộ trình 14 ngày</h2>
+              <h2 className="panel-title">Lộ trình 28 ngày</h2>
               <span className="panel-meta mono-num">
                 {completedCount}/{totalRoadmapTasks} nhiệm vụ
               </span>
             </div>
 
             <ol className="sprint-strip" aria-label="Tiến độ từng ngày">
-              {ROADMAP_14_DAYS.map((d) => {
+              {ROADMAP_DAYS.map((d) => {
                 const done = d.tasks.filter((t) => completed.has(t.id)).length;
                 const state = done === d.tasks.length ? 'done' : d.day === nextDay.day ? 'today' : done > 0 ? 'partial' : 'todo';
                 return (
@@ -236,6 +238,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 );
               })}
             </ol>
+            {studyPace && <p className="today-meta">{studyPace.textVi}</p>}
 
             <div className="today-block">
               <p className="today-kicker">

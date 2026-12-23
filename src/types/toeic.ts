@@ -178,7 +178,7 @@ export type RoadmapAction =
 
 export interface StudyDay {
   day: number;
-  phase: 1 | 2 | 3 | 4;
+  phase: 1 | 2 | 3 | 4 | 5 | 6;
   phaseLabel: string;
   title: string;
   focusParts: string;

@@ -33,12 +33,13 @@ export function isFinalSprint(daysLeft: number): boolean {
   return daysLeft >= 0 && daysLeft <= FINAL_SPRINT_DAYS;
 }
 
+/** Theo thứ tự ưu tiên. Lộ trình 28 ngày đã dùng Đề Xu Hướng #1, #2 và Đề #1–#4 (bộ #1). */
 const FULL_TESTS: { id: MockTestId; name: string }[] = [
   { id: 'trend-1-full', name: 'Đề Xu Hướng 2026 #1' },
   { id: 'trend-2-full', name: 'Đề Xu Hướng 2026 #2' },
   { id: 'trend-3-full', name: 'Đề Xu Hướng 2026 #3' },
-  { id: 'mock-200', name: 'Đề 200 câu bộ #1' },
   { id: 'mock-200-b', name: 'Đề 200 câu bộ #2' },
+  { id: 'mock-200', name: 'Đề 200 câu bộ #1' },
 ];
 
 function toIsoDate(d: Date): string {
