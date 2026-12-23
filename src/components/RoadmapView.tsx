@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { ArrowRight, CheckCircle2, Clock } from 'lucide-react';
-import { ROADMAP_14_DAYS } from '../data/roadmap14Days';
+import { ROADMAP_DAYS } from '../data/roadmap';
 import type { AppState, Question, RoadmapAction } from '../types/toeic';
 import { buildFinalSprint, isFinalSprint } from '../utils/finalSprint';
+import { buildStudyPace } from '../utils/studyPace';
 import { FinalSprintPlan } from './FinalSprint';
 
 interface RoadmapViewProps {
@@ -14,11 +15,13 @@ interface RoadmapViewProps {
 }
 
 const PHASE_FILTERS = [
-  { id: 'all', label: 'Tất cả (14 ngày)' },
-  { id: '1', label: 'GĐ 1: Nền tảng (1–2)' },
-  { id: '2', label: 'GĐ 2: Nghe (3–6)' },
-  { id: '3', label: 'GĐ 3: Đọc (7–10)' },
-  { id: '4', label: 'GĐ 4: Về đích (11–14)' },
+  { id: 'all', label: 'Tất cả' },
+  { id: '1', label: '1. Nền tảng (1–2)' },
+  { id: '2', label: '2. Nghe (3–6)' },
+  { id: '3', label: '3. Đọc (7–10)' },
+  { id: '4', label: '4. Thi thử (11–14)' },
+  { id: '5', label: '5. Đề 200 câu (15–21)' },
+  { id: '6', label: '6. Vá phần yếu (22–28)' },
 ] as const;
 
 export const RoadmapView: React.FC<RoadmapViewProps> = ({
@@ -32,12 +35,14 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
   const { completedTaskIds } = appState;
   const finalSprint = isFinalSprint(daysLeft) ? buildFinalSprint(appState, questionMap) : [];
 
-  const filteredDays = ROADMAP_14_DAYS.filter((d) =>
+  const studyPace = buildStudyPace(appState.settings.examDate, daysLeft, completedTaskIds);
+
+  const filteredDays = ROADMAP_DAYS.filter((d) =>
     phaseFilter === 'all' ? true : String(d.phase) === phaseFilter
   );
 
-  const totalTasks = ROADMAP_14_DAYS.reduce((acc, d) => acc + d.tasks.length, 0);
-  const doneTasks = ROADMAP_14_DAYS.reduce(
+  const totalTasks = ROADMAP_DAYS.reduce((acc, d) => acc + d.tasks.length, 0);
+  const doneTasks = ROADMAP_DAYS.reduce(
     (acc, d) => acc + d.tasks.filter((t) => completedTaskIds.includes(t.id)).length,
     0
   );
@@ -56,9 +61,11 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
 
       <div className="page-header">
         <div>
-          <h1 className="page-title">Lộ trình Tăng Tốc 14 Ngày</h1>
+          <h1 className="page-title">Lộ trình 28 ngày</h1>
           <p className="page-subtitle">
-            Thiết kế riêng cho người đã có nền tảng khá muốn vá lỗ hổng bẫy và tối đa hóa điểm thi trong 2 tuần.
+            14 ngày nền tảng rồi 14 ngày luyện đề. {studyPace?.textVi}
+            {studyPace && studyPace.dateLabels.size > 0 &&
+              ' Ngày ghi trên thẻ là dự kiến, tự xếp lại theo số ngày còn tới kỳ thi.'}
           </p>
         </div>
         <span className="badge badge-success mono-num" style={{ fontSize: '0.85rem', padding: '0.4rem 0.8rem' }}>
@@ -68,7 +75,7 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
       </div>
 
       {/* Accessible Tablist */}
-      <div className="tablist" role="tablist" aria-label="Lọc theo giai đoạn 14 ngày">
+      <div className="tablist" role="tablist" aria-label="Lọc theo giai đoạn">
         {PHASE_FILTERS.map((tab) => (
           <button
             key={tab.id}
@@ -94,6 +101,7 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
                 <span className={`badge ${allDone ? 'badge-success' : 'badge-brand'}`}>
                   NGÀY {day.day}
+                  {studyPace?.dateLabels.has(day.day) && ` • ${studyPace.dateLabels.get(day.day)}`}
                 </span>
                 <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
                   <Clock size={14} />

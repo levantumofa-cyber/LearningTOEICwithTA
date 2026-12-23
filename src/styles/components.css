@@ -1592,7 +1592,7 @@
   font-weight: 500;
 }
 
-/* Dải 14 ô ngày */
+/* Dải ô ngày: 28 ngày xếp hai hàng, mỗi hàng 14 ô */
 .sprint-strip {
   list-style: none;
   margin: 0;

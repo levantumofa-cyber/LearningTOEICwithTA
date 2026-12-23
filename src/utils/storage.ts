@@ -17,9 +17,19 @@ export function getDefaultAiConfig(): AiConfig {
   };
 }
 
+/** Kỳ thi đang ôn; máy mới chưa đăng nhập dùng ngày này. */
+const CURRENT_EXAM_DATE = '2027-01-30';
+
+/** Kỳ thi đã dời ngày: bản lưu cũ trên máy và trên tài khoản tự chuyển sang ngày mới. */
+const MOVED_EXAM_DATES: Record<string, string> = {
+  '2026-12-27': CURRENT_EXAM_DATE,
+};
+
 export function getDefaultExamDate(): string {
+  if (getDaysUntilExam(CURRENT_EXAM_DATE) > 0) return CURRENT_EXAM_DATE;
+  // Đủ cho 28 ngày học và 4 ngày về đích.
   const date = new Date();
-  date.setDate(date.getDate() + 14);
+  date.setDate(date.getDate() + 32);
   const yyyy = date.getFullYear();
   const mm = String(date.getMonth() + 1).padStart(2, '0');
   const dd = String(date.getDate()).padStart(2, '0');
@@ -63,10 +73,12 @@ export function createInitialAppState(): AppState {
 }
 
 export function mergeAppState(parsed: Partial<AppState>, fallback: AppState): AppState {
+  const examDate = parsed.settings?.examDate ?? fallback.settings.examDate;
   return {
     settings: {
       ...fallback.settings,
       ...(parsed.settings ?? {}),
+      examDate: MOVED_EXAM_DATES[examDate] ?? examDate,
       ai: {
         ...fallback.settings.ai,
         ...(parsed.settings?.ai ?? {}),
