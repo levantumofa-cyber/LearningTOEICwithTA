@@ -8,6 +8,18 @@ export const TREND_SCENE_IDS = [
   'scene-x-store-shelf',
   'scene-x-windowsill-plants',
   'scene-x-streetlight-repair',
+  'scene-x-warehouse-boxes',
+  'scene-x-display-desk',
+  'scene-x-open-area-tables',
+  'scene-x-picnic-occupied',
+  'scene-x-outdoor-musicians',
+  'scene-x-sticks-by-fence',
+  'scene-x-supply-room',
+  'scene-x-reception-counter',
+  'scene-x-cart-hallway',
+  'scene-x-ladder-shelves',
+  'scene-x-boats-dock',
+  'scene-x-kitchen-cooks',
 ] as const;
 
 export function TrendSceneSvg({ sceneId }: { sceneId: string }): React.ReactElement | null {
@@ -209,6 +221,390 @@ export function TrendSceneSvg({ sceneId }: { sceneId: string }): React.ReactElem
           <rect x="504" y="308" width="16" height="6" fill="#ffffff" />
           <polygon points="580,330 604,330 592,290" fill="#f97316" />
           <rect x="584" y="308" width="16" height="6" fill="#ffffff" />
+        </svg>
+      );
+
+    case 'scene-x-warehouse-boxes':
+      return (
+        <svg viewBox="0 0 640 400" role="img" aria-label="Trong nhà kho, một công nhân đứng bên bàn đóng gói dán băng keo lên miệng thùng; bên cạnh là kệ hàng và pallet chất đầy thùng các-tông" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#e5e7eb" />
+          <rect x="0" y="300" width="640" height="100" fill="#9ca3af" />
+          {/* Metal shelving with boxes */}
+          <rect x="20" y="60" width="8" height="240" fill="#475569" />
+          <rect x="182" y="60" width="8" height="240" fill="#475569" />
+          <rect x="20" y="120" width="170" height="6" fill="#475569" />
+          <rect x="20" y="200" width="170" height="6" fill="#475569" />
+          <rect x="20" y="290" width="170" height="6" fill="#475569" />
+          <rect x="36" y="80" width="50" height="40" fill="#d97706" stroke="#92400e" strokeWidth="2" />
+          <rect x="96" y="86" width="44" height="34" fill="#b45309" stroke="#92400e" strokeWidth="2" />
+          <rect x="40" y="160" width="60" height="40" fill="#f59e0b" stroke="#92400e" strokeWidth="2" />
+          <rect x="112" y="166" width="54" height="34" fill="#d97706" stroke="#92400e" strokeWidth="2" />
+          <rect x="44" y="250" width="56" height="40" fill="#b45309" stroke="#92400e" strokeWidth="2" />
+          {/* Pallet with stacked boxes */}
+          <rect x="450" y="300" width="160" height="14" fill="#a16207" />
+          <rect x="456" y="240" width="72" height="60" fill="#d97706" stroke="#92400e" strokeWidth="2" />
+          <rect x="532" y="240" width="72" height="60" fill="#f59e0b" stroke="#92400e" strokeWidth="2" />
+          <rect x="474" y="182" width="72" height="58" fill="#b45309" stroke="#92400e" strokeWidth="2" />
+          <rect x="530" y="128" width="60" height="54" fill="#d97706" stroke="#92400e" strokeWidth="2" />
+          {/* Packing table */}
+          <rect x="250" y="232" width="170" height="14" fill="#64748b" />
+          <rect x="262" y="246" width="10" height="64" fill="#475569" />
+          <rect x="398" y="246" width="10" height="64" fill="#475569" />
+          <rect x="300" y="186" width="80" height="46" fill="#f59e0b" stroke="#92400e" strokeWidth="2" />
+          <rect x="300" y="186" width="80" height="8" fill="#e5e7eb" opacity="0.8" />
+          {/* Worker taping box */}
+          <circle cx="340" cy="104" r="18" fill="#fdba74" />
+          <path d="M322 100 Q340 80 358 100 Z" fill="#1e293b" />
+          <rect x="322" y="122" width="36" height="56" rx="8" fill="#0f766e" />
+          <line x1="324" y1="140" x2="312" y2="188" stroke="#0f766e" strokeWidth="9" strokeLinecap="round" />
+          <line x1="356" y1="140" x2="372" y2="186" stroke="#0f766e" strokeWidth="9" strokeLinecap="round" />
+          <circle cx="372" cy="190" r="9" fill="#e5e7eb" stroke="#64748b" strokeWidth="3" />
+        </svg>
+      );
+
+    case 'scene-x-display-desk':
+      return (
+        <svg viewBox="0 0 640 400" role="img" aria-label="Cửa hàng không có người, nhiều máy tính xách tay mở sẵn và máy tính bảng được bày trên hai bàn trưng bày trắng, có biển giá nhỏ" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#f8fafc" />
+          <rect x="0" y="290" width="640" height="110" fill="#e2e8f0" />
+          <rect x="40" y="40" width="560" height="60" fill="#e0f2fe" stroke="#94a3b8" strokeWidth="3" />
+          <rect x="70" y="58" width="140" height="24" rx="4" fill="#0284c7" />
+          {/* Display table 1 */}
+          <rect x="50" y="220" width="250" height="18" rx="4" fill="#ffffff" stroke="#94a3b8" strokeWidth="3" />
+          <rect x="70" y="238" width="14" height="80" fill="#cbd5e1" />
+          <rect x="266" y="238" width="14" height="80" fill="#cbd5e1" />
+          <polygon points="80,220 140,220 146,214 74,214" fill="#334155" />
+          <rect x="82" y="170" width="56" height="44" rx="3" fill="#1e293b" />
+          <rect x="88" y="176" width="44" height="32" fill="#38bdf8" />
+          <polygon points="180,220 240,220 246,214 174,214" fill="#334155" />
+          <rect x="182" y="170" width="56" height="44" rx="3" fill="#1e293b" />
+          <rect x="188" y="176" width="44" height="32" fill="#a78bfa" />
+          <rect x="150" y="204" width="20" height="12" fill="#fde68a" stroke="#a16207" strokeWidth="1" />
+          {/* Display table 2 */}
+          <rect x="340" y="220" width="250" height="18" rx="4" fill="#ffffff" stroke="#94a3b8" strokeWidth="3" />
+          <rect x="360" y="238" width="14" height="80" fill="#cbd5e1" />
+          <rect x="556" y="238" width="14" height="80" fill="#cbd5e1" />
+          <rect x="370" y="186" width="34" height="30" rx="3" fill="#1e293b" transform="rotate(-12 387 201)" />
+          <rect x="430" y="186" width="34" height="30" rx="3" fill="#1e293b" transform="rotate(-12 447 201)" />
+          <rect x="490" y="186" width="34" height="30" rx="3" fill="#1e293b" transform="rotate(-12 507 201)" />
+          <rect x="376" y="190" width="22" height="22" fill="#34d399" transform="rotate(-12 387 201)" />
+          <rect x="436" y="190" width="22" height="22" fill="#f472b6" transform="rotate(-12 447 201)" />
+          <rect x="496" y="190" width="22" height="22" fill="#fbbf24" transform="rotate(-12 507 201)" />
+          <rect x="540" y="204" width="20" height="12" fill="#fde68a" stroke="#a16207" strokeWidth="1" />
+        </svg>
+      );
+
+    case 'scene-x-open-area-tables':
+      return (
+        <svg viewBox="0 0 640 400" role="img" aria-label="Sân lát gạch rộng không có người, ba bộ bàn tròn và ghế đặt ở giữa, ô dù đang gập lại, cây xanh bao quanh" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#bae6fd" />
+          <rect x="0" y="180" width="640" height="220" fill="#e7e5e4" />
+          <line x1="0" y1="240" x2="640" y2="240" stroke="#d6d3d1" strokeWidth="3" />
+          <line x1="0" y1="310" x2="640" y2="310" stroke="#d6d3d1" strokeWidth="3" />
+          {/* Trees at edges */}
+          <rect x="30" y="120" width="14" height="70" fill="#78350f" />
+          <circle cx="37" cy="110" r="40" fill="#16a34a" />
+          <rect x="596" y="120" width="14" height="70" fill="#78350f" />
+          <circle cx="603" cy="110" r="40" fill="#15803d" />
+          {/* Three tables with folded umbrellas */}
+          <g>
+            <rect x="166" y="160" width="6" height="110" fill="#475569" />
+            <polygon points="162,160 176,160 169,100" fill="#0f766e" />
+            <ellipse cx="169" cy="270" rx="56" ry="12" fill="#f8fafc" stroke="#64748b" strokeWidth="3" />
+            <rect x="165" y="270" width="8" height="40" fill="#64748b" />
+            <rect x="96" y="262" width="26" height="40" rx="4" fill="#0e7490" />
+            <rect x="216" y="262" width="26" height="40" rx="4" fill="#0e7490" />
+          </g>
+          <g>
+            <rect x="317" y="150" width="6" height="110" fill="#475569" />
+            <polygon points="313,150 327,150 320,90" fill="#0f766e" />
+            <ellipse cx="320" cy="260" rx="56" ry="12" fill="#f8fafc" stroke="#64748b" strokeWidth="3" />
+            <rect x="316" y="260" width="8" height="40" fill="#64748b" />
+            <rect x="248" y="252" width="26" height="40" rx="4" fill="#0e7490" />
+            <rect x="366" y="252" width="26" height="40" rx="4" fill="#0e7490" />
+          </g>
+          <g>
+            <rect x="468" y="160" width="6" height="110" fill="#475569" />
+            <polygon points="464,160 478,160 471,100" fill="#0f766e" />
+            <ellipse cx="471" cy="270" rx="56" ry="12" fill="#f8fafc" stroke="#64748b" strokeWidth="3" />
+            <rect x="467" y="270" width="8" height="40" fill="#64748b" />
+            <rect x="398" y="262" width="26" height="40" rx="4" fill="#0e7490" />
+            <rect x="518" y="262" width="26" height="40" rx="4" fill="#0e7490" />
+          </g>
+        </svg>
+      );
+
+    case 'scene-x-picnic-occupied':
+      return (
+        <svg viewBox="0 0 640 400" role="img" aria-label="Khu dã ngoại trên bãi cỏ có bốn ghế xếp quanh một bàn thấp: hai ghế có người ngồi trò chuyện, hai ghế còn trống" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#dbeafe" />
+          <rect x="0" y="200" width="640" height="200" fill="#86efac" />
+          <rect x="520" y="110" width="16" height="100" fill="#78350f" />
+          <circle cx="528" cy="100" r="54" fill="#16a34a" />
+          {/* Low table */}
+          <rect x="250" y="268" width="140" height="12" rx="3" fill="#a16207" />
+          <rect x="262" y="280" width="8" height="34" fill="#854d0e" />
+          <rect x="370" y="280" width="8" height="34" fill="#854d0e" />
+          <rect x="296" y="252" width="30" height="16" rx="3" fill="#ef4444" />
+          {/* Chair 1 occupied */}
+          <rect x="120" y="250" width="70" height="56" rx="6" fill="#2563eb" />
+          <line x1="124" y1="306" x2="140" y2="340" stroke="#334155" strokeWidth="5" />
+          <line x1="186" y1="306" x2="170" y2="340" stroke="#334155" strokeWidth="5" />
+          <circle cx="155" cy="208" r="18" fill="#fed7aa" />
+          <path d="M137 204 Q155 184 173 204 Z" fill="#7c2d12" />
+          <rect x="138" y="226" width="34" height="44" rx="8" fill="#f97316" />
+          {/* Chair 2 occupied */}
+          <rect x="430" y="250" width="70" height="56" rx="6" fill="#2563eb" />
+          <line x1="434" y1="306" x2="450" y2="340" stroke="#334155" strokeWidth="5" />
+          <line x1="496" y1="306" x2="480" y2="340" stroke="#334155" strokeWidth="5" />
+          <circle cx="465" cy="208" r="18" fill="#fde68a" />
+          <path d="M447 204 Q465 184 483 204 Z" fill="#1e293b" />
+          <rect x="448" y="226" width="34" height="44" rx="8" fill="#a855f7" />
+          {/* Chairs 3 and 4 empty */}
+          <rect x="230" y="320" width="60" height="44" rx="6" fill="#2563eb" />
+          <rect x="350" y="320" width="60" height="44" rx="6" fill="#2563eb" />
+        </svg>
+      );
+
+    case 'scene-x-outdoor-musicians':
+      return (
+        <svg viewBox="0 0 640 400" role="img" aria-label="Ba nhạc công biểu diễn ngoài trời trên bãi cỏ: một người chơi guitar, một người đánh trống, một người kéo vĩ cầm; phía sau là cây và bầu trời" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#bfdbfe" />
+          <circle cx="560" cy="60" r="30" fill="#fde047" />
+          <rect x="0" y="250" width="640" height="150" fill="#4ade80" />
+          <circle cx="80" cy="200" r="60" fill="#15803d" />
+          <circle cx="600" cy="210" r="55" fill="#16a34a" />
+          {/* Guitarist */}
+          <circle cx="170" cy="150" r="18" fill="#fed7aa" />
+          <rect x="152" y="170" width="36" height="62" rx="8" fill="#dc2626" />
+          <rect x="156" y="232" width="12" height="56" fill="#1e293b" />
+          <rect x="172" y="232" width="12" height="56" fill="#1e293b" />
+          <ellipse cx="176" cy="214" rx="24" ry="18" fill="#a16207" />
+          <rect x="196" y="186" width="56" height="6" fill="#78350f" transform="rotate(-25 196 189)" />
+          {/* Drummer */}
+          <circle cx="320" cy="160" r="18" fill="#fde68a" />
+          <rect x="302" y="180" width="36" height="56" rx="8" fill="#2563eb" />
+          <ellipse cx="320" cy="262" rx="40" ry="14" fill="#f8fafc" stroke="#475569" strokeWidth="3" />
+          <rect x="280" y="262" width="80" height="34" fill="#ef4444" />
+          <line x1="300" y1="210" x2="290" y2="252" stroke="#a16207" strokeWidth="4" />
+          <line x1="340" y1="210" x2="352" y2="252" stroke="#a16207" strokeWidth="4" />
+          {/* Violinist */}
+          <circle cx="470" cy="150" r="18" fill="#fdba74" />
+          <rect x="452" y="170" width="36" height="62" rx="8" fill="#7c3aed" />
+          <rect x="456" y="232" width="12" height="56" fill="#1e293b" />
+          <rect x="472" y="232" width="12" height="56" fill="#1e293b" />
+          <ellipse cx="494" cy="170" rx="12" ry="8" fill="#92400e" transform="rotate(-30 494 170)" />
+          <line x1="470" y1="196" x2="520" y2="150" stroke="#78350f" strokeWidth="3" />
+        </svg>
+      );
+
+    case 'scene-x-sticks-by-fence':
+      return (
+        <svg viewBox="0 0 640 400" role="img" aria-label="Hàng rào gỗ có cổng đang đóng; một chồng thanh gỗ được xếp gọn trên mặt đất cạnh hàng rào; không có người" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#e0f2fe" />
+          <rect x="0" y="260" width="640" height="140" fill="#a3e635" />
+          {/* Fence */}
+          <rect x="0" y="180" width="640" height="10" fill="#92400e" />
+          <rect x="0" y="230" width="640" height="10" fill="#92400e" />
+          <rect x="20" y="150" width="16" height="120" fill="#b45309" />
+          <rect x="80" y="150" width="16" height="120" fill="#b45309" />
+          <rect x="140" y="150" width="16" height="120" fill="#b45309" />
+          <rect x="200" y="150" width="16" height="120" fill="#b45309" />
+          {/* Closed gate */}
+          <rect x="260" y="150" width="120" height="120" fill="none" stroke="#78350f" strokeWidth="8" />
+          <line x1="260" y1="270" x2="380" y2="150" stroke="#78350f" strokeWidth="6" />
+          <circle cx="368" cy="210" r="5" fill="#1e293b" />
+          <rect x="420" y="150" width="16" height="120" fill="#b45309" />
+          <rect x="480" y="150" width="16" height="120" fill="#b45309" />
+          <rect x="540" y="150" width="16" height="120" fill="#b45309" />
+          <rect x="600" y="150" width="16" height="120" fill="#b45309" />
+          {/* Stack of wooden boards beside fence */}
+          <rect x="430" y="330" width="190" height="10" rx="2" fill="#d97706" stroke="#92400e" strokeWidth="1.5" />
+          <rect x="426" y="320" width="190" height="10" rx="2" fill="#f59e0b" stroke="#92400e" strokeWidth="1.5" />
+          <rect x="432" y="310" width="190" height="10" rx="2" fill="#d97706" stroke="#92400e" strokeWidth="1.5" />
+          <rect x="428" y="300" width="190" height="10" rx="2" fill="#f59e0b" stroke="#92400e" strokeWidth="1.5" />
+          <rect x="434" y="290" width="190" height="10" rx="2" fill="#d97706" stroke="#92400e" strokeWidth="1.5" />
+        </svg>
+      );
+
+    case 'scene-x-supply-room':
+      return (
+        <svg viewBox="0 0 640 400" role="img" aria-label="Trong phòng văn phòng phẩm, một người phụ nữ giơ tay lấy hộp giấy trên kệ cao nhất; bên cạnh là tủ hồ sơ đóng kín" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#f1f5f9" />
+          <rect x="0" y="310" width="640" height="90" fill="#cbd5e1" />
+          {/* Shelving unit */}
+          <rect x="250" y="40" width="300" height="270" fill="#e2e8f0" stroke="#64748b" strokeWidth="4" />
+          <rect x="250" y="100" width="300" height="6" fill="#64748b" />
+          <rect x="250" y="170" width="300" height="6" fill="#64748b" />
+          <rect x="250" y="240" width="300" height="6" fill="#64748b" />
+          <rect x="270" y="60" width="70" height="40" fill="#fde68a" stroke="#a16207" strokeWidth="2" />
+          <rect x="350" y="64" width="60" height="36" fill="#bfdbfe" stroke="#1d4ed8" strokeWidth="2" />
+          <rect x="430" y="58" width="80" height="42" fill="#fde68a" stroke="#a16207" strokeWidth="2" />
+          <rect x="270" y="130" width="40" height="40" fill="#fca5a5" />
+          <rect x="320" y="136" width="90" height="34" fill="#e9d5ff" />
+          <rect x="430" y="200" width="90" height="40" fill="#bbf7d0" />
+          <rect x="280" y="270" width="110" height="40" fill="#fde68a" stroke="#a16207" strokeWidth="2" />
+          {/* Filing cabinet (closed) */}
+          <rect x="40" y="170" width="120" height="140" fill="#94a3b8" stroke="#475569" strokeWidth="3" />
+          <line x1="40" y1="216" x2="160" y2="216" stroke="#475569" strokeWidth="3" />
+          <line x1="40" y1="262" x2="160" y2="262" stroke="#475569" strokeWidth="3" />
+          <rect x="88" y="190" width="24" height="6" fill="#334155" />
+          <rect x="88" y="236" width="24" height="6" fill="#334155" />
+          <rect x="88" y="282" width="24" height="6" fill="#334155" />
+          {/* Woman reaching up */}
+          <circle cx="440" cy="150" r="18" fill="#fed7aa" />
+          <path d="M422 148 Q440 124 458 148 L458 162 L422 162 Z" fill="#7c2d12" />
+          <rect x="422" y="168" width="36" height="70" rx="8" fill="#be185d" />
+          <rect x="426" y="238" width="12" height="70" fill="#1e293b" />
+          <rect x="442" y="238" width="12" height="70" fill="#1e293b" />
+          <line x1="454" y1="176" x2="468" y2="104" stroke="#be185d" strokeWidth="9" strokeLinecap="round" />
+          <circle cx="468" cy="100" r="6" fill="#fed7aa" />
+        </svg>
+      );
+
+    case 'scene-x-reception-counter':
+      return (
+        <svg viewBox="0 0 640 400" role="img" aria-label="Một người phụ nữ đứng sau quầy lễ tân, đối diện một người đàn ông đang cầm tập hồ sơ; trên quầy có màn hình máy tính" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#f8fafc" />
+          <rect x="0" y="300" width="640" height="100" fill="#d6d3d1" />
+          <rect x="200" y="40" width="240" height="50" rx="6" fill="#0f766e" />
+          <rect x="230" y="58" width="180" height="14" rx="3" fill="#ccfbf1" />
+          {/* Woman behind counter */}
+          <circle cx="250" cy="150" r="20" fill="#fde68a" />
+          <path d="M230 148 Q250 122 270 148 L270 166 L230 166 Z" fill="#1e293b" />
+          <rect x="228" y="172" width="44" height="60" rx="8" fill="#0d9488" />
+          {/* Counter */}
+          <rect x="140" y="220" width="260" height="90" fill="#a16207" stroke="#78350f" strokeWidth="3" />
+          <rect x="130" y="212" width="280" height="12" fill="#78350f" />
+          <rect x="300" y="176" width="60" height="38" rx="3" fill="#1e293b" />
+          <rect x="305" y="181" width="50" height="28" fill="#93c5fd" />
+          <rect x="325" y="214" width="10" height="2" fill="#1e293b" />
+          {/* Man in front of counter holding folder */}
+          <circle cx="470" cy="140" r="20" fill="#fdba74" />
+          <path d="M450 136 Q470 114 490 136 Z" fill="#422006" />
+          <rect x="448" y="162" width="44" height="80" rx="8" fill="#1d4ed8" />
+          <rect x="452" y="242" width="16" height="64" fill="#1e293b" />
+          <rect x="472" y="242" width="16" height="64" fill="#1e293b" />
+          <rect x="432" y="196" width="34" height="42" fill="#f59e0b" stroke="#92400e" strokeWidth="2" />
+          <line x1="452" y1="178" x2="446" y2="206" stroke="#1d4ed8" strokeWidth="9" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'scene-x-cart-hallway':
+      return (
+        <svg viewBox="0 0 640 400" role="img" aria-label="Hành lang văn phòng không có người, một xe đẩy chở mấy thùng các-tông được để cạnh một cánh cửa đóng" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#e2e8f0" />
+          <polygon points="0,400 640,400 460,250 180,250" fill="#cbd5e1" />
+          <polygon points="0,0 180,90 180,250 0,400" fill="#f1f5f9" />
+          <polygon points="640,0 460,90 460,250 640,400" fill="#f1f5f9" />
+          <rect x="180" y="90" width="280" height="160" fill="#e5e7eb" />
+          <rect x="280" y="140" width="80" height="110" fill="#94a3b8" />
+          {/* Side door */}
+          <polygon points="520,120 590,90 590,340 520,300" fill="#b45309" stroke="#78350f" strokeWidth="3" />
+          <circle cx="530" cy="215" r="5" fill="#fde047" />
+          {/* Cart with boxes */}
+          <rect x="300" y="300" width="160" height="12" fill="#475569" />
+          <line x1="460" y1="306" x2="480" y2="240" stroke="#475569" strokeWidth="6" />
+          <circle cx="315" cy="326" r="12" fill="#111827" />
+          <circle cx="445" cy="326" r="12" fill="#111827" />
+          <rect x="310" y="250" width="70" height="50" fill="#d97706" stroke="#92400e" strokeWidth="2" />
+          <rect x="384" y="258" width="66" height="42" fill="#f59e0b" stroke="#92400e" strokeWidth="2" />
+          <rect x="326" y="208" width="60" height="42" fill="#b45309" stroke="#92400e" strokeWidth="2" />
+          {/* Ceiling lights */}
+          <rect x="250" y="40" width="140" height="10" rx="4" fill="#fefce8" />
+        </svg>
+      );
+
+    case 'scene-x-ladder-shelves':
+      return (
+        <svg viewBox="0 0 640 400" role="img" aria-label="Trong thư viện, một người đàn ông đứng trên thang gấp đặt một cuốn sách lên kệ cao" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#fef3c7" />
+          <rect x="0" y="320" width="640" height="80" fill="#a8a29e" />
+          {/* Bookshelf */}
+          <rect x="60" y="30" width="400" height="290" fill="#92400e" />
+          {[60, 130, 200, 270].map((y) => (
+            <rect key={y} x="60" y={y + 50} width="400" height="8" fill="#78350f" />
+          ))}
+          {[0, 1, 2, 3].map((row) =>
+            [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
+              <rect
+                key={`${row}-${i}`}
+                x={76 + i * 36 + (row % 2) * 8}
+                y={58 + row * 70}
+                width="24"
+                height="52"
+                fill={['#1d4ed8', '#dc2626', '#16a34a', '#7c3aed', '#0891b2'][(i + row) % 5]}
+              />
+            ))
+          )}
+          {/* Stepladder */}
+          <line x1="470" y1="320" x2="510" y2="150" stroke="#9ca3af" strokeWidth="7" />
+          <line x1="560" y1="320" x2="520" y2="150" stroke="#9ca3af" strokeWidth="7" />
+          <rect x="478" y="270" width="72" height="8" fill="#9ca3af" />
+          <rect x="488" y="220" width="52" height="8" fill="#9ca3af" />
+          {/* Man on ladder placing book */}
+          <circle cx="510" cy="96" r="18" fill="#fdba74" />
+          <path d="M492 92 Q510 72 528 92 Z" fill="#1e293b" />
+          <rect x="492" y="116" width="36" height="56" rx="8" fill="#15803d" />
+          <rect x="496" y="172" width="12" height="50" fill="#1e293b" />
+          <rect x="512" y="172" width="12" height="50" fill="#1e293b" />
+          <line x1="494" y1="126" x2="452" y2="96" stroke="#15803d" strokeWidth="9" strokeLinecap="round" />
+          <rect x="432" y="76" width="22" height="40" fill="#f59e0b" stroke="#92400e" strokeWidth="2" />
+        </svg>
+      );
+
+    case 'scene-x-boats-dock':
+      return (
+        <svg viewBox="0 0 640 400" role="img" aria-label="Ba chiếc thuyền được buộc dây vào cầu tàu gỗ trên mặt nước yên, không có người" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#bae6fd" />
+          <rect x="0" y="170" width="640" height="230" fill="#38bdf8" />
+          <path d="M0 210 Q40 200 80 210 T160 210 T240 210 T320 210 T400 210 T480 210 T560 210 T640 210" fill="none" stroke="#e0f2fe" strokeWidth="3" />
+          {/* Dock */}
+          <rect x="0" y="300" width="640" height="26" fill="#a16207" />
+          {[40, 160, 280, 400, 520].map((x) => (
+            <rect key={x} x={x} y="300" width="14" height="80" fill="#78350f" />
+          ))}
+          {/* Boats */}
+          {[60, 250, 440].map((x, i) => (
+            <g key={x}>
+              <path d={`M${x} 260 L${x + 140} 260 L${x + 120} 292 L${x + 20} 292 Z`} fill={['#ffffff', '#fca5a5', '#fde68a'][i]} stroke="#334155" strokeWidth="3" />
+              <rect x={x + 50} y="236" width="40" height="24" fill="#e2e8f0" stroke="#334155" strokeWidth="2" />
+              <line x1={x + 70} y1="292" x2={x + 78} y2="304" stroke="#334155" strokeWidth="3" />
+            </g>
+          ))}
+        </svg>
+      );
+
+    case 'scene-x-kitchen-cooks':
+      return (
+        <svg viewBox="0 0 640 400" role="img" aria-label="Bếp nhà hàng có hai đầu bếp: một người thái rau trên thớt, người kia cầm muôi khuấy nồi trên bếp" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#f1f5f9" />
+          <rect x="0" y="40" width="640" height="10" fill="#94a3b8" />
+          <rect x="0" y="250" width="640" height="150" fill="#cbd5e1" />
+          {/* Counter */}
+          <rect x="30" y="230" width="280" height="20" fill="#9ca3af" />
+          <rect x="30" y="250" width="280" height="120" fill="#e5e7eb" stroke="#94a3b8" strokeWidth="3" />
+          <rect x="120" y="212" width="110" height="18" rx="3" fill="#d97706" />
+          <circle cx="150" cy="208" r="10" fill="#f97316" />
+          <circle cx="172" cy="210" r="8" fill="#22c55e" />
+          <rect x="190" y="204" width="24" height="8" fill="#94a3b8" />
+          {/* Stove with pot */}
+          <rect x="360" y="230" width="250" height="140" fill="#475569" />
+          <rect x="360" y="222" width="250" height="10" fill="#334155" />
+          <rect x="430" y="170" width="90" height="54" rx="6" fill="#cbd5e1" stroke="#475569" strokeWidth="3" />
+          <path d="M450 160 Q460 140 470 160 M480 156 Q490 136 500 156" fill="none" stroke="#94a3b8" strokeWidth="3" />
+          {/* Cook 1 slicing */}
+          <circle cx="170" cy="112" r="18" fill="#fed7aa" />
+          <rect x="152" y="80" width="36" height="22" rx="8" fill="#ffffff" stroke="#cbd5e1" strokeWidth="2" />
+          <rect x="150" y="132" width="40" height="80" rx="8" fill="#ffffff" stroke="#cbd5e1" strokeWidth="2" />
+          <line x1="186" y1="150" x2="206" y2="200" stroke="#ffffff" strokeWidth="10" strokeLinecap="round" />
+          <line x1="154" y1="150" x2="146" y2="200" stroke="#ffffff" strokeWidth="10" strokeLinecap="round" />
+          {/* Cook 2 stirring */}
+          <circle cx="560" cy="112" r="18" fill="#fdba74" />
+          <rect x="542" y="80" width="36" height="22" rx="8" fill="#ffffff" stroke="#cbd5e1" strokeWidth="2" />
+          <rect x="540" y="132" width="40" height="80" rx="8" fill="#ffffff" stroke="#cbd5e1" strokeWidth="2" />
+          <line x1="544" y1="150" x2="500" y2="166" stroke="#ffffff" strokeWidth="10" strokeLinecap="round" />
+          <line x1="500" y1="166" x2="480" y2="190" stroke="#78350f" strokeWidth="5" />
         </svg>
       );
 

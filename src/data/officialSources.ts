@@ -54,4 +54,5 @@ export const TREND_2026_POINTS: string[] = [
   'Part 5: ít ngữ pháp thuần, tăng câu collocation (economical / economic, take effect, meet a deadline…).',
   'Part 6: câu điền câu dựa vào đại từ (it, them) và từ nối (However, Therefore).',
   'Part 7: paraphrase dày đặc, chat nhóm nhiều người, đoạn ba đối chiếu phiếu đặt hàng – e-mail – hóa đơn điều chỉnh.',
+  'Review tháng 11–12/2026 (đề #2, #3): Part 1 có kho hàng, thiết bị bày trên bàn, ghế "occupied"; Part 2 câu khó đặt sớm (khoảng câu 10–11); Part 5 có đảo ngữ Should/Had và although/despite; chủ đề đánh giá hiệu suất, ngân sách cuối năm, hoàn tiền công tác phí.',
 ];

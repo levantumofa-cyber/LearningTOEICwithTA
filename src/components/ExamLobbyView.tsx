@@ -49,7 +49,7 @@ export const ExamLobbyView: React.FC<ExamLobbyViewProps> = ({
         <div>
           <h1 className="page-title">Phòng Thi Thử & Luyện Từng Part</h1>
           <p className="page-subtitle">
-            {ALL_QUESTIONS.length} câu hỏi chuẩn TOEIC L&amp;R chạy 100% cục bộ — kèm 3 đề Full 200 câu (có Đề Xu Hướng 2026 đúng cấu trúc đề thật) và tính năng nạp Audio MP3 + Đề ETS gốc.
+            {ALL_QUESTIONS.length} câu hỏi chuẩn TOEIC L&amp;R chạy 100% cục bộ — kèm 5 đề Full 200 câu (có 3 Đề Xu Hướng 2026 đúng cấu trúc đề thật) và tính năng nạp Audio MP3 + Đề ETS gốc.
           </p>
         </div>
         <button type="button" className="btn btn-primary" onClick={() => setImportOpen(true)}>
@@ -247,7 +247,7 @@ export const ExamLobbyView: React.FC<ExamLobbyViewProps> = ({
           <section className="surface-card section-card" style={{ alignItems: 'flex-start' }}>
             <h2 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
               <TrendingUp size={18} />
-              Xu hướng đề gần đây đã đưa vào Đề Xu Hướng 2026 #1
+              Xu hướng đề gần đây đã đưa vào Đề Xu Hướng 2026 #1, #2, #3
             </h2>
             <ul style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', paddingInlineStart: '1.1rem', display: 'grid', gap: '0.3rem' }}>
               {TREND_2026_POINTS.map((point) => (
@@ -258,10 +258,14 @@ export const ExamLobbyView: React.FC<ExamLobbyViewProps> = ({
               Tổng hợp từ các bài review đề thi công khai (không phải thông tin chính thức của ETS). Nội dung đề trong app
               là đề mới, tự soạn.
             </p>
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => onStartMock('trend-1-full', 'exam')}>
-              <Clock size={15} />
-              Thi thật Đề Xu Hướng 2026 #1 (200 câu)
-            </button>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+              {(['trend-1-full', 'trend-2-full', 'trend-3-full'] as const).map((id, i) => (
+                <button key={id} type="button" className="btn btn-primary btn-sm" onClick={() => onStartMock(id, 'exam')}>
+                  <Clock size={15} />
+                  Thi thật Đề Xu Hướng 2026 #{i + 1} (200 câu)
+                </button>
+              ))}
+            </div>
           </section>
         </div>
       ) : tab === 'imported' ? (

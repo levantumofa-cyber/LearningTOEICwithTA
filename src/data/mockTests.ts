@@ -22,6 +22,18 @@ import {
   X1_QUESTIONS,
   X1_READING_QUESTIONS,
 } from './trend2026/x1Index';
+import {
+  X3_GROUPS,
+  X3_LISTENING_QUESTIONS,
+  X3_QUESTIONS,
+  X3_READING_QUESTIONS,
+} from './trend2026/x3Index';
+import {
+  X2_GROUPS,
+  X2_LISTENING_QUESTIONS,
+  X2_QUESTIONS,
+  X2_READING_QUESTIONS,
+} from './trend2026/x2Index';
 import { balanceBank } from '../utils/answerBalance';
 
 // Xáo phương án cố định theo id để đáp án đúng chia đều A/B/C/D (xem utils/answerBalance).
@@ -44,6 +56,8 @@ export const ALL_QUESTIONS: Question[] = balanceBank([
   ...TEST8_READING_QUESTIONS,
   ...TRIPLE_PASSAGE_QUESTIONS,
   ...X1_QUESTIONS,
+  ...X2_QUESTIONS,
+  ...X3_QUESTIONS,
 ]);
 
 export const ALL_GROUPS: QuestionGroup[] = [
@@ -65,6 +79,8 @@ export const ALL_GROUPS: QuestionGroup[] = [
   ...TEST8_READING_GROUPS,
   ...TRIPLE_PASSAGE_GROUPS,
   ...X1_GROUPS,
+  ...X2_GROUPS,
+  ...X3_GROUPS,
 ];
 
 export const QUESTION_MAP: Map<string, Question> = new Map(
@@ -179,6 +195,56 @@ export const MOCK_TESTS: MockTestDefinition[] = [
     difficultyLabel: 'Xu hướng 2026 • Đọc',
     durationMinutes: 75,
     questionIds: X1_READING_QUESTIONS.map((q) => q.id),
+  },
+  {
+    id: 'trend-2-full',
+    title: 'Đề Xu Hướng 2026 #2 — Full 200 câu như đề thật',
+    subtitle:
+      'Đề mới hoàn toàn theo review đề thi tháng 11–12/2026: Part 2 khoảng 40% câu trả lời gián tiếp, Part 3–4 về dời lịch họp cuối năm, đánh giá hiệu suất, công tác phí; Part 5 có đảo ngữ Should/Had; Part 7 có chuỗi đơn hàng – khiếu nại giao hàng. 120 phút.',
+    difficultyLabel: 'Xu hướng 2026 • Full',
+    durationMinutes: 120,
+    questionIds: X2_QUESTIONS.map((q) => q.id),
+  },
+  {
+    id: 'trend-2-listening',
+    title: 'Đề Xu Hướng 2026 #2 — Riêng phần Nghe (100 câu)',
+    subtitle: 'Câu 1–100 của đề Xu Hướng 2026 #2 (Part 1–4), canh giờ 45 phút như đề thật.',
+    difficultyLabel: 'Xu hướng 2026 • Nghe',
+    durationMinutes: 45,
+    questionIds: X2_LISTENING_QUESTIONS.map((q) => q.id),
+  },
+  {
+    id: 'trend-2-reading',
+    title: 'Đề Xu Hướng 2026 #2 — Riêng phần Đọc (100 câu)',
+    subtitle: 'Câu 101–200 của đề Xu Hướng 2026 #2 (Part 5–7), canh giờ 75 phút như đề thật.',
+    difficultyLabel: 'Xu hướng 2026 • Đọc',
+    durationMinutes: 75,
+    questionIds: X2_READING_QUESTIONS.map((q) => q.id),
+  },
+  {
+    id: 'trend-3-full',
+    title: 'Đề Xu Hướng 2026 #3 — Full 200 câu như đề thật',
+    subtitle:
+      'Đề mới hoàn toàn theo review đề thi tháng 11–12/2026: Part 1 nhiều tranh đồ vật với bẫy bị động, Part 2 câu khó đặt sớm, Part 3–4 giọng Anh/Úc, bản đồ và biểu đồ; Part 6 câu chèn dài; Part 7 nhiều câu suy luận nối 3 văn bản. 120 phút.',
+    difficultyLabel: 'Xu hướng 2026 • Full',
+    durationMinutes: 120,
+    questionIds: X3_QUESTIONS.map((q) => q.id),
+  },
+  {
+    id: 'trend-3-listening',
+    title: 'Đề Xu Hướng 2026 #3 — Riêng phần Nghe (100 câu)',
+    subtitle: 'Câu 1–100 của đề Xu Hướng 2026 #3 (Part 1–4), canh giờ 45 phút như đề thật.',
+    difficultyLabel: 'Xu hướng 2026 • Nghe',
+    durationMinutes: 45,
+    questionIds: X3_LISTENING_QUESTIONS.map((q) => q.id),
+  },
+  {
+    id: 'trend-3-reading',
+    title: 'Đề Xu Hướng 2026 #3 — Riêng phần Đọc (100 câu)',
+    subtitle: 'Câu 101–200 của đề Xu Hướng 2026 #3 (Part 5–7), canh giờ 75 phút như đề thật.',
+    difficultyLabel: 'Xu hướng 2026 • Đọc',
+    durationMinutes: 75,
+    questionIds: X3_READING_QUESTIONS.map((q) => q.id),
   },
   {
     id: 'mock-1',
