@@ -48,6 +48,12 @@ const ALT: Record<string, string> = {
   'scene-x-ladder-shelves': 'Trong thư viện, một người đàn ông đứng trên thang đặt một cuốn sách lên kệ cao',
   'scene-x-boats-dock': 'Mấy chiếc thuyền nhỏ được buộc dây vào cầu tàu gỗ trên mặt nước yên, không có người',
   'scene-x-kitchen-cooks': 'Bếp nhà hàng có hai đầu bếp: một người khuấy nồi trên bếp, người kia thái rau trên thớt',
+  'scene-x4-florist': 'Trong tiệm hoa, một người phụ nữ đeo tạp dề cầm một bông hoa cạnh chiếc bình thủy tinh đã cắm nhiều hoa; trên bàn có kéo và cành lá, xung quanh là các xô hoa',
+  'scene-x4-suitcase-steps': 'Một người đàn ông xách chiếc va li đóng kín bước lên các bậc đá ngoài trời; trên tường có tay vịn nhưng anh ấy không chạm vào',
+  'scene-x4-stacked-chairs': 'Căn phòng không có người, hai chồng ghế cao xếp sát tường, bên cạnh là chiếc bàn gỗ trống và cửa sổ không có rèm',
+  'scene-x4-raking-leaves': 'Trong công viên, một người đàn ông dùng cào gom lá rụng thành đống; phía sau có chiếc xe cút kít để trên lối đi, không ai đẩy',
+  'scene-x4-map-wall': 'Một người đàn ông và một người phụ nữ đứng cạnh nhau nhìn tấm bản đồ lớn đóng khung trên tường, người phụ nữ chỉ tay vào bản đồ',
+  'scene-x4-set-tables': 'Nhà hàng không có khách, các bàn đã bày sẵn đĩa, dao nĩa, khăn ăn và ly không',
 };
 
 export function getPart1Photo(sceneId: string): { url: string; alt: string } | null {

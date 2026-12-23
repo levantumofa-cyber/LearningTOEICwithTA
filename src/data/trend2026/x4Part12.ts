@@ -72,7 +72,7 @@ export const X4_PART1: Question[] = [
     ok: 0,
     vi: 'Người đàn ông cầm cào gom lá rụng thành đống → "raking some leaves".',
     trap: 'Distractor Detail',
-    note: 'Xe cút kít nằm cạnh lối đi nhưng không ai đẩy nó. Đồ vật có trong tranh chưa chắc là hành động đang diễn ra.',
+    note: 'Có xe cút kít gần đó nhưng không ai đẩy nó. Đồ vật có trong tranh chưa chắc là hành động đang diễn ra.',
     vocab: [
       ['rake', 'cào (lá)'],
       ['wheelbarrow', 'xe cút kít'],
