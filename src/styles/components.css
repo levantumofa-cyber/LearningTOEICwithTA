@@ -811,6 +811,12 @@
   margin-inline: auto;
 }
 
+.scene-photo {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
 /* Question & Options */
 .question-card {
   padding: 1.25rem 1.35rem;

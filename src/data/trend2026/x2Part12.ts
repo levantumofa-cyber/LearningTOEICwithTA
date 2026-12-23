@@ -57,9 +57,9 @@ export const X2_PART1: Question[] = [
       'Some chairs are stacked in a corner.',
     ],
     ok: 0,
-    vi: 'Ba bộ bàn ghế được đặt giữa một khoảng sân lát gạch rộng, xung quanh là cây xanh → "in the middle of an open area".',
+    vi: 'Các bộ bàn ghế được đặt giữa một khoảng sân rộng, không có người → "in the middle of an open area".',
     trap: 'Distractor Detail',
-    note: 'Ô dù đang gập và không có người phục vụ; không có ai ăn uống; ghế được đặt quanh bàn chứ không xếp chồng ở góc.',
+    note: 'Không có người phục vụ mở ô dù; không có ai ăn uống; ghế được đặt quanh bàn chứ không xếp chồng ở góc.',
     vocab: [['in the middle of', 'ở giữa']],
   }),
   part1(X2, {
@@ -74,7 +74,7 @@ export const X2_PART1: Question[] = [
       'Some of the chairs at a picnic area are occupied.',
     ],
     ok: 3,
-    vi: 'Có bốn ghế dã ngoại, hai ghế có người ngồi, hai ghế trống → "Some of the chairs ... are occupied" (một số ghế có người ngồi).',
+    vi: 'Hai ghế có người ngồi, các ghế còn lại trống → "Some of the chairs ... are occupied" (một số ghế có người ngồi).',
     trap: 'Similar Sound',
     note: '"occupied / unoccupied" là cặp bẫy quen thuộc: chỉ cần một ghế có người là câu "All ... unoccupied" sai. Không có lều hay người gấp chăn.',
     vocab: [
@@ -93,7 +93,7 @@ export const X2_PART1: Question[] = [
       'A guitar is being put in a case.',
     ],
     ok: 1,
-    vi: 'Ba nhạc công chơi đàn và trống trên sân cỏ có cây và bầu trời phía sau → "performing outdoors".',
+    vi: 'Ba nhạc công đang chơi nhạc ngoài trời, phía sau là cây → "performing outdoors".',
     trap: 'Distractor Detail',
     note: '"indoors / outdoors" và "theater" là bẫy bối cảnh. Đàn guitar đang được chơi, không bị cất vào hộp.',
     vocab: [
@@ -113,7 +113,7 @@ export const X2_PART1: Question[] = [
       'A gate has been left open.',
     ],
     ok: 2,
-    vi: 'Một chồng thanh gỗ được xếp gọn cạnh hàng rào, không có người → "have been stacked beside a fence".',
+    vi: 'Một chồng gỗ được xếp gọn cạnh hàng rào, không có người → "have been stacked beside a fence".',
     trap: 'Grammar & Tense',
     note: 'Không có người nên "is being painted", "are being cut" sai. Cổng rào trong tranh đang đóng.',
     vocab: [

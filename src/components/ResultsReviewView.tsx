@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, Flag, RotateCcw, Sparkles, XCircle } from 'lucide-react';
-import { Part1SceneSvg } from '../data/part1Scenes';
 import type { AiConfig, Question, QuestionGroup, TestAttempt, ToeicPart } from '../types/toeic';
 import { AiMistakeExplainer } from './AiMistakeExplainer';
 import { partFromSourceId } from '../utils/partBatch';
 import { PART_METADATA, computePartStats, formatDuration, getScoreBandInfo } from '../utils/scoring';
 import { AudioPlayer } from './AudioPlayer';
+import { Part1Scene } from './Part1Scene';
 import { GraphicCard, ReadingDocumentCard } from './GraphicCard';
 
 interface ResultsReviewViewProps {
@@ -326,7 +326,7 @@ export const ResultsReviewView: React.FC<ResultsReviewViewProps> = ({
 
               {q.part === 1 && q.sceneId && (
                 <div className="scene-frame" style={{ maxInlineSize: '24rem' }}>
-                  <Part1SceneSvg sceneId={q.sceneId} />
+                  <Part1Scene sceneId={q.sceneId} />
                 </div>
               )}
 

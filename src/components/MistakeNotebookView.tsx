@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { CheckCircle2, PlayCircle, RotateCcw, Sparkles } from 'lucide-react';
-import { Part1SceneSvg } from '../data/part1Scenes';
 import type { AiConfig, MistakeRecord, Question, QuestionGroup, ToeicPart } from '../types/toeic';
 import { AiMistakeExplainer } from './AiMistakeExplainer';
 import { AudioPlayer } from './AudioPlayer';
+import { Part1Scene } from './Part1Scene';
 import { GraphicCard, ReadingDocumentCard } from './GraphicCard';
 
 interface MistakeNotebookViewProps {
@@ -158,7 +158,7 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
 
                 {question.part === 1 && question.sceneId && (
                   <div className="scene-frame" style={{ maxInlineSize: '24rem' }}>
-                    <Part1SceneSvg sceneId={question.sceneId} />
+                    <Part1Scene sceneId={question.sceneId} />
                   </div>
                 )}
 

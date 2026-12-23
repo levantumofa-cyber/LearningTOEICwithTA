@@ -14,7 +14,7 @@ import {
   Strikethrough,
   XCircle,
 } from 'lucide-react';
-import { Part1SceneSvg } from '../data/part1Scenes';
+import { preloadPart1Photo } from '../data/part1Photos';
 import type {
   Question,
   QuestionGroup,
@@ -33,6 +33,7 @@ import { AiMistakeExplainer } from './AiMistakeExplainer';
 import { AudioPlayer } from './AudioPlayer';
 import { GraphicCard, ReadingDocumentCard } from './GraphicCard';
 import { Mp3AudioPlayer } from './Mp3AudioPlayer';
+import { Part1Scene } from './Part1Scene';
 
 const PART_PACING_TARGET_SEC: Record<ToeicPart, { sec: number; label: string }> = {
   1: { sec: 20, label: '≤20s/câu' },
@@ -159,6 +160,14 @@ export const TestRunnerView: React.FC<TestRunnerViewProps> = ({
       if (createdPdfUrl) URL.revokeObjectURL(createdPdfUrl);
     };
   }, [session.audioFileName, session.audioMediaId, session.pdfMediaId]);
+
+  // Tải trước ảnh Part 1 của ba câu kế tiếp
+  useEffect(() => {
+    for (const id of session.questionIds.slice(currentIndex + 1, currentIndex + 4)) {
+      const sceneId = questionMap.get(id)?.sceneId;
+      if (sceneId) preloadPart1Photo(sceneId);
+    }
+  }, [currentIndex, questionMap, session.questionIds]);
 
   const handleAttachAudioOnTheFly = async (file: File) => {
     const newId = `audio-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -735,7 +744,7 @@ export const TestRunnerView: React.FC<TestRunnerViewProps> = ({
 
           {currentQ.part === 1 && currentQ.sceneId && (
             <div className="scene-frame">
-              <Part1SceneSvg sceneId={currentQ.sceneId} />
+              <Part1Scene sceneId={currentQ.sceneId} />
             </div>
           )}
 
