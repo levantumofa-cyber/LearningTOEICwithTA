@@ -4,9 +4,10 @@ import type { Question } from '../types/toeic';
 const RESERVED_SHORT_TESTS = new Set<string>(['test-1', 'test-2', 'test-3', 'test-4']);
 
 /**
- * Câu thuộc các đề mà lộ trình và kế hoạch về đích dùng để thi thử (Đề #1–#4 và các Đề Xu Hướng).
- * Bài luyện không lấy câu chưa gặp của những đề này: gặp trước rồi thì điểm thi thử cao hơn sức thật.
+ * Câu để dành cho một chỗ khác trong lộ trình, nên bài luyện không lấy khi người học chưa gặp:
+ * - Đề #1–#4 và các Đề Xu Hướng: gặp trước rồi thì điểm thi thử cao hơn sức thật.
+ * - Câu cuối các bài học: để làm ngay sau khi đọc bài.
  */
-export function isReservedForMock(q: Question): boolean {
-  return RESERVED_SHORT_TESTS.has(q.testId) || q.testId.startsWith('trend-');
+export function isReserved(q: Question): boolean {
+  return RESERVED_SHORT_TESTS.has(q.testId) || q.testId.startsWith('trend-') || q.testId === 'lesson-pack';
 }

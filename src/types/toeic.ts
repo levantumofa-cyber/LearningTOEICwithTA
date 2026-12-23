@@ -90,6 +90,7 @@ export type QuestionTestId =
   | 'trend-1'
   | 'trend-2'
   | 'trend-3'
+  | 'lesson-pack'
   | 'ai-generated'
   | 'imported-ets';
 
@@ -174,7 +175,8 @@ export type RoadmapAction =
   | { type: 'mock'; testId: MockTestId }
   | { type: 'part'; part: ToeicPart }
   | { type: 'mistakes' }
-  | { type: 'vocab'; category?: string };
+  | { type: 'vocab'; category?: string }
+  | { type: 'lesson'; lessonId: string };
 
 export interface StudyDay {
   day: number;
@@ -187,6 +189,38 @@ export interface StudyDay {
   tipVi: string;
   action: RoadmapAction;
   actionLabel: string;
+  /** Bài học ngắn nên đọc trước khi luyện trong ngày này. */
+  lessonId?: string;
+}
+
+export interface LessonExample {
+  en: string;
+  vi: string;
+}
+
+export interface LessonBlock {
+  heading: string;
+  /** Đoạn văn hoặc gạch đầu dòng, viết theo cú pháp của RichText. */
+  bodyVi?: string;
+  /** Ô bảng dùng được **in đậm**. */
+  table?: { headers: string[]; rows: string[][] };
+  /** Lưu ý ngắn đặt ngay dưới bảng. */
+  noteVi?: string;
+  examples?: LessonExample[];
+}
+
+/** Bài học ngắn: đọc khoảng 5 phút, rồi làm vài câu cùng dạng. */
+export interface Lesson {
+  id: string;
+  no: number;
+  section: 'listening' | 'reading';
+  partLabel: string;
+  title: string;
+  goalVi: string;
+  blocks: LessonBlock[];
+  /** Các bước làm trong phòng thi. */
+  stepsVi: string[];
+  questionIds: string[];
 }
 
 export interface VocabCard {

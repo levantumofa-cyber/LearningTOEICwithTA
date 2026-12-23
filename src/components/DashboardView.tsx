@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowRight, BookOpen, Bot, Mic, PlayCircle, RotateCcw } from 'lucide-react';
+import { getLesson } from '../data/lessons';
 import { ROADMAP_DAYS } from '../data/roadmap';
 import { VOCAB_CARDS } from '../data/vocabulary';
 import { buildMistakeVocabDeck } from '../utils/mistakeVocab';
@@ -67,6 +68,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const nextDay =
     ROADMAP_DAYS.find((d) => d.tasks.some((t) => !completed.has(t.id))) ??
     ROADMAP_DAYS[ROADMAP_DAYS.length - 1];
+  const nextLesson = getLesson(nextDay.lessonId);
 
   // Còn 4 ngày trở xuống: thay lộ trình 28 ngày bằng kế hoạch về đích theo ngày thi.
   const finalSprint = isFinalSprint(daysLeft) ? buildFinalSprint(appState, questionMap) : [];
@@ -254,6 +256,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   {nextDay.actionLabel}
                   <ArrowRight size={15} />
                 </button>
+                {nextLesson && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => onExecuteRoadmapAction({ type: 'lesson', lessonId: nextLesson.id })}
+                  >
+                    Đọc Bài {nextLesson.no} trước
+                  </button>
+                )}
                 <button type="button" className="btn btn-ghost btn-sm" onClick={onOpenRoadmap}>
                   Xem cả lộ trình
                 </button>

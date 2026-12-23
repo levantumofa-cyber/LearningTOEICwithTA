@@ -27,6 +27,9 @@ function renderInline(text: string): React.ReactNode[] {
   return parts;
 }
 
+/** Một dòng chữ có **đậm** hoặc *nghiêng*, dùng trong ô bảng. */
+export const RichInline: React.FC<{ text: string }> = ({ text }) => <>{renderInline(text)}</>;
+
 export const RichText: React.FC<{ content: string }> = ({ content }) => {
   const lines = content.split('\n');
 
