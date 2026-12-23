@@ -175,7 +175,7 @@ export type RoadmapAction =
   | { type: 'mock'; testId: MockTestId }
   | { type: 'part'; part: ToeicPart }
   | { type: 'mistakes' }
-  | { type: 'vocab'; category?: string }
+  | { type: 'vocab'; category?: string; newCardGoal?: number }
   | { type: 'lesson'; lessonId: string };
 
 export interface StudyDay {
@@ -191,6 +191,8 @@ export interface StudyDay {
   actionLabel: string;
   /** Bài học ngắn nên đọc trước khi luyện trong ngày này. */
   lessonId?: string;
+  /** Nhóm thẻ từ mới của ngày này và số thẻ nên học. */
+  vocab?: { category: VocabCard['category']; count: number };
 }
 
 export interface LessonExample {
@@ -232,6 +234,10 @@ export interface VocabCard {
     | 'Nhân sự & Quản trị'
     | 'Marketing & Sự kiện'
     | 'Cặp từ dễ nhầm & Collocations'
+    | 'Văn phòng & Công nghệ'
+    | 'Đi lại & Nhà hàng'
+    | 'Nhà đất & Xây dựng'
+    | 'Mua sắm & Chăm sóc khách hàng'
     | 'Từ câu làm sai';
   term: string;
   ipa: string;

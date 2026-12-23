@@ -4,7 +4,7 @@ import type { MistakeRecord, Question, QuestionGroup, VocabCard } from '../types
 export const MISTAKE_VOCAB_CATEGORY: VocabCard['category'] = 'Từ câu làm sai';
 
 export interface MistakeVocabDeck {
-  /** Thẻ mới sinh từ keyVocab của câu làm sai (không trùng bộ 60 từ có sẵn). */
+  /** Thẻ mới sinh từ keyVocab của câu làm sai (không trùng bộ thẻ có sẵn). */
   extraCards: VocabCard[];
   /** Id mọi thẻ thuộc bộ "Từ câu làm sai" (gồm cả thẻ có sẵn trùng từ). */
   mistakeCardIds: Set<string>;

@@ -55,8 +55,19 @@ export function reviewSrsCard(
   };
 }
 
-export function isCardDue(state: SrsCardState | undefined, nowMs: number = Date.now()): boolean {
-  if (!state) return true;
+/** Thẻ soạn sẵn chưa chấm lần nào. Thẻ lấy từ câu làm sai không tính ở đây vì cần ôn ngay. */
+export function isNewCard(card: VocabCard, srsMap: Record<string, SrsCardState>): boolean {
+  return !srsMap[card.id] && card.category !== 'Từ câu làm sai';
+}
+
+/** Thẻ tới lịch ôn: đã học và đến hạn, hoặc thẻ lấy từ câu làm sai chưa ôn lần nào. */
+export function isCardDue(
+  card: VocabCard,
+  srsMap: Record<string, SrsCardState>,
+  nowMs: number = Date.now()
+): boolean {
+  const state = srsMap[card.id];
+  if (!state) return !isNewCard(card, srsMap);
   const dueMs = new Date(state.dueAt).getTime();
   return Number.isNaN(dueMs) || dueMs <= nowMs;
 }
@@ -66,14 +77,14 @@ export function getDueVocabIds(
   srsMap: Record<string, SrsCardState>,
   nowMs: number = Date.now()
 ): string[] {
-  return cards.filter((c) => isCardDue(srsMap[c.id], nowMs)).map((c) => c.id);
+  return cards.filter((c) => isCardDue(c, srsMap, nowMs)).map((c) => c.id);
 }
 
 export function formatNextDueLabel(
   state: SrsCardState | undefined,
   nowMs: number = Date.now()
 ): string {
-  if (!state) return 'Chưa ôn';
+  if (!state) return 'Chưa học';
   const dueMs = new Date(state.dueAt).getTime();
   if (Number.isNaN(dueMs) || dueMs <= nowMs) return 'Cần ôn ngay';
   const diffMins = Math.round((dueMs - nowMs) / 60000);

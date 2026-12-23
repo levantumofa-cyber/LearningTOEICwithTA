@@ -990,6 +990,34 @@
 /* ==========================================================================
    VOCABULARY FLASHCARDS
    ========================================================================== */
+/* 10 chủ đề: màn rộng thì xuống dòng cho thấy hết, điện thoại thì cuộn ngang */
+@media (min-width: 900px) {
+  .vocab-topics {
+    flex-wrap: wrap;
+  }
+}
+
+.flashcard-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.flashcard-nav-marks {
+  display: flex;
+  gap: 0.45rem;
+}
+
+@media (max-width: 480px) {
+  .flashcard-nav-marks {
+    order: 1;
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+}
+
 .flashcard-wrap {
   perspective: 1200px;
   max-inline-size: 40rem;
