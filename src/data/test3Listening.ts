@@ -134,14 +134,14 @@ export const TEST3_LISTENING_QUESTIONS: Question[] = [
     sceneId: 'scene-laboratory',
     audioLines: [
       { speaker: 'Narrator', accent: 'US', text: 'Look at the picture marked Number 2.' },
-      { speaker: 'Man', accent: 'UK', text: 'A: A technician is wearing protective eyewear while working at a bench.' },
+      { speaker: 'Man', accent: 'UK', text: 'A: A technician is wearing protective eyewear.' },
       { speaker: 'Man', accent: 'UK', text: 'B: Several people are cleaning test tubes in a sink.' },
       { speaker: 'Man', accent: 'UK', text: 'C: A microscope has been packed into a wooden crate.' },
       { speaker: 'Man', accent: 'UK', text: 'D: Lab coats are hanging on hooks along the wall.' },
     ],
     prompt: 'Nghe 4 câu mô tả (A–D) và chọn câu miêu tả chính xác nhất bức tranh.',
     options: [
-      'A technician is wearing protective eyewear while working at a bench.',
+      'A technician is wearing protective eyewear.',
       'Several people are cleaning test tubes in a sink.',
       'A microscope has been packed into a wooden crate.',
       'Lab coats are hanging on hooks along the wall.',
@@ -552,7 +552,7 @@ export const TEST3_LISTENING_QUESTIONS: Question[] = [
     prompt: 'What change is announced regarding Gate B12?',
     options: [
       'All passengers must re-check passports there.',
-      'The flight will now depart from Gate B18 instead.',
+      'The flight will depart from another gate.',
       'Boarding passes must be printed at Gate B12.',
       'Wheelchair assistance is stationed at Gate B12.',
     ],
@@ -571,7 +571,7 @@ export const TEST3_LISTENING_QUESTIONS: Question[] = [
     prompt: 'What are passengers with hard-shell roller bags offered?',
     options: [
       'A complimentary seat upgrade',
-      'Free gate-checking to their final destination',
+      'Free checking of their bags',
       'Priority boarding in Group One',
       'A meal voucher for the delay',
     ],
@@ -624,7 +624,7 @@ export const TEST3_LISTENING_QUESTIONS: Question[] = [
     options: [
       'Their local IT help desk',
       'Their regional accounting lead',
-      'External tax auditors',
+      'External auditors from the tax authority',
       'All newly hired interns',
     ],
     correctIndex: 1,

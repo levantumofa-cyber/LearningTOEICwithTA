@@ -16,7 +16,7 @@ export const X3_PART4 = merge(
     qs: [
       {
         q: 'Why is the speaker calling?',
-        opts: ['To change an appointment time', 'To announce new prices', 'To ask about insurance', 'To confirm a payment'],
+        opts: ['To change an appointment time', 'To announce new prices', 'To ask about dental insurance coverage', 'To confirm a payment'],
         ok: 0,
         vi: 'Bác sĩ bận buổi chiều thứ Năm, phòng khám đề nghị giờ khác → đổi lịch hẹn.',
         trap: 'Paraphrase',
@@ -24,7 +24,7 @@ export const X3_PART4 = merge(
       },
       {
         q: 'What will Dr. Moore do on Thursday afternoon?',
-        opts: ['Meet a patient', 'Attend a training course', 'Move to a new office', 'Take a day off'],
+        opts: ['Meet a patient', 'Attend a training course', 'Move to a new office', 'Take the rest of the day off'],
         ok: 1,
         vi: '"Dr. Moore has to attend a training course that afternoon."',
         trap: 'Distractor Detail',
@@ -52,7 +52,7 @@ export const X3_PART4 = merge(
     qs: [
       {
         q: 'What has changed?',
-        opts: ['A flight destination', 'A departure gate', 'An airline', 'A baggage rule'],
+        opts: ['A flight destination', 'A departure gate', 'The name of an airline', 'A rule about baggage'],
         ok: 1,
         vi: '"your departure gate has changed from Gate 14 to Gate 27".',
         trap: 'Distractor Detail',
@@ -60,7 +60,7 @@ export const X3_PART4 = merge(
       },
       {
         q: 'Why will boarding begin later than scheduled?',
-        opts: ['Bad weather', 'A crew shortage', 'Cleaning of the aircraft', 'A security check'],
+        opts: ['Bad weather', 'A crew shortage', 'Cleaning of the aircraft', 'A security check of the baggage'],
         ok: 2,
         vi: '"because the aircraft is being cleaned after an earlier delay".',
         trap: 'Paraphrase',
@@ -88,7 +88,7 @@ export const X3_PART4 = merge(
     qs: [
       {
         q: 'What is being introduced?',
-        opts: ['A new menu', 'A digital loyalty program', 'A delivery service', 'A staff uniform'],
+        opts: ['A new menu', 'A digital loyalty program', 'A delivery service for large orders', 'A staff uniform'],
         ok: 1,
         vi: '"we’re replacing our paper stamp cards with a digital loyalty program".',
         trap: 'Paraphrase',
@@ -96,7 +96,7 @@ export const X3_PART4 = merge(
       },
       {
         q: 'What are listeners asked to do?',
-        opts: ['Invite customers to join a program', 'Work extra hours', 'Clean the store', 'Collect paper cards'],
+        opts: ['Invite customers to join a program', 'Work extra hours', 'Clean the store', 'Collect paper cards from regular customers'],
         ok: 0,
         vi: '"When customers pay, please ask if they’d like to join."',
         trap: 'Paraphrase',
@@ -132,7 +132,7 @@ export const X3_PART4 = merge(
       },
       {
         q: 'What is free for users?',
-        opts: ['The mobile app download only', 'The first thirty minutes of a ride', 'A bicycle helmet', 'Parking downtown'],
+        opts: ['The mobile app download only', 'The first thirty minutes of a ride', 'A bicycle helmet', 'Parking downtown on weekday evenings'],
         ok: 1,
         vi: '"The first thirty minutes of each ride are free."',
         trap: 'Distractor Detail',
@@ -204,7 +204,7 @@ export const X3_PART4 = merge(
       },
       {
         q: 'What does the speaker say about the plans?',
-        opts: ['They require a one-year contract.', 'They do not require long-term commitments.', 'They include free parking.', 'They are only for companies.'],
+        opts: ['They require a one-year contract.', 'They do not require long-term commitments.', 'They include free parking.', 'They are only for companies with ten or more employees.'],
         ok: 1,
         vi: '"there are no long-term contracts".',
         trap: 'Paraphrase',
@@ -212,7 +212,7 @@ export const X3_PART4 = merge(
       },
       {
         q: 'What should listeners bring for a free trial?',
-        opts: ['A laptop', 'A photo ID', 'A business card', 'A printed coupon'],
+        opts: ['A laptop computer', 'A photo ID', 'A business card', 'A printed coupon'],
         ok: 1,
         vi: '"Just bring a photo ID to the front desk."',
         trap: 'Distractor Detail',
@@ -276,15 +276,15 @@ export const X3_PART4 = merge(
       },
       {
         q: 'What will Mr. Reed talk about?',
-        opts: ['How he chose his business partners', 'How his company continued to grow during price increases', 'How to start a farm', 'How to design an apartment'],
+        opts: ['How he chose his business partners', 'How his company continued to grow', 'How to start a farm', 'How to design an apartment'],
         ok: 1,
         vi: '"how he kept the company growing even when food prices rose sharply".',
         trap: 'Paraphrase',
-        note: '"rose sharply" = "price increases".',
+        note: '"kept the company growing" = "continued to grow".',
       },
       {
         q: 'What can listeners do during the second half of the show?',
-        opts: ['Win a prize', 'Call in with questions', 'Order a meal kit', 'Vote in a poll'],
+        opts: ['Win a cooking prize', 'Ask questions', 'Order a meal kit', 'Vote in a poll'],
         ok: 1,
         vi: '"Listeners can call in with questions for Thomas during the second half".',
         trap: 'Distractor Detail',
@@ -331,7 +331,7 @@ export const X3_PART4 = merge(
       },
       {
         q: 'According to the speaker, what do members receive?',
-        opts: ['Free delivery on large purchases', 'A birthday gift', 'Early access to sales', 'Free repairs'],
+        opts: ['Free delivery on large purchases', 'A small gift on their birthday each year', 'Early access to sales', 'Free repairs'],
         ok: 0,
         vi: '"members get free delivery on any item over two hundred dollars".',
         trap: 'Paraphrase',

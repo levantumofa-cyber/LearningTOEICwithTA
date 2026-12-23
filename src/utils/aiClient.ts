@@ -371,7 +371,7 @@ export async function generateAiQuestions(params: {
   const partGuideMap: Record<Exclude<AiGeneratorPart, 'auto'>, string> = {
     2: `Part 2 (Question-Response): Tạo ${expectedCount} câu độc lập, mỗi câu ĐÚNG 3 options (A, B, C), ưu tiên bẫy câu trả lời gián tiếp & đồng âm. 3 options dài ngắn tương đương (chênh không quá 5 từ); đáp án đúng chỉ là option dài nhất trong khoảng 1/3 số câu.`,
     3: `Part 3 (Short Conversation): Tạo 1 đoạn hội thoại (audioLines gồm 5–6 lượt nói giữa Man và Woman) và ĐÚNG 3 câu hỏi 4 đáp án liên kết (questions).`,
-    4: `Part 4 (Short Talk): Tạo 1 bài độc thoại ngắn (audioLines gồm 2 lượt: Narrator + Man/Woman thông báo/voicemail) và ĐÚNG 3 câu hỏi 4 đáp án liên kết.`,
+    4: `Part 4 (Short Talk): Tạo 1 bài độc thoại ngắn (audioLines gồm 2 lượt: Narrator + Man/Woman thông báo/voicemail) và ĐÚNG 3 câu hỏi 4 đáp án liên kết. 4 options dài ngắn tương đương; đáp án đúng là option dài nhất ở nhiều nhất 1 trong 3 câu.`,
     5: `Part 5 (Incomplete Sentences): Tạo ${expectedCount} câu độc lập có chỗ trống _______ và ĐÚNG 4 options (A–D) chuẩn ngữ pháp/collocation 850+.`,
     6: `Part 6 (Text Completion): Tạo 1 văn bản (documents gồm 1 Email/Memo có đúng 4 chỗ trống [1] ________ đến [4] ________) và ĐÚNG 4 câu hỏi 4 đáp án (gồm ít nhất 1 câu Sentence Insertion).`,
     7: `Part 7 Single Passage: Tạo 1 văn bản công sở (documents gồm 1 Article/Memo/Email dài ~140 từ) và ĐÚNG 3 câu hỏi 4 đáp án.`,

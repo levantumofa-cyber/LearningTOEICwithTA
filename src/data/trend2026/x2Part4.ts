@@ -17,7 +17,7 @@ export const X2_PART4 = merge(
     qs: [
       {
         q: 'Why is the speaker calling?',
-        opts: ['To respond to an earlier request', 'To advertise a new service', 'To ask for a payment', 'To cancel a reservation'],
+        opts: ['To respond to an earlier request', 'To advertise a new service for conferences', 'To ask for a payment', 'To cancel a reservation'],
         ok: 0,
         vi: '"returning your call about your company’s conference... as you requested" → phản hồi yêu cầu trước đó.',
         trap: 'Paraphrase',
@@ -33,7 +33,7 @@ export const X2_PART4 = merge(
       },
       {
         q: 'What does the speaker ask the listener to do by Thursday?',
-        opts: ['Send a deposit', 'Visit the hotel', 'Confirm a choice', 'Submit a guest list'],
+        opts: ['Send an additional deposit', 'Visit the hotel in person', 'Confirm a choice', 'Submit a guest list'],
         ok: 2,
         vi: '"Please let me know by Thursday if the Garden Hall is acceptable" → xác nhận lựa chọn.',
         trap: 'Paraphrase',
@@ -106,7 +106,7 @@ export const X2_PART4 = merge(
       },
       {
         q: 'Why does the speaker say, “Eighty”?',
-        opts: ['To correct a figure', 'To emphasize the size of a problem', 'To announce a new limit', 'To describe a successful result'],
+        opts: ['To correct a figure', 'To emphasize the size of a problem', 'To announce a new limit', 'To describe a surprisingly successful result'],
         ok: 1,
         vi: 'Nhắc lại con số 80 hồ sơ bị trả lại để nhấn mạnh mức độ nghiêm trọng của việc thiếu hóa đơn.',
         trap: 'Inference',
@@ -126,7 +126,7 @@ export const X2_PART4 = merge(
     qs: [
       {
         q: 'What is happening on the Elm Street Bridge?',
-        opts: ['A parade', 'Road maintenance', 'A traffic accident', 'A bridge opening ceremony'],
+        opts: ['A city holiday parade', 'Road maintenance', 'A traffic accident', 'A bridge opening ceremony'],
         ok: 1,
         vi: '"one lane is closed for maintenance... replacing worn sections of the road surface".',
         trap: 'Paraphrase',
@@ -142,7 +142,7 @@ export const X2_PART4 = merge(
       },
       {
         q: 'What will listeners hear after the break?',
-        opts: ['A weather report', 'An interview with an organizer', 'A music program', 'Sports news'],
+        opts: ['A weather report', 'An interview', 'A music program', 'The latest sports news'],
         ok: 1,
         vi: '"we’ll talk to the organizer of this weekend’s winter food festival".',
         trap: 'Paraphrase',
@@ -170,7 +170,7 @@ export const X2_PART4 = merge(
       },
       {
         q: 'What are listeners asked to do?',
-        opts: ['Turn off their phones', 'Wear safety glasses', 'Sign a form', 'Stay with a partner'],
+        opts: ['Turn off their phones', 'Wear safety glasses', 'Sign a visitor form at the desk', 'Stay close to a partner'],
         ok: 1,
         vi: '"please put on the protective glasses you were given".',
         trap: 'Paraphrase',
@@ -178,7 +178,7 @@ export const X2_PART4 = merge(
       },
       {
         q: 'What will listeners be able to do in the showroom?',
-        opts: ['Meet a designer', 'Order items at a discount', 'Watch a video', 'Have lunch'],
+        opts: ['Meet the designer of the chairs', 'Order items at a discount', 'Watch a video', 'Have lunch'],
         ok: 1,
         vi: '"you can order any item at a fifteen percent discount for visitors".',
         trap: 'Distractor Detail',
@@ -286,7 +286,7 @@ export const X2_PART4 = merge(
       },
       {
         q: 'What will arrive by Friday?',
-        opts: ['A new laptop', 'A software manual', 'A replacement keyboard', 'A charging cable'],
+        opts: ['A new laptop', 'A software manual', 'A replacement keyboard', 'A charging cable for her laptop'],
         ok: 2,
         vi: '"I’ve ordered a replacement (keyboard), and it should arrive by Friday."',
         trap: 'Paraphrase',

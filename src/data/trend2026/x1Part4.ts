@@ -24,7 +24,7 @@ export const X1_PART4 = merge(
       },
       {
         q: 'What does the speaker ask the listener to check?',
-        opts: ['The size of a doorway', 'Whether an elevator is available', 'The color of some chairs', 'His mailing address'],
+        opts: ['The size of a doorway', 'Whether an elevator is available', 'The color of the chairs on the order form', 'His mailing address'],
         ok: 1,
         vi: '"please check whether your building has a freight elevator we can use" → kiểm tra có thang máy chở hàng không.',
         trap: 'Distractor Detail',
@@ -33,7 +33,7 @@ export const X1_PART4 = merge(
       },
       {
         q: 'According to the speaker, what might the listener have to pay for?',
-        opts: ['Assembling furniture', 'Removing old furniture', 'Using the stairs', 'Weekend delivery'],
+        opts: ['Assembling furniture', 'Removing old furniture', 'Using the stairs', 'Weekend delivery service'],
         ok: 2,
         vi: '"an additional thirty-dollar fee for carrying it up the stairs" → phí khiêng lên cầu thang.',
         trap: 'Distractor Detail',
@@ -69,7 +69,7 @@ export const X1_PART4 = merge(
       },
       {
         q: 'What are passengers offered?',
-        opts: ['Free beverages', 'A partial refund', 'Seat upgrades', 'Bus tickets'],
+        opts: ['Free beverages', 'A partial refund', 'First-class seat upgrades', 'Discounted bus tickets'],
         ok: 0,
         vi: '"Complimentary hot drinks are available" → đồ uống miễn phí.',
         trap: 'Paraphrase',
@@ -218,7 +218,7 @@ export const X1_PART4 = merge(
       },
       {
         q: 'What special offer is mentioned?',
-        opts: ['A reduced price for the first three months', 'A free laptop for new customers', 'Double storage for a year', 'A gift card for referrals'],
+        opts: ['A reduced price for the first three months', 'A free laptop for customers who sign a contract', 'Double storage for a year', 'A gift card for referrals'],
         ok: 0,
         vi: '"get your first three months for just one dollar" → giá ưu đãi cho 3 tháng đầu.',
         trap: 'Paraphrase',
@@ -238,7 +238,7 @@ export const X1_PART4 = merge(
     qs: [
       {
         q: 'Who most likely are the listeners?',
-        opts: ['Survey researchers', 'Customer service representatives', 'Department managers', 'Telephone technicians'],
+        opts: ['Survey researchers', 'Customer service representatives', 'Department managers', 'Technicians who repair office telephones'],
         ok: 1,
         vi: 'Hội thảo về xử lý khiếu nại qua điện thoại, chính sách "người nghe máy đầu tiên chịu trách nhiệm" → nhân viên chăm sóc khách hàng.',
         trap: 'Inference',
@@ -246,7 +246,7 @@ export const X1_PART4 = merge(
       },
       {
         q: 'What does the speaker mean when she says, “That’s fine”?',
-        opts: ['The survey results were acceptable.', 'It is acceptable not to know every answer.', 'The workshop will end early.', 'Customers do not mind waiting.'],
+        opts: ['The results of the customer survey were acceptable.', 'It is acceptable not to know every answer.', 'The workshop will end early.', 'Customers do not mind waiting.'],
         ok: 1,
         vi: 'Ngay trước đó: "You can’t know everything about every department" → "That’s fine" = không biết hết mọi thứ cũng không sao (có thể hỏi đồng nghiệp).',
         trap: 'Inference',
@@ -254,7 +254,7 @@ export const X1_PART4 = merge(
       },
       {
         q: 'What will the listeners most likely do next?',
-        opts: ['Complete a survey', 'Watch a video', 'Practice in pairs', 'Call some customers'],
+        opts: ['Complete a short survey', 'Watch a training video', 'Practice in pairs', 'Call some customers'],
         ok: 2,
         vi: '"Please pair up with the person next to you, and I’ll hand out some sample situations" → luyện tập theo cặp.',
         trap: 'Paraphrase',
@@ -283,11 +283,11 @@ export const X1_PART4 = merge(
       },
       {
         q: 'What did Mei Lin start doing last year?',
-        opts: ['Donating food to local organizations', 'Opening a second location', 'Offering baking classes', 'Selling bread online'],
+        opts: ['Donating food', 'Opening a second location', 'Offering baking classes', 'Selling bread online'],
         ok: 0,
         vi: '"last year she began donating unsold bread to three local shelters" → quyên góp thực phẩm cho tổ chức địa phương.',
         trap: 'Paraphrase',
-        note: '"bread" → "food"; "shelters" → "local organizations".',
+        note: '"donating unsold bread" → "donating food": đáp án nói khái quát hơn bài nghe.',
       },
       {
         q: 'What does the speaker say about the bakery’s packaging?',
@@ -331,7 +331,7 @@ export const X1_PART4 = merge(
       },
       {
         q: 'What will take place at eleven o’clock?',
-        opts: ['A product demonstration', 'A prize drawing', 'A store tour', 'A cooking class'],
+        opts: ['A product demonstration', 'A prize drawing', 'A store tour', 'A cooking class for beginners'],
         ok: 0,
         vi: 'Chuyên gia hướng dẫn cách lắp vòi nước bếp → buổi trình diễn/hướng dẫn sản phẩm.',
         trap: 'Paraphrase',
@@ -340,7 +340,7 @@ export const X1_PART4 = merge(
       },
       {
         q: 'Why will the store close early tomorrow?',
-        opts: ['To prepare for a holiday', 'To install new shelves', 'To count its inventory', 'To hold a staff meeting'],
+        opts: ['To prepare for a holiday', 'To install some new shelves', 'To count its inventory', 'To hold a staff meeting'],
         ok: 2,
         vi: '"close early tomorrow ... so that we can count our inventory" → kiểm kê hàng tồn.',
         trap: 'Distractor Detail',

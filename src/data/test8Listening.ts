@@ -112,14 +112,14 @@ export const TEST8_LISTENING_QUESTIONS: Question[] = [
     audioLines: [
       { speaker: 'Narrator', accent: 'US', text: 'Look at the picture marked Number 1.' },
       { speaker: 'Man', accent: 'US', text: 'A: Two broadcasters are adjusting ceiling lighting fixtures.' },
-      { speaker: 'Man', accent: 'US', text: 'B: Both hosts are wearing headphones while speaking into mounted microphones.' },
+      { speaker: 'Man', accent: 'US', text: 'B: Both hosts are speaking into mounted microphones.' },
       { speaker: 'Man', accent: 'US', text: 'C: Soundproof panels are being stacked along a hallway.' },
       { speaker: 'Man', accent: 'US', text: 'D: One of the speakers is leaving the recording booth.' },
     ],
     prompt: 'Nghe 4 câu mô tả (A–D) và chọn câu miêu tả chính xác nhất bức tranh.',
     options: [
       'Two broadcasters are adjusting ceiling lighting fixtures.',
-      'Both hosts are wearing headphones while speaking into mounted microphones.',
+      'Both hosts are speaking into mounted microphones.',
       'Soundproof panels are being stacked along a hallway.',
       'One of the speakers is leaving the recording booth.',
     ],
@@ -140,14 +140,14 @@ export const TEST8_LISTENING_QUESTIONS: Question[] = [
     sceneId: 'scene-courtroom-meeting',
     audioLines: [
       { speaker: 'Narrator', accent: 'UK', text: 'Look at the picture marked Number 2.' },
-      { speaker: 'Woman', accent: 'UK', text: 'A: Several executives are gathered around a conference table examining documents.' },
+      { speaker: 'Woman', accent: 'UK', text: 'A: Several executives are gathered around a conference table.' },
       { speaker: 'Woman', accent: 'UK', text: 'B: A lawyer is delivering a closing argument from a witness stand.' },
       { speaker: 'Woman', accent: 'UK', text: 'C: Folders have been locked inside a glass display cabinet.' },
       { speaker: 'Woman', accent: 'UK', text: 'D: The boardroom chairs are being pushed against the wall.' },
     ],
     prompt: 'Nghe 4 câu mô tả (A–D) và chọn câu miêu tả chính xác nhất bức tranh.',
     options: [
-      'Several executives are gathered around a conference table examining documents.',
+      'Several executives are gathered around a conference table.',
       'A lawyer is delivering a closing argument from a witness stand.',
       'Folders have been locked inside a glass display cabinet.',
       'The boardroom chairs are being pushed against the wall.',
@@ -155,7 +155,7 @@ export const TEST8_LISTENING_QUESTIONS: Question[] = [
     correctIndex: 0,
     trapType: 'Distractor Detail',
     trapNoteVi: 'Bẫy bối cảnh pháp lý ở B ("witness stand" - bục nhân chứng) dù ảnh là phòng họp pháp chế có bàn và laptop/hồ sơ.',
-    explanationVi: 'Ba lãnh đạo ngồi quanh bàn họp xem xét hồ sơ và máy tính xách tay -> "gathered around a conference table examining documents" (A) chính xác nhất.',
+    explanationVi: 'Ba lãnh đạo ngồi quanh bàn họp xem xét hồ sơ và máy tính xách tay -> "gathered around a conference table" (A) chính xác nhất.',
     keyVocab: [
       { term: 'closing argument', meaningVi: 'lời bào chữa/tranh luận kết thúc phiên tòa' },
       { term: 'witness stand', meaningVi: 'bục nhân chứng' },
@@ -624,7 +624,7 @@ export const TEST8_LISTENING_QUESTIONS: Question[] = [
     prompt: 'What are account executives NO LONGER permitted to do?',
     options: [
       'Negotiate fourth-quarter contract renewals',
-      'Alter indemnification limits through email addenda',
+      'Alter indemnification limits by email',
       'Sign partnerships worth less than $250,000',
       'Download redlined guides from the intranet',
     ],
@@ -706,7 +706,7 @@ export const TEST8_LISTENING_QUESTIONS: Question[] = [
     options: [
       'It has been shortened by thirty minutes.',
       'It will be hosted by a different council chair.',
-      'It has been moved to an indoor venue due to weather.',
+      'It has been moved indoors.',
       'It will no longer be broadcast live.',
     ],
     correctIndex: 2,

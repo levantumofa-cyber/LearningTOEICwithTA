@@ -15,7 +15,7 @@ export const X2_PART1: Question[] = [
       'A worker is loading boxes onto a truck.',
       'A worker is sealing a box with tape.',
       'Some boxes are being carried up a staircase.',
-      'Some shelves are being assembled.',
+      'Some shelves are being assembled in a corner.',
     ],
     ok: 1,
     vi: 'Người công nhân đứng bên bàn đóng gói, tay cầm cuộn băng keo dán miệng thùng → "sealing a box with tape".',
@@ -32,7 +32,7 @@ export const X2_PART1: Question[] = [
     accent: 'UK',
     voice: 'W',
     opts: [
-      'Some laptops are being repaired at a counter.',
+      'Some laptop computers are being repaired at a counter.',
       'A customer is trying out a device.',
       'Some electronic devices have been set out on display.',
       'Some screens are being installed on a wall.',
@@ -70,7 +70,7 @@ export const X2_PART1: Question[] = [
     opts: [
       'All of the chairs are unoccupied.',
       'Some people are setting up a tent.',
-      'A man is folding a blanket on the grass.',
+      'A man is folding a picnic blanket on the grass nearby.',
       'Some of the chairs at a picnic area are occupied.',
     ],
     ok: 3,

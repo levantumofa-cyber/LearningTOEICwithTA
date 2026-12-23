@@ -14,7 +14,7 @@ export const X3_PART1: Question[] = [
     opts: [
       'A woman is opening a drawer.',
       'A woman is reaching for an item on a shelf.',
-      'Some files are being put into a cabinet.',
+      'Some files are being put into a metal cabinet.',
       'A woman is climbing a ladder.',
     ],
     ok: 1,
@@ -102,7 +102,7 @@ export const X3_PART1: Question[] = [
     opts: [
       'Both cooks are washing dishes.',
       'One of the cooks is stirring something in a pot.',
-      'Some vegetables are being served on plates.',
+      'Some vegetables are being served on large plates.',
       'A cook is opening an oven door.',
     ],
     ok: 1,
