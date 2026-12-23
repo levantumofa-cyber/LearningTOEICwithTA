@@ -4,6 +4,7 @@ import type { StudyDay } from '../types/toeic';
  * Lộ trình 28 ngày học: 14 ngày nền tảng, 14 ngày luyện đề. Bốn ngày cuối trước kỳ thi và ngày thi
  * nằm ở kế hoạch về đích (utils/finalSprint.ts), nên ở đây chừa lại Đề Xu Hướng #2 và #3.
  * Đề #1–#4 là bài thi thử ngắn, câu luyện Part lấy từ Đề #5–#8 (xem utils/reservedTests.ts).
+ * lessonId là bài học ngắn (data/lessons) nên đọc trước khi luyện trong ngày đó.
  */
 export const ROADMAP_DAYS: StudyDay[] = [
   {
@@ -28,8 +29,9 @@ export const ROADMAP_DAYS: StudyDay[] = [
     phaseLabel: 'Giai đoạn 1: Chẩn đoán & Tốc độ nền',
     title: 'Mổ xẻ bẫy Part 1 & Nạp từ vựng cốt lõi',
     focusParts: 'Part 1 + Từ vựng',
-    estimatedMinutes: 35,
+    estimatedMinutes: 45,
     tasks: [
+      { id: 'd2-bai', text: 'Đọc Bài 1 ("is being" hay "has been") rồi làm 6 câu cuối bài.' },
       { id: 'd2-t1', text: 'Luyện một lượt Part 1 (khoảng 15 câu), phân tích tranh trước khi bật audio.' },
       { id: 'd2-t2', text: 'Ghi nhớ sự khác biệt giữa "is being + V3" (đang tác động) và "has been + V3" (trạng thái tĩnh).' },
       { id: 'd2-t3', text: 'Học 10 thẻ từ vựng nhóm Vận hành & Logistics.' },
@@ -37,6 +39,7 @@ export const ROADMAP_DAYS: StudyDay[] = [
     tipVi: 'Ở Part 1, bất kỳ đáp án nào nhắc đến người trong tranh không có người ("workers are...") đều loại ngay trong 1 giây.',
     action: { type: 'part', part: 1 },
     actionLabel: 'Luyện Part 1 ngay',
+    lessonId: 'bai-1',
   },
   {
     day: 3,
@@ -44,8 +47,9 @@ export const ROADMAP_DAYS: StudyDay[] = [
     phaseLabel: 'Giai đoạn 2: Triệt tiêu bẫy Nghe Parts 1–4',
     title: 'Chuyên đề Part 2: Câu trả lời gián tiếp & Bẫy đồng âm',
     focusParts: 'Part 2 (Hỏi - Đáp)',
-    estimatedMinutes: 40,
+    estimatedMinutes: 50,
     tasks: [
+      { id: 'd3-bai', text: 'Đọc Bài 2 (Câu trả lời gián tiếp) rồi làm 6 câu cuối bài.' },
       { id: 'd3-t1', text: 'Làm hai lượt Part 2 (khoảng 40 câu) với tốc độ 1.0x và kiểm tra mọi bẫy đồng âm.' },
       { id: 'd3-t2', text: 'Nghe lại các câu sai ở tốc độ 1.15x để làm quen nhịp phản xạ phòng thi.' },
       { id: 'd3-t3', text: 'Thuộc mẫu đáp án gián tiếp ("I haven\'t checked yet", "Ask Helen...").' },
@@ -53,6 +57,7 @@ export const ROADMAP_DAYS: StudyDay[] = [
     tipVi: 'Nếu nghe thấy một từ phát âm giống hệt hoặc gần giống trong câu hỏi xuất hiện ở đáp án B/C, 80% đó là bẫy loại trừ.',
     action: { type: 'part', part: 2 },
     actionLabel: 'Luyện Part 2 ngay',
+    lessonId: 'bai-2',
   },
   {
     day: 4,
@@ -60,8 +65,9 @@ export const ROADMAP_DAYS: StudyDay[] = [
     phaseLabel: 'Giai đoạn 2: Triệt tiêu bẫy Nghe Parts 1–4',
     title: 'Chinh phục Part 3: Hội thoại 3 người & Paraphrase',
     focusParts: 'Part 3 (Hội thoại)',
-    estimatedMinutes: 45,
+    estimatedMinutes: 55,
     tasks: [
+      { id: 'd4-bai', text: 'Đọc Bài 3 (Câu hỏi có bảng biểu) rồi làm 6 câu cuối bài.' },
       { id: 'd4-t1', text: 'Đọc lướt câu hỏi và gạch nhẩm từ khóa trước khi bấm Play từng đoạn Part 3.' },
       { id: 'd4-t2', text: 'Luyện tập cụm câu có Bảng biểu (Graphic) ở phần kết hội thoại.' },
       { id: 'd4-t3', text: 'Ôn 10 từ vựng chủ đề Hợp đồng & Pháp lý.' },
@@ -69,6 +75,7 @@ export const ROADMAP_DAYS: StudyDay[] = [
     tipVi: 'Trong các cụm câu có bảng biểu, mắt hãy nhìn cột giá trị trùng lặp trong bảng trước khi nghe — diễn giả thường nói dữ kiện suy luận thay vì đọc thẳng tên ô.',
     action: { type: 'part', part: 3 },
     actionLabel: 'Luyện Part 3 ngay',
+    lessonId: 'bai-3',
   },
   {
     day: 5,
@@ -76,8 +83,9 @@ export const ROADMAP_DAYS: StudyDay[] = [
     phaseLabel: 'Giai đoạn 2: Triệt tiêu bẫy Nghe Parts 1–4',
     title: 'Tăng tốc Part 4: Bài nói thông báo & Báo cáo số liệu',
     focusParts: 'Part 4 (Độc thoại)',
-    estimatedMinutes: 45,
+    estimatedMinutes: 55,
     tasks: [
+      { id: 'd5-bai', text: 'Đọc Bài 4 (Câu hỏi ý định) rồi làm 6 câu cuối bài.' },
       { id: 'd5-t1', text: 'Luyện hai lượt Part 4, mỗi lượt khoảng 6 bài nói.' },
       { id: 'd5-t2', text: 'Chú ý nghe 2 câu đầu để định danh bối cảnh (voicemail, thông báo tòa nhà, họp doanh số).' },
       { id: 'd5-t3', text: 'Rà soát lại những câu Part 3/4 bị sai trong Sổ tay lỗi sai.' },
@@ -85,6 +93,7 @@ export const ROADMAP_DAYS: StudyDay[] = [
     tipVi: 'Câu hỏi thứ 3 của mỗi bài Part 4 thường hỏi "What does the speaker ask listeners to do?", thông tin gần như luôn nằm ở 2 câu cuối cùng.',
     action: { type: 'part', part: 4 },
     actionLabel: 'Luyện Part 4 ngay',
+    lessonId: 'bai-4',
   },
   {
     day: 6,
@@ -92,8 +101,9 @@ export const ROADMAP_DAYS: StudyDay[] = [
     phaseLabel: 'Giai đoạn 2: Triệt tiêu bẫy Nghe Parts 1–4',
     title: 'Tổng ôn Sổ Lỗi Sai Nghe & Từ vựng Tài chính',
     focusParts: 'Lỗi sai Nghe + Từ vựng',
-    estimatedMinutes: 35,
+    estimatedMinutes: 45,
     tasks: [
+      { id: 'd6-bai', text: 'Đọc Bài 5 (Từ loại) rồi làm 6 câu cuối bài.' },
       { id: 'd6-t1', text: 'Làm bài ôn tập Sổ tay lỗi sai cho tất cả câu Listening từng sai.' },
       { id: 'd6-t2', text: 'Chuyển tốc độ nghe lên 1.15x và kiểm tra khả năng bắt ý mà không mở Transcript.' },
       { id: 'd6-t3', text: 'Hoàn thành bộ từ vựng Tài chính & Kế toán.' },
@@ -101,6 +111,7 @@ export const ROADMAP_DAYS: StudyDay[] = [
     tipVi: 'Tập nghe ở tốc độ 1.15x giúp bài thi thật (1.0x) trở nên chậm rãi và rõ chữ hơn hẳn.',
     action: { type: 'mistakes' },
     actionLabel: 'Mở Sổ tay lỗi sai',
+    lessonId: 'bai-5',
   },
   {
     day: 7,
@@ -108,8 +119,9 @@ export const ROADMAP_DAYS: StudyDay[] = [
     phaseLabel: 'Giai đoạn 3: Tăng tốc Đọc Parts 5–7',
     title: 'Part 5 Tốc độ cao: Word Form, Giới từ & Collocations',
     focusParts: 'Part 5 (< 20 giây/câu)',
-    estimatedMinutes: 40,
+    estimatedMinutes: 50,
     tasks: [
+      { id: 'd7-bai', text: 'Đọc Bài 6 (Giới từ, liên từ hay trạng từ nối) rồi làm 6 câu cuối bài.' },
       { id: 'd7-t1', text: 'Làm hai lượt Part 5 (khoảng 40 câu), mỗi lượt tối đa 7 phút, đúng nhịp đề thật.' },
       { id: 'd7-t2', text: 'Ghi nhớ nhóm giới từ bẫy: despite vs although, within vs during, comply with vs adhere to.' },
       { id: 'd7-t3', text: 'Học 10 cặp từ dễ nhầm & Collocations.' },
@@ -117,6 +129,7 @@ export const ROADMAP_DAYS: StudyDay[] = [
     tipVi: 'Đừng dịch cả câu nếu 4 đáp án là biến thể từ loại (Word Form) — chỉ cần nhìn từ ngay trước và ngay sau chỗ trống để chốt trong 5 giây!',
     action: { type: 'part', part: 5 },
     actionLabel: 'Luyện Part 5 ngay',
+    lessonId: 'bai-6',
   },
   {
     day: 8,
@@ -124,8 +137,9 @@ export const ROADMAP_DAYS: StudyDay[] = [
     phaseLabel: 'Giai đoạn 3: Tăng tốc Đọc Parts 5–7',
     title: 'Part 5 Nâng cao: Giả định thức, Đảo ngữ & Phân từ',
     focusParts: 'Part 5 + Từ vựng Nhân sự',
-    estimatedMinutes: 35,
+    estimatedMinutes: 45,
     tasks: [
+      { id: 'd8-bai', text: 'Đọc Bài 7 (Câu giả định và đảo ngữ) rồi làm 6 câu cuối bài.' },
       { id: 'd8-t1', text: 'Làm lại các câu Part 5 sai và ôn kỹ cấu trúc Đảo ngữ điều kiện (Should/Had/Were).' },
       { id: 'd8-t2', text: 'Nắm vững cấu trúc giả định (insist/require that + S + V nguyên thể) và No sooner... than.' },
       { id: 'd8-t3', text: 'Học 10 thẻ từ vựng Nhân sự & Quản trị.' },
@@ -133,6 +147,7 @@ export const ROADMAP_DAYS: StudyDay[] = [
     tipVi: 'Khi gặp "By the time + hiện tại đơn", vế chính luôn hướng về Tương lai hoàn thành (will have + V3).',
     action: { type: 'vocab', category: 'Cặp từ dễ nhầm & Collocations' },
     actionLabel: 'Học Collocations 800+',
+    lessonId: 'bai-7',
   },
   {
     day: 9,
@@ -140,8 +155,9 @@ export const ROADMAP_DAYS: StudyDay[] = [
     phaseLabel: 'Giai đoạn 3: Tăng tốc Đọc Parts 5–7',
     title: 'Chuyên đề Part 6: Điền câu vào đoạn văn (Sentence Insertion)',
     focusParts: 'Part 6 (Điền đoạn văn)',
-    estimatedMinutes: 35,
+    estimatedMinutes: 45,
     tasks: [
+      { id: 'd9-bai', text: 'Đọc Bài 8 (Chèn câu vào đoạn văn) rồi làm 8 câu cuối bài.' },
       { id: 'd9-t1', text: 'Luyện một lượt Part 6 (5 đoạn, 20 câu, tối đa 10 phút) và kiểm tra mạch liên kết đại từ/từ nối.' },
       { id: 'd9-t2', text: 'Với câu điền cả câu, đối chiếu từ khóa chuyển ý ở câu trước và câu ngay sau chỗ trống.' },
       { id: 'd9-t3', text: 'Học 10 thẻ từ vựng Marketing & Sự kiện.' },
@@ -149,6 +165,7 @@ export const ROADMAP_DAYS: StudyDay[] = [
     tipVi: 'Không được chỉ đọc câu chứa chỗ trống ở Part 6 — bẫy thì động từ và bẫy nghĩa thường phụ thuộc vào câu trước hoặc câu sau.',
     action: { type: 'part', part: 6 },
     actionLabel: 'Luyện Part 6 ngay',
+    lessonId: 'bai-8',
   },
   {
     day: 10,
@@ -156,8 +173,9 @@ export const ROADMAP_DAYS: StudyDay[] = [
     phaseLabel: 'Giai đoạn 3: Tăng tốc Đọc Parts 5–7',
     title: 'Chuyên đề Part 7: Chuỗi tin nhắn & Đoạn kép đối chiếu chéo',
     focusParts: 'Part 7 (Đọc hiểu)',
-    estimatedMinutes: 50,
+    estimatedMinutes: 60,
     tasks: [
+      { id: 'd10-bai', text: 'Đọc Bài 9 (Ghép dữ kiện giữa các văn bản) rồi làm 5 câu cuối bài.' },
       { id: 'd10-t1', text: 'Luyện ít nhất 20 câu Part 7 trong giao diện chia đôi màn hình (Split-Pane).' },
       { id: 'd10-t2', text: 'Thực hành kỹ năng giải câu "What does Ms. X mean when she writes..." và câu hỏi NOT.' },
       { id: 'd10-t3', text: 'Rèn thói quen đối chiếu bảng giá/hạn chót giữa Văn bản 1 và Văn bản 2.' },
@@ -165,6 +183,7 @@ export const ROADMAP_DAYS: StudyDay[] = [
     tipVi: 'Ở đoạn kép Part 7, 1–2 câu cuối luôn đòi hỏi ghép ít nhất 1 dữ kiện từ Văn bản 1 với 1 điều kiện ở Văn bản 2 (ví dụ: ngày gửi email so với hạn ưu đãi).',
     action: { type: 'part', part: 7 },
     actionLabel: 'Luyện Part 7 ngay',
+    lessonId: 'bai-9',
   },
   {
     day: 11,
@@ -188,8 +207,9 @@ export const ROADMAP_DAYS: StudyDay[] = [
     phaseLabel: 'Giai đoạn 4: Thực chiến & Bứt phá điểm số',
     title: 'Quét sạch Sổ tay lỗi sai & Từ vựng còn yếu',
     focusParts: 'Mistake Notebook + Vocab Quiz',
-    estimatedMinutes: 40,
+    estimatedMinutes: 50,
     tasks: [
+      { id: 'd12-bai', text: 'Đọc Bài 10 (Thì và thể) rồi làm 6 câu cuối bài.' },
       { id: 'd12-t1', text: 'Làm bài ôn tập toàn bộ câu còn tồn trong Sổ tay lỗi sai cho tới khi đạt 100%.' },
       { id: 'd12-t2', text: 'Đánh dấu "Đã nắm vững" cho những câu bạn đã hiểu bản chất bẫy.' },
       { id: 'd12-t3', text: 'Làm bài Trắc nghiệm nhanh 10 câu trong mục Từ vựng 800+.' },
@@ -197,6 +217,7 @@ export const ROADMAP_DAYS: StudyDay[] = [
     tipVi: 'Mỗi câu sai được giải quyết triệt để ở giai đoạn nước rút đáng giá hơn làm thêm 20 câu dễ đã biết sẵn.',
     action: { type: 'mistakes' },
     actionLabel: 'Ôn tập Sổ lỗi sai',
+    lessonId: 'bai-10',
   },
   {
     day: 13,
@@ -220,8 +241,9 @@ export const ROADMAP_DAYS: StudyDay[] = [
     phaseLabel: 'Giai đoạn 4: Thực chiến & Bứt phá điểm số',
     title: 'Nghỉ nhịp giữa chặng: ôn từ vựng, chốt Part yếu',
     focusParts: 'Flashcards + Part yếu',
-    estimatedMinutes: 25,
+    estimatedMinutes: 35,
     tasks: [
+      { id: 'd14-bai', text: 'Đọc Bài 11 (Mệnh đề quan hệ và phân từ) rồi làm 6 câu cuối bài.' },
       { id: 'd14-t1', text: 'Chỉ lướt nhẹ các Flashcards từ vựng quan trọng và nghe 1–2 đoạn Part 2 để giữ tai nhạy.' },
       { id: 'd14-t2', text: 'Xem tỷ lệ đúng từng Part trên trang chính, ghi ra hai Part thấp nhất để luyện kỹ hơn ở nửa sau.' },
       { id: 'd14-t3', text: 'Nghỉ sớm, vì ngày 15 là buổi thi thử 2 giờ liền.' },
@@ -229,6 +251,7 @@ export const ROADMAP_DAYS: StudyDay[] = [
     tipVi: 'Bạn đã đi hết nửa lộ trình. Từ ngày 15 chuyển sang đề 200 câu như đề thật, nên học vào khung giờ gần với giờ thi của bạn.',
     action: { type: 'vocab' },
     actionLabel: 'Ôn nhẹ Flashcards',
+    lessonId: 'bai-11',
   },
   {
     day: 15,
@@ -299,8 +322,9 @@ export const ROADMAP_DAYS: StudyDay[] = [
     phaseLabel: 'Giai đoạn 5: Luyện đề 200 câu',
     title: 'Part 7: đoạn ba, đối chiếu ba văn bản',
     focusParts: 'Part 7 (Đoạn ba)',
-    estimatedMinutes: 50,
+    estimatedMinutes: 60,
     tasks: [
+      { id: 'd19-bai', text: 'Đọc Bài 12 (Câu hỏi NOT và câu suy luận) rồi làm 6 câu cuối bài.' },
       { id: 'd19-t1', text: 'Làm Chuyên đề Đoạn ba Part 7 (15 câu, 20 phút).' },
       { id: 'd19-t2', text: 'Luyện thêm một lượt Part 7, mỗi câu không quá 1 phút.' },
       { id: 'd19-t3', text: 'Với mỗi câu sai, chỉ ra dữ kiện nằm ở văn bản nào.' },
@@ -308,6 +332,7 @@ export const ROADMAP_DAYS: StudyDay[] = [
     tipVi: 'Đọc câu hỏi trước, để ý tên người, ngày tháng và số tiền, rồi mới tìm chúng trong từng văn bản.',
     action: { type: 'mock', testId: 'mock-triple' },
     actionLabel: 'Làm Chuyên đề Đoạn ba',
+    lessonId: 'bai-12',
   },
   {
     day: 20,
@@ -413,7 +438,7 @@ export const ROADMAP_DAYS: StudyDay[] = [
     tasks: [
       { id: 'd26-t1', text: 'Luyện hai lượt Part 5 (khoảng 40 câu), mỗi lượt tối đa 7 phút.' },
       { id: 'd26-t2', text: 'Luyện một lượt Part 6, tối đa 10 phút.' },
-      { id: 'd26-t3', text: 'Ghi lại các cấu trúc ngữ pháp còn sai để xem lại trước ngày thi.' },
+      { id: 'd26-t3', text: 'Đọc lại bài học ngữ pháp (Bài 5, 6, 7, 10, 11) ứng với những câu còn sai.' },
     ],
     tipVi: 'Câu Part 5 nào quá 30 giây chưa ra thì chọn một đáp án, gắn cờ rồi đi tiếp.',
     action: { type: 'part', part: 5 },

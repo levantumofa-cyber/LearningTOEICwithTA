@@ -3,6 +3,7 @@ import { AiHubView, type AiHubSubTab } from './components/AiHubView';
 import { DashboardView } from './components/DashboardView';
 import { DraftConflictDialog } from './components/DraftConflictDialog';
 import { ExamLobbyView } from './components/ExamLobbyView';
+import { LessonsView } from './components/LessonsView';
 import { MistakeNotebookView } from './components/MistakeNotebookView';
 import { ResultsReviewView } from './components/ResultsReviewView';
 import { RoadmapView } from './components/RoadmapView';
@@ -14,6 +15,7 @@ import { buildGroupMap, buildQuestionMap, getMockTestById, getQuestionsByPart } 
 import type {
   AppState,
   ImportedExam,
+  Lesson,
   MistakeRecord,
   MockTestId,
   Question,
@@ -64,6 +66,7 @@ export function App() {
   const [pendingSession, setPendingSession] = useState<ActiveSessionConfig | null>(null);
   const [reviewAttempt, setReviewAttempt] = useState<TestAttempt | null>(null);
   const [vocabCategoryPreset, setVocabCategoryPreset] = useState<string | undefined>(undefined);
+  const [openLessonId, setOpenLessonId] = useState<string | null>(null);
   const [aiSubTab, setAiSubTab] = useState<AiHubSubTab>('tutor');
   const [aiContextQuestionId, setAiContextQuestionId] = useState<string | null>(null);
   const [cloudUser, setCloudUser] = useState<CloudUserInfo | null>(null);
@@ -460,7 +463,22 @@ export function App() {
       setReviewAttempt(null);
       setVocabCategoryPreset(action.category);
       setActiveTab('vocab');
+    } else if (action.type === 'lesson') {
+      setReviewAttempt(null);
+      setOpenLessonId(action.lessonId);
+      setActiveTab('lessons');
     }
+  };
+
+  const handleStartLessonPractice = (lesson: Lesson) => {
+    requestSession({
+      label: `Bài học ${lesson.no}: luyện ${lesson.questionIds.length} câu`,
+      sourceType: 'part',
+      sourceId: lesson.id,
+      mode: 'practice',
+      durationMinutes: Math.max(5, Math.ceil(lesson.questionIds.length * 1.5)),
+      questionIds: lesson.questionIds,
+    });
   };
 
   const handleRecordPracticeMistake = (questionId: string, isWrong: boolean, flagged: boolean, choice?: number) => {
@@ -583,6 +601,7 @@ export function App() {
         onSelectTab={(tab) => {
           setActiveTab(tab);
           setReviewAttempt(null);
+          setOpenLessonId(null);
         }}
         onOpenSettings={() => setSettingsOpen(true)}
         daysLeft={daysLeft}
@@ -644,6 +663,13 @@ export function App() {
               daysLeft={daysLeft}
               onToggleTask={handleToggleRoadmapTask}
               onExecuteAction={handleExecuteRoadmapAction}
+            />
+          ) : activeTab === 'lessons' ? (
+            <LessonsView
+              attempts={appState.attempts}
+              openLessonId={openLessonId}
+              onOpenLesson={setOpenLessonId}
+              onStartPractice={handleStartLessonPractice}
             />
           ) : activeTab === 'exams' ? (
             <ExamLobbyView

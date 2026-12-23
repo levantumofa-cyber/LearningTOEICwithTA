@@ -34,6 +34,7 @@ import {
   X2_QUESTIONS,
   X2_READING_QUESTIONS,
 } from './trend2026/x2Index';
+import { LESSON_GROUPS, LESSON_QUESTIONS } from './lessons';
 import { balanceBank } from '../utils/answerBalance';
 
 // Xáo phương án cố định theo id để đáp án đúng chia đều A/B/C/D (xem utils/answerBalance).
@@ -58,6 +59,7 @@ export const ALL_QUESTIONS: Question[] = balanceBank([
   ...X1_QUESTIONS,
   ...X2_QUESTIONS,
   ...X3_QUESTIONS,
+  ...LESSON_QUESTIONS,
 ]);
 
 export const ALL_GROUPS: QuestionGroup[] = [
@@ -81,6 +83,7 @@ export const ALL_GROUPS: QuestionGroup[] = [
   ...X1_GROUPS,
   ...X2_GROUPS,
   ...X3_GROUPS,
+  ...LESSON_GROUPS,
 ];
 
 export const QUESTION_MAP: Map<string, Question> = new Map(

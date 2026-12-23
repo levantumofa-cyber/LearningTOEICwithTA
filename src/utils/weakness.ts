@@ -1,6 +1,6 @@
 import type { AppState, Question, QuestionGroup, ToeicPart, TrapType } from '../types/toeic';
 import { computePartStats } from './scoring';
-import { isReservedForMock } from './reservedTests';
+import { isReserved } from './reservedTests';
 
 export interface TrapWeakness {
   trapType: TrapType;
@@ -117,7 +117,7 @@ export function buildWeaknessDrill(
     (q) =>
       q.testId !== 'imported-ets' &&
       !answeredRight.has(q.id) &&
-      (answeredAny.has(q.id) || !isReservedForMock(q))
+      (answeredAny.has(q.id) || !isReserved(q))
   );
 
   const score = (q: Question): number => {

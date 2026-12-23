@@ -1,5 +1,5 @@
 import type { Question, TestAttempt, ToeicPart } from '../types/toeic';
-import { isReservedForMock } from './reservedTests';
+import { isReserved } from './reservedTests';
 
 /** Một lượt luyện Part: đủ ngắn để làm xong trong một lần ngồi (khoảng 10–25 phút). */
 const BATCH_SIZE = 20;
@@ -57,7 +57,7 @@ export function buildPartBatch(attempts: TestAttempt[], questions: Question[]): 
   const ranked = [...units.values()].map((unit, order) => {
     const results = unit.map((q) => latest.get(q.id));
     const unseen = results.some((r) => !r);
-    const reserved = unseen && isReservedForMock(unit[0]);
+    const reserved = unseen && isReserved(unit[0]);
     const rank = reserved ? 3 : unseen ? 0 : results.some((r) => !r!.correct) ? 1 : 2;
     const lastAt = unseen ? '' : results.reduce((max, r) => (r!.at > max ? r!.at : max), '');
     return { unit, order, rank, lastAt, reserved };

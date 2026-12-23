@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, Clock } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Clock, GraduationCap } from 'lucide-react';
+import { getLesson } from '../data/lessons';
 import { ROADMAP_DAYS } from '../data/roadmap';
 import type { AppState, Question, RoadmapAction } from '../types/toeic';
 import { buildFinalSprint, isFinalSprint } from '../utils/finalSprint';
@@ -95,6 +96,7 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
           const dayDoneCount = day.tasks.filter((t) => completedTaskIds.includes(t.id)).length;
           const allDone = dayDoneCount === day.tasks.length;
           const pct = Math.round((dayDoneCount / day.tasks.length) * 100);
+          const lesson = getLesson(day.lessonId);
 
           return (
             <article key={day.day} className={`surface-card roadmap-card ${allDone ? 'done' : ''}`}>
@@ -140,15 +142,27 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
                 <strong>Mẹo:</strong> {day.tipVi}
               </div>
 
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                style={{ marginBlockStart: 'auto' }}
-                onClick={() => onExecuteAction(day.action)}
-              >
-                {day.actionLabel}
-                <ArrowRight size={15} />
-              </button>
+              <div className="today-actions" style={{ marginBlockStart: 'auto' }}>
+                {lesson && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => onExecuteAction({ type: 'lesson', lessonId: lesson.id })}
+                  >
+                    <GraduationCap size={15} />
+                    Đọc Bài {lesson.no}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  style={{ flex: 1 }}
+                  onClick={() => onExecuteAction(day.action)}
+                >
+                  {day.actionLabel}
+                  <ArrowRight size={15} />
+                </button>
+              </div>
             </article>
           );
         })}
