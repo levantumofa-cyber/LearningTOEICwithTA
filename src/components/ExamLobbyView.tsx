@@ -4,6 +4,7 @@ import { ALL_QUESTIONS, MOCK_TESTS, getQuestionsByPart } from '../data/mockTests
 import { OFFICIAL_SOURCES, TREND_2026_POINTS } from '../data/officialSources';
 import type { ImportedExam, MockTestId, Question, QuestionGroup, RunnerMode, SessionDraft, TestAttempt, ToeicPart } from '../types/toeic';
 import { PART_METADATA, computePartStats, formatDuration } from '../utils/scoring';
+import { getPartProgress } from '../utils/partBatch';
 import { EtsImportDialog } from './EtsImportDialog';
 
 interface ExamLobbyViewProps {
@@ -365,6 +366,7 @@ export const ExamLobbyView: React.FC<ExamLobbyViewProps> = ({
           {PART_METADATA.map((meta) => {
             const pool = getQuestionsByPart(meta.part);
             const stat = partStats.find((s) => s.part === meta.part);
+            const progress = getPartProgress(attempts, pool);
 
             return (
               <article key={meta.part} className="surface-card section-card">
@@ -374,7 +376,7 @@ export const ExamLobbyView: React.FC<ExamLobbyViewProps> = ({
                     {meta.section}
                   </span>
                   <span className="mono-num" style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                    {pool.length} câu luyện tập
+                    Đã làm {progress.answered}/{pool.length} câu
                   </span>
                 </div>
 
@@ -401,7 +403,7 @@ export const ExamLobbyView: React.FC<ExamLobbyViewProps> = ({
                   onClick={() => onStartPart(meta.part)}
                 >
                   <Play size={15} />
-                  Luyện {meta.title.split(':')[0]}
+                  Luyện {meta.title.split(':')[0]} (khoảng 20 câu)
                 </button>
               </article>
             );

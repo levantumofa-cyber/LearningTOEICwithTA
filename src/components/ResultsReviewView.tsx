@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, CheckCircle2, Flag, RotateCcw, Sparkles, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Flag, RotateCcw, Sparkles, XCircle } from 'lucide-react';
 import { Part1SceneSvg } from '../data/part1Scenes';
 import type { AiConfig, Question, QuestionGroup, TestAttempt, ToeicPart } from '../types/toeic';
 import { AiMistakeExplainer } from './AiMistakeExplainer';
+import { partFromSourceId } from '../utils/partBatch';
 import { PART_METADATA, computePartStats, formatDuration, getScoreBandInfo } from '../utils/scoring';
 import { AudioPlayer } from './AudioPlayer';
 import { GraphicCard, ReadingDocumentCard } from './GraphicCard';
@@ -15,6 +16,7 @@ interface ResultsReviewViewProps {
   defaultSpeed: 0.85 | 1 | 1.15;
   onBack: () => void;
   onRetryWrong: (wrongIds: string[]) => void;
+  onNextPartBatch: (part: ToeicPart) => void;
   onAskAi: (questionId: string) => void;
   aiConfig: AiConfig;
 }
@@ -29,6 +31,7 @@ export const ResultsReviewView: React.FC<ResultsReviewViewProps> = ({
   defaultSpeed,
   onBack,
   onRetryWrong,
+  onNextPartBatch,
   onAskAi,
   aiConfig,
 }) => {
@@ -76,6 +79,7 @@ export const ResultsReviewView: React.FC<ResultsReviewViewProps> = ({
     [partBreakdown]
   );
 
+  const practicedPart = attempt.sourceType === 'part' ? partFromSourceId(attempt.sourceId) : null;
   const isFullSectionScore = attempt.listeningTotal > 0 && attempt.readingTotal > 0;
   const totalCorrect = attempt.listeningCorrect + attempt.readingCorrect;
   const accuracyPct = Math.round((totalCorrect / Math.max(1, scoredQuestions.length)) * 100);
@@ -119,12 +123,24 @@ export const ResultsReviewView: React.FC<ResultsReviewViewProps> = ({
           </p>
         </div>
 
-        {wrongIds.length > 0 && (
-          <button type="button" className="btn btn-primary" onClick={() => onRetryWrong(wrongIds)}>
-            <RotateCcw size={16} />
-            Làm lại {wrongIds.length} câu sai ngay
-          </button>
-        )}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+          {wrongIds.length > 0 && (
+            <button
+              type="button"
+              className={`btn ${practicedPart ? 'btn-secondary' : 'btn-primary'}`}
+              onClick={() => onRetryWrong(wrongIds)}
+            >
+              <RotateCcw size={16} />
+              Làm lại {wrongIds.length} câu sai ngay
+            </button>
+          )}
+          {practicedPart && (
+            <button type="button" className="btn btn-primary" onClick={() => onNextPartBatch(practicedPart)}>
+              Làm lượt Part {practicedPart} tiếp theo
+              <ArrowRight size={16} />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Score Report Banner */}
