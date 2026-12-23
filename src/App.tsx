@@ -3,6 +3,7 @@ import { AiHubView, type AiHubSubTab } from './components/AiHubView';
 import { DashboardView } from './components/DashboardView';
 import { DraftConflictDialog } from './components/DraftConflictDialog';
 import { ExamLobbyView } from './components/ExamLobbyView';
+import { InstallBanner, InstallGuideDialog, UpdateToast } from './components/InstallApp';
 import { LessonsView } from './components/LessonsView';
 import { MistakeNotebookView } from './components/MistakeNotebookView';
 import { ResultsReviewView } from './components/ResultsReviewView';
@@ -59,6 +60,7 @@ export function App() {
   const [activeTab, setActiveTab] = useState<NavSection>('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [installGuideOpen, setInstallGuideOpen] = useState(false);
   const [activeSession, setActiveSession] = useState<ActiveSessionConfig | null>(null);
   const [activeDraft, setActiveDraft] = useState<SessionDraft | null>(null);
   const [savedDraft, setSavedDraft] = useState<SessionDraft | null>(() => loadSessionDraft());
@@ -77,6 +79,9 @@ export function App() {
   const appStateRef = useRef<AppState>(appState);
   const savedDraftRef = useRef<SessionDraft | null>(savedDraft);
   const cloudReadyRef = useRef(false);
+  /** Lần đồng bộ đầu bị lỗi (thường do mở app lúc mất mạng), cần làm lại khi có mạng. */
+  const syncFailedRef = useRef(false);
+  const [syncAttempt, setSyncAttempt] = useState(0);
   // Bản đang có trên cloud: chỉ đẩy lên khi dữ liệu trên máy khác bản này.
   const cloudStateRef = useRef<AppState | null>(null);
   const cloudDraftRef = useRef<SessionDraft | null>(null);
@@ -128,6 +133,7 @@ export function App() {
     let active = true;
     let unsubscribeRemote: (() => void) | null = null;
     cloudReadyRef.current = false;
+    syncFailedRef.current = false;
     setCloudSyncStatus('syncing');
     setCloudError(null);
 
@@ -185,6 +191,7 @@ export function App() {
       })
       .catch((err) => {
         if (!active) return;
+        syncFailedRef.current = true;
         setCloudError(err instanceof Error ? err.message : 'Không thể đồng bộ dữ liệu từ cloud.');
         setCloudSyncStatus('error');
       });
@@ -194,7 +201,19 @@ export function App() {
       cloudReadyRef.current = false;
       if (unsubscribeRemote) unsubscribeRemote();
     };
-  }, [cloudUser]);
+  }, [cloudUser, syncAttempt]);
+
+  // Mở app lúc mất mạng thì lần đồng bộ đầu bị lỗi: có mạng lại là tự gộp với cloud,
+  // nhưng chờ làm xong đề để không thay dữ liệu giữa chừng.
+  useEffect(() => {
+    if (!cloudUser || activeSession) return;
+    const retry = () => {
+      if (syncFailedRef.current && navigator.onLine) setSyncAttempt((n) => n + 1);
+    };
+    retry();
+    window.addEventListener('online', retry);
+    return () => window.removeEventListener('online', retry);
+  }, [cloudUser, activeSession]);
 
   // Debounced auto-push of appState to Firestore
   useEffect(() => {
@@ -264,6 +283,11 @@ export function App() {
 
   const handleManualSync = useCallback(async () => {
     if (!cloudUser) return;
+    // Chưa gộp với cloud lần nào mà đẩy lên thì sẽ đè mất tiến độ từ máy khác.
+    if (!cloudReadyRef.current) {
+      setSyncAttempt((n) => n + 1);
+      return;
+    }
     setCloudSyncStatus('syncing');
     setCloudError(null);
     const state = appStateRef.current;
@@ -605,6 +629,7 @@ export function App() {
           setOpenLessonId(null);
         }}
         onOpenSettings={() => setSettingsOpen(true)}
+        onOpenInstallGuide={() => setInstallGuideOpen(true)}
         daysLeft={daysLeft}
         targetScore={appState.settings.targetScore}
         unmasteredMistakesCount={unmasteredMistakesCount}
@@ -767,6 +792,17 @@ export function App() {
           )}
         </div>
       </main>
+
+      <UpdateToast />
+      {activeTab === 'dashboard' && !reviewAttempt && (
+        <InstallBanner onOpenGuide={() => setInstallGuideOpen(true)} />
+      )}
+      <InstallGuideDialog
+        open={installGuideOpen}
+        onClose={() => setInstallGuideOpen(false)}
+        signedIn={cloudUser !== null}
+        onSignInGoogle={handleSignInGoogle}
+      />
 
       <DraftConflictDialog
         draft={pendingSession ? savedDraft : null}

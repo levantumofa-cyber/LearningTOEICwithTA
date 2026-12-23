@@ -27,7 +27,7 @@
     ],
     "rewrites": [
       {
-        "source": "**",
+        "source": "!/@(assets|icons|screenshots)/**",
         "destination": "/index.html"
       }
     ],
@@ -45,6 +45,15 @@
       },
       {
         "source": "/",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/@(sw.js|manifest.webmanifest)",
         "headers": [
           {
             "key": "Cache-Control",

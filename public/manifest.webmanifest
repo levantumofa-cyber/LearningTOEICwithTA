@@ -1,12 +1,17 @@
 {
+  "id": "/",
   "name": "Learning with LevTu — TOEIC",
   "short_name": "LevTu TOEIC",
   "description": "Ứng dụng luyện thi TOEIC L&R với hơn 1.000 câu hỏi tự soạn, 5 đề Full 200 câu, nạp Audio MP3 ETS và Gia sư AI.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#f3f5f8",
   "theme_color": "#0b6b68",
   "lang": "vi",
+  "categories": [
+    "education"
+  ],
   "icons": [
     {
       "src": "/icons/icon-192.png",
@@ -25,6 +30,36 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/phong-thi-dien-thoai.webp",
+      "sizes": "780x1560",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Phòng thi thử"
+    },
+    {
+      "src": "/screenshots/luyen-part-dien-thoai.webp",
+      "sizes": "780x1560",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Luyện sâu từng Part"
+    },
+    {
+      "src": "/screenshots/tu-vung-dien-thoai.webp",
+      "sizes": "780x1560",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Thẻ từ vựng ôn lặp lại"
+    },
+    {
+      "src": "/screenshots/phong-thi-may-tinh.webp",
+      "sizes": "1280x800",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Phòng thi thử trên máy tính"
     }
   ]
 }

@@ -2255,3 +2255,163 @@
   padding-block-start: 1.1rem;
   border-block-start: 1px solid var(--border);
 }
+
+/* ==========================================================================
+   CÀI APP (PWA): THANH MỜI CÀI, BÁO BẢN MỚI, HƯỚNG DẪN CÀI
+   ========================================================================== */
+.app-notice {
+  position: fixed;
+  inset-block-end: max(1rem, env(safe-area-inset-bottom));
+  inset-inline-end: 1.5rem;
+  z-index: 25;
+  inline-size: min(28rem, calc(100vw - 1.5rem));
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 0.6rem 0.7rem 0.85rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-elevated);
+  box-shadow: var(--shadow-lg);
+  animation: noticeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes noticeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.app-notice-icon {
+  flex: none;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: 0.7rem;
+}
+
+.app-notice-text {
+  flex: 1;
+  min-inline-size: 0;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.app-notice-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.app-notice-close {
+  flex: none;
+  padding-inline: 0.45rem;
+}
+
+/* Chừa chỗ để thanh thông báo không che nội dung cuối trang. */
+.app-shell:has(.app-notice) .main-content {
+  padding-block-end: 7.5rem;
+}
+
+.install-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: install-step;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.install-steps li {
+  counter-increment: install-step;
+  display: flex;
+  gap: 0.7rem;
+}
+
+.install-steps li::before {
+  content: counter(install-step);
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+  border-radius: 50%;
+  background-color: var(--brand-soft);
+  color: var(--brand);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.install-key {
+  font-weight: 700;
+
+  & svg {
+    display: inline-block;
+    vertical-align: -0.15em;
+    margin-inline-end: 0.25em;
+  }
+}
+
+.install-note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--amber-soft);
+  font-size: 0.88rem;
+}
+
+.install-hint {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.install-others {
+  font-size: 0.9rem;
+
+  & summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--brand);
+  }
+
+  & h3 {
+    margin-block: 1rem 0.6rem;
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+}
+
+@media (max-width: 960px) {
+  .app-notice {
+    inset-inline: 0.75rem;
+    inline-size: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-notice {
+    gap: 0.55rem;
+    padding-inline-start: 0.7rem;
+  }
+
+  .app-notice .btn-primary svg {
+    display: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .app-notice-icon {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-notice {
+    animation: none;
+  }
+}

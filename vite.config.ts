@@ -1,8 +1,43 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    VitePWA({
+      // Có bản mới thì hỏi người học (UpdateToast), không tự tải lại trang giữa lúc đang làm đề.
+      registerType: 'prompt',
+      injectRegister: false,
+      // Manifest viết tay ở public/manifest.webmanifest.
+      manifest: false,
+      workbox: {
+        // Lưu sẵn cả app, ngân hàng đề và ảnh Part 1 (khoảng 6,6 MB) để học được khi mất mạng.
+        globPatterns: ['**/*.{js,css,html,webp,png,webmanifest}'],
+        globIgnores: ['screenshots/**'],
+        cleanupOutdatedCaches: true,
+        navigateFallback: 'index.html',
+        // /__/auth/... là trang đăng nhập Google do Firebase Hosting phục vụ, không được trả về index.html.
+        navigateFallbackDenylist: [/^\/__\//],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.origin === 'https://fonts.googleapis.com',
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'google-fonts-css' },
+          },
+          {
+            urlPattern: ({ url }) => url.origin === 'https://fonts.gstatic.com',
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'google-fonts-files',
+              cacheableResponse: { statuses: [0, 200] },
+              expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 * 365 },
+            },
+          },
+        ],
+      },
+    }),
+  ],
   build: {
     rollupOptions: {
       output: {

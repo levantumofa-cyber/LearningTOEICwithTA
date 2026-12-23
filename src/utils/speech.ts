@@ -81,7 +81,10 @@ class ToeicSpeechController {
     voice: SpeechSynthesisVoice | null;
     pitch: number;
   } {
-    const voices = this.voices.length > 0 ? this.voices : this.refreshVoices();
+    const allVoices = this.voices.length > 0 ? this.voices : this.refreshVoices();
+    // Giọng "Google ..." của Chrome đọc qua mạng; khi mất mạng chỉ dùng giọng có sẵn trên máy.
+    const offlineVoices = navigator.onLine ? [] : allVoices.filter((v) => v.localService);
+    const voices = offlineVoices.length > 0 ? offlineVoices : allVoices;
     if (voices.length === 0) {
       return { voice: null, pitch: 1 };
     }
