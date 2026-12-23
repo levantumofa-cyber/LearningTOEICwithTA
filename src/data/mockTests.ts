@@ -169,6 +169,12 @@ const FULL_200_SET_B_IDS = [
   ...TEST8_READING_QUESTIONS.map((q) => q.id),
 ];
 
+/** Ghép nhiều đề nhỏ thành một đề theo đúng thứ tự Part 1 → 7 như phòng thi (sắp xếp ổn định, giữ nguyên cụm câu). */
+function inExamOrder(ids: string[]): string[] {
+  const partOf = (id: string) => QUESTION_MAP.get(id)?.part ?? 7;
+  return [...ids].sort((a, b) => partOf(a) - partOf(b));
+}
+
 export const MOCK_TESTS: MockTestDefinition[] = [
   // Đề Xu Hướng 2026: nội dung nguyên bản, đúng cấu trúc & thời gian đề thật, xếp đầu danh sách.
   {
@@ -324,7 +330,7 @@ export const MOCK_TESTS: MockTestDefinition[] = [
     subtitle: '100 câu (52 Nghe + 48 Đọc) rèn sức bền chuyển nhịp Nghe sang Đọc liên tục.',
     difficultyLabel: 'Marathon 100 câu',
     durationMinutes: 65,
-    questionIds: [...TEST1_IDS, ...TEST2_IDS],
+    questionIds: inExamOrder([...TEST1_IDS, ...TEST2_IDS]),
   },
   {
     id: 'mock-full-2',
@@ -332,7 +338,7 @@ export const MOCK_TESTS: MockTestDefinition[] = [
     subtitle: '100 câu mới hoàn toàn (52 Nghe + 48 Đọc) không trùng câu với Marathon #1.',
     difficultyLabel: 'Marathon 100 câu',
     durationMinutes: 65,
-    questionIds: [...TEST5_IDS, ...TEST6_IDS],
+    questionIds: inExamOrder([...TEST5_IDS, ...TEST6_IDS]),
   },
   {
     id: 'mock-200',
@@ -340,7 +346,7 @@ export const MOCK_TESTS: MockTestDefinition[] = [
     subtitle: 'Đề Full 200 câu (Đề #1–#4: 104 Nghe + 96 Đọc • 120 phút) mô phỏng kỳ thi thật đầu tuần.',
     difficultyLabel: 'Full 200 câu #1',
     durationMinutes: 120,
-    questionIds: FULL_200_SET_A_IDS,
+    questionIds: inExamOrder(FULL_200_SET_A_IDS),
   },
   {
     id: 'mock-200-b',
@@ -348,7 +354,7 @@ export const MOCK_TESTS: MockTestDefinition[] = [
     subtitle: 'Đề Full 200 câu độc lập (Đề #5–#8: 104 Nghe + 96 Đọc • 120 phút) — 0% trùng câu với Bộ #1.',
     difficultyLabel: 'Full 200 câu #2',
     durationMinutes: 120,
-    questionIds: FULL_200_SET_B_IDS,
+    questionIds: inExamOrder(FULL_200_SET_B_IDS),
   },
 ];
 

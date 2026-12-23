@@ -42,16 +42,20 @@ const VALID_TRAPS = new Set<TrapType>([
  * - "1A 2B 3C 4D"
  * - "1. A\n2. B\n3. C"
  * - "1-A, 2:B, 3)C"
+ * - "101. (A) 102. (B)" (đáp án phần Đọc đánh số từ 101: truyền startNumber = 101)
  * - "ABCDA BCD..."
  */
-export function parseAnswerKeyText(raw: string): { answers: number[]; errors: string[] } {
+export function parseAnswerKeyText(
+  raw: string,
+  startNumber = 1
+): { answers: number[]; errors: string[] } {
   const cleaned = raw.trim().toUpperCase();
   if (!cleaned) {
     return { answers: [], errors: ['Vui lòng nhập hoặc dán chuỗi đáp án chuẩn (A/B/C/D).'] };
   }
 
-  // First try numbered pairs like "1A", "1. A", "1: B", "1) C", "1-D"
-  const numberedMatches = [...cleaned.matchAll(/(\d{1,3})\s*[.):\-–]?\s*([ABCD])(?![A-Z])/g)];
+  // First try numbered pairs like "1A", "1. A", "1: B", "1) C", "1-D", "1. (A)"
+  const numberedMatches = [...cleaned.matchAll(/(\d{1,3})\s*[.):\-–]?\s*\(?([ABCD])(?![A-Z])/g)];
   if (numberedMatches.length >= 3) {
     const byNum = new Map<number, number>();
     let maxNum = 0;
@@ -65,7 +69,9 @@ export function parseAnswerKeyText(raw: string): { answers: number[]; errors: st
     }
     const answers: number[] = [];
     const missing: number[] = [];
-    for (let i = 1; i <= maxNum; i++) {
+    // Đề chỉ có phần Đọc: đáp án có thể đánh số 101–200 (như sách) hoặc 1–100.
+    const first = byNum.size > 0 && Math.min(...byNum.keys()) >= startNumber ? startNumber : 1;
+    for (let i = first; i <= maxNum; i++) {
       const val = byNum.get(i);
       if (val === undefined) {
         missing.push(i);

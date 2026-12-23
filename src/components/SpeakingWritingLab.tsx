@@ -77,6 +77,8 @@ export const SpeakingWritingLab: React.FC<Props> = ({ ai, onOpenSettings }) => {
   const respondStartRef = useRef(0);
   const phaseRef = useRef<Phase>('idle');
   const stopRecRef = useRef<(() => void) | null>(null);
+  /** Người học còn muốn ghi âm hay không: chỉ tự bật lại micro khi còn muốn. */
+  const micWantedRef = useRef(false);
   const baseTextRef = useRef('');
   const responseRef = useRef('');
   responseRef.current = response;
@@ -93,12 +95,14 @@ export const SpeakingWritingLab: React.FC<Props> = ({ ai, onOpenSettings }) => {
   };
 
   const stopMic = () => {
+    micWantedRef.current = false;
     stopRecRef.current?.();
     stopRecRef.current = null;
     setListening(false);
   };
 
   const startMic = () => {
+    micWantedRef.current = true;
     setMicNote(null);
     baseTextRef.current = responseRef.current.trim();
     const stop = startShadowingRecognition({
@@ -106,15 +110,17 @@ export const SpeakingWritingLab: React.FC<Props> = ({ ai, onOpenSettings }) => {
       onTranscript: (text) => {
         setResponse(baseTextRef.current ? `${baseTextRef.current} ${text}` : text);
       },
-      onError: (msg) => {
+      onError: (msg, code) => {
         setMicNote(msg);
+        // Im lặng thì nghe tiếp; các lỗi khác (chưa cấp quyền, mất mạng…) có bật lại cũng lỗi.
+        if (code !== 'no-speech' && code !== 'aborted') micWantedRef.current = false;
       },
       onEnd: () => {
         stopRecRef.current = null;
         // Trình duyệt hay tự ngắt khi im lặng: nếu vẫn trong giờ nói thì nghe tiếp.
-        if (phaseRef.current === 'respond') {
+        if (phaseRef.current === 'respond' && micWantedRef.current) {
           window.setTimeout(() => {
-            if (phaseRef.current === 'respond' && !stopRecRef.current) startMic();
+            if (phaseRef.current === 'respond' && micWantedRef.current && !stopRecRef.current) startMic();
           }, 150);
         } else {
           setListening(false);
@@ -180,6 +186,7 @@ export const SpeakingWritingLab: React.FC<Props> = ({ ai, onOpenSettings }) => {
 
   useEffect(() => () => {
     clearTimer();
+    micWantedRef.current = false;
     stopRecRef.current?.();
     toeicSpeech.stop();
   }, []);
@@ -340,14 +347,13 @@ export const SpeakingWritingLab: React.FC<Props> = ({ ai, onOpenSettings }) => {
             >
               <Play size={16} /> {phase === 'done' ? 'Làm lại' : 'Bắt đầu tính giờ'}
             </button>
+          ) : phase === 'prep' ? (
+            <button type="button" className="btn btn-primary" onClick={() => runPhase('respond', task.responseSec)}>
+              <Play size={16} /> {isWriting ? 'Viết luôn, bỏ qua chuẩn bị' : 'Nói luôn, bỏ qua chuẩn bị'}
+            </button>
           ) : (
             <button type="button" className="btn btn-secondary" onClick={finish}>
-              <Square size={15} /> {phase === 'prep' ? 'Bỏ qua chuẩn bị' : 'Nộp bài'}
-            </button>
-          )}
-          {phase === 'prep' && (
-            <button type="button" className="btn btn-secondary" onClick={() => runPhase('respond', task.responseSec)}>
-              {isWriting ? 'Bắt đầu viết' : 'Bắt đầu nói ngay'}
+              <Square size={15} /> {isWriting ? 'Viết xong' : 'Nói xong'}
             </button>
           )}
           {!isWriting && (task.type === 'respond-questions' || task.type === 'respond-info') && phase !== 'idle' && (

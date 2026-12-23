@@ -43,13 +43,24 @@ export const ResultsReviewView: React.FC<ResultsReviewViewProps> = ({
     [attempt.questionIds, questionMap]
   );
 
+  // Bài luyện tập nộp giữa chừng: câu chưa làm không tính là sai. Thi thật thì bỏ trống = sai.
+  const scoredQuestions = useMemo(
+    () =>
+      attempt.mode === 'practice'
+        ? questions.filter((q) => attempt.answers[q.id] !== undefined)
+        : questions,
+    [attempt.answers, attempt.mode, questions]
+  );
+  const skippedCount = questions.length - scoredQuestions.length;
+
   const wrongIds = useMemo(
     () =>
-      questions
+      scoredQuestions
         .filter((q) => attempt.answers[q.id] !== q.correctIndex)
         .map((q) => q.id),
-    [attempt.answers, questions]
+    [attempt.answers, scoredQuestions]
   );
+  const wrongIdSet = useMemo(() => new Set(wrongIds), [wrongIds]);
 
   const partBreakdown = useMemo(
     () => computePartStats([attempt], questionMap).filter((s) => s.answered > 0),
@@ -67,11 +78,26 @@ export const ResultsReviewView: React.FC<ResultsReviewViewProps> = ({
 
   const isFullSectionScore = attempt.listeningTotal > 0 && attempt.readingTotal > 0;
   const totalCorrect = attempt.listeningCorrect + attempt.readingCorrect;
-  const accuracyPct = Math.round((totalCorrect / Math.max(1, questions.length)) * 100);
+  const accuracyPct = Math.round((totalCorrect / Math.max(1, scoredQuestions.length)) * 100);
   const bandInfo = getScoreBandInfo(attempt.totalScore);
 
+  // Điểm /495 chỉ có nghĩa khi làm bài thi hoặc đủ cả hai phần; luyện lẻ một Part thì hiện số câu đúng.
+  const showSectionScore = attempt.mode === 'exam' || isFullSectionScore;
+  const sectionCard = (section: 'listening' | 'reading') => {
+    const total = section === 'listening' ? attempt.listeningTotal : attempt.readingTotal;
+    const correct = section === 'listening' ? attempt.listeningCorrect : attempt.readingCorrect;
+    const score = section === 'listening' ? attempt.listeningScore : attempt.readingScore;
+    const name = section === 'listening' ? 'Listening' : 'Reading';
+    if (total === 0) return { value: '—', note: `Không có câu ${name} trong bài này` };
+    if (showSectionScore) return { value: `${score}/495`, note: `Đúng ${correct}/${total} câu` };
+    const done = scoredQuestions.filter((q) => (q.part <= 4) === (section === 'listening')).length;
+    return { value: `${correct}/${done}`, note: 'Số câu đúng trên số câu đã làm' };
+  };
+  const listeningCard = sectionCard('listening');
+  const readingCard = sectionCard('reading');
+
   const visibleQuestions = questions.filter((q) => {
-    const isWrong = attempt.answers[q.id] !== q.correctIndex;
+    const isWrong = wrongIdSet.has(q.id);
     const isFlagged = attempt.flaggedIds.includes(q.id);
     if (filterTab === 'wrong' && !isWrong) return false;
     if (filterTab === 'flagged' && !isFlagged) return false;
@@ -104,7 +130,7 @@ export const ResultsReviewView: React.FC<ResultsReviewViewProps> = ({
       {/* Score Report Banner */}
       <section className="kpi-grid" aria-label="Bảng điểm quy đổi TOEIC">
         <div className="surface-card kpi-card">
-          <span className="kpi-label">Điểm TOEIC quy đổi</span>
+          <span className="kpi-label">{isFullSectionScore ? 'Điểm TOEIC quy đổi' : 'Tỷ lệ đúng'}</span>
           <div className="kpi-value mono-num" style={{ color: 'var(--brand)', fontSize: '2.1rem' }}>
             {isFullSectionScore ? `${attempt.totalScore}` : `${accuracyPct}%`}
             {isFullSectionScore && (
@@ -121,33 +147,28 @@ export const ResultsReviewView: React.FC<ResultsReviewViewProps> = ({
         <div className="surface-card kpi-card">
           <span className="kpi-label">Listening (Phần Nghe)</span>
           <div className="kpi-value mono-num">
-            {attempt.listeningTotal > 0 ? `${attempt.listeningScore}/495` : '—'}
+            {listeningCard.value}
           </div>
-          <p className="kpi-note">
-            {attempt.listeningTotal > 0
-              ? `Đúng ${attempt.listeningCorrect}/${attempt.listeningTotal} câu`
-              : 'Không có câu Listening trong bài này'}
-          </p>
+          <p className="kpi-note">{listeningCard.note}</p>
         </div>
 
         <div className="surface-card kpi-card">
           <span className="kpi-label">Reading (Phần Đọc)</span>
           <div className="kpi-value mono-num">
-            {attempt.readingTotal > 0 ? `${attempt.readingScore}/495` : '—'}
+            {readingCard.value}
           </div>
-          <p className="kpi-note">
-            {attempt.readingTotal > 0
-              ? `Đúng ${attempt.readingCorrect}/${attempt.readingTotal} câu`
-              : 'Không có câu Reading trong bài này'}
-          </p>
+          <p className="kpi-note">{readingCard.note}</p>
         </div>
 
         <div className="surface-card kpi-card">
           <span className="kpi-label">Tổng số câu chính xác</span>
           <div className="kpi-value mono-num" style={{ color: accuracyPct >= 80 ? 'var(--success)' : 'var(--amber)' }}>
-            {totalCorrect}/{questions.length}
+            {totalCorrect}/{scoredQuestions.length}
           </div>
-          <p className="kpi-note">Tỷ lệ chính xác tổng thể: {accuracyPct}%</p>
+          <p className="kpi-note">
+            Tỷ lệ chính xác tổng thể: {accuracyPct}%
+            {skippedCount > 0 && ` • ${skippedCount} câu chưa làm, không tính`}
+          </p>
         </div>
       </section>
 
@@ -226,7 +247,7 @@ export const ResultsReviewView: React.FC<ResultsReviewViewProps> = ({
             aria-selected={filterTab === 'wrong'}
             onClick={() => setFilterTab('wrong')}
           >
-            Câu sai / bỏ trống ({wrongIds.length})
+            {attempt.mode === 'practice' ? 'Câu sai' : 'Câu sai / bỏ trống'} ({wrongIds.length})
           </button>
           <button
             type="button"

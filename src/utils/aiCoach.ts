@@ -12,8 +12,6 @@ export interface TrapSummary {
 
 export interface LearnerAiProfile {
   latestScore: number | null;
-  /** null khi chưa có bài thi thử đủ 2 phần — không có cơ sở để dự phóng. */
-  projectedScore: number | null;
   unmasteredCount: number;
   recommendedFocusPart: ToeicPart;
   topTraps: TrapSummary[];
@@ -469,11 +467,6 @@ export function analyzeLearnerProfile(
       : null;
 
   const recommendedFocusPart: ToeicPart = weakestPart?.part ?? 5;
-  const uplift = Math.min(165, 45 + Math.round(appState.completedTaskIds.length * 1.5) + Math.min(45, unmasteredCount * 3));
-  const projectedScore =
-    latestScore === null
-      ? null
-      : Math.min(990, Math.max(latestScore, Math.min(appState.settings.targetScore + 25, latestScore + uplift)));
 
   let dailyRecommendationVi = '';
   if (!latestScore) {
@@ -487,7 +480,6 @@ export function analyzeLearnerProfile(
 
   return {
     latestScore,
-    projectedScore,
     unmasteredCount,
     recommendedFocusPart,
     topTraps,
@@ -627,7 +619,7 @@ export function answerLocalTutor(
         : '- Chưa ghi nhận bẫy sai nào. Hãy làm Đề Thi Thử #1 để tôi quét lỗi chính xác hơn!';
     return [
       `### Chẩn đoán AI cá nhân hóa`,
-      `- **Điểm hiện tại:** ${profile.latestScore ? `${profile.latestScore}/990` : 'Chưa làm đề'} • **Dự phóng sau 14 ngày:** ${profile.projectedScore !== null ? `~${profile.projectedScore}/990` : 'cần làm 1 đề thi thử trước'} (Mục tiêu: ${appState.settings.targetScore}).`,
+      `- **Điểm hiện tại:** ${profile.latestScore ? `${profile.latestScore}/990` : 'Chưa làm đề'} • **Mục tiêu:** ${appState.settings.targetScore}${profile.latestScore && profile.latestScore < appState.settings.targetScore ? ` (còn thiếu ${appState.settings.targetScore - profile.latestScore} điểm)` : ''}.`,
       `- **Phần ưu tiên số 1:** Part ${profile.recommendedFocusPart}.`,
       `**Top bẫy bạn hay vướng:**\n${trapsLine}`,
       `**Hành động ngay hôm nay:** ${profile.dailyRecommendationVi}`,

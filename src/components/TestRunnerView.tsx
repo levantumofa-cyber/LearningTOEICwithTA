@@ -113,6 +113,9 @@ export const TestRunnerView: React.FC<TestRunnerViewProps> = ({
   const submittedRef = useRef(false);
   const submitDialogRef = useRef<HTMLDialogElement>(null);
   const exitDialogRef = useRef<HTMLDialogElement>(null);
+  const topbarRef = useRef<HTMLElement>(null);
+  const mainColRef = useRef<HTMLDivElement>(null);
+  const questionCardRef = useRef<HTMLElement>(null);
 
   // Load local IndexedDB MP3 & PDF blobs for imported ETS exams
   useEffect(() => {
@@ -194,6 +197,22 @@ export const TestRunnerView: React.FC<TestRunnerViewProps> = ({
   useEffect(() => {
     setQuestionElapsedSec(0);
   }, [currentIndex]);
+
+  // Sang câu khác thì đưa câu đó vào tầm nhìn (trên điện thoại nút "Câu tiếp theo" nằm dưới cùng).
+  // Còn trong cùng một đoạn văn/hội thoại thì chỉ cuộn tới câu hỏi, khỏi phải lướt qua đoạn văn lần nữa.
+  const shownRef = useRef({ index: currentIndex, groupId: currentQ?.groupId });
+  useEffect(() => {
+    const prev = shownRef.current;
+    if (prev.index === currentIndex) return;
+    const sameGroup = Boolean(currentQ?.groupId) && prev.groupId === currentQ?.groupId;
+    shownRef.current = { index: currentIndex, groupId: currentQ?.groupId };
+    const target = sameGroup ? questionCardRef.current : mainColRef.current;
+    if (!target) return;
+    const headerHeight = topbarRef.current?.offsetHeight ?? 0;
+    const top = target.getBoundingClientRect().top;
+    if (top >= headerHeight && top < window.innerHeight * 0.5) return;
+    window.scrollTo({ top: Math.max(0, window.scrollY + top - headerHeight - 12) });
+  }, [currentIndex, currentQ?.groupId]);
 
   // Auto-save in-progress draft to localStorage so accidental refresh/close never loses a 200-question test
   useEffect(() => {
@@ -348,6 +367,8 @@ export const TestRunnerView: React.FC<TestRunnerViewProps> = ({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (submitModalOpen || exitModalOpen || !currentQ) return;
+      // Ctrl/Cmd + C, A, F… là phím tắt của trình duyệt, không phải chọn đáp án.
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {
         return;
@@ -425,7 +446,7 @@ export const TestRunnerView: React.FC<TestRunnerViewProps> = ({
   const isOverPacing = questionElapsedSec > pacingSpec.sec;
 
   const renderQuestionCard = () => (
-    <section className="surface-card question-card" aria-label={`Câu hỏi ${currentIndex + 1}`}>
+    <section ref={questionCardRef} className="surface-card question-card" aria-label={`Câu hỏi ${currentIndex + 1}`}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
           <span className="badge badge-brand">Part {currentQ.part}</span>
@@ -652,7 +673,7 @@ export const TestRunnerView: React.FC<TestRunnerViewProps> = ({
   return (
     <div className="runner-shell">
       {/* Sticky Top Header */}
-      <header className="runner-topbar">
+      <header ref={topbarRef} className="runner-topbar">
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => setExitModalOpen(true)}>
             <ArrowLeft size={16} />
@@ -691,7 +712,7 @@ export const TestRunnerView: React.FC<TestRunnerViewProps> = ({
 
       {/* Main Runner Workspace */}
       <main className={`runner-layout ${showPalette ? '' : 'palette-hidden'}`}>
-        <div className="runner-main-col">
+        <div ref={mainColRef} className="runner-main-col">
           {/* Persistent ETS MP3 Player (never resets when switching questions!) */}
           {(isImportedEts || mp3Url) && (
             <Mp3AudioPlayer

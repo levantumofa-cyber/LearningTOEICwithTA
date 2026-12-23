@@ -18,7 +18,7 @@ import type {
 } from '../types/toeic';
 import { auth, db, googleProvider } from './firebase';
 import { createInitialAppState, mergeAppState } from './storage';
-import { migrateDraft } from './answerBalance';
+import { ANSWER_ORDER_VERSION, migrateDraft } from './answerBalance';
 import { balancedOptionCount } from '../data/balancedQuestions';
 
 export type CloudSyncStatus = 'signed-out' | 'syncing' | 'synced' | 'error';
@@ -60,6 +60,50 @@ function getOrCreateDeviceId(): string {
 }
 
 const DEVICE_ID = getOrCreateDeviceId();
+
+// firestore.rules chỉ cho phép một danh sách khóa cố định trong bản nháp, nên thứ tự phương án của
+// bản nháp (answerOrderVersion) được gửi kèm trong updatedByDevice, dạng "<thiết bị>#ao2".
+const ORDER_TAG = '#ao';
+
+function isOwnDevice(updatedByDevice: string | undefined): boolean {
+  return (updatedByDevice ?? '').split(ORDER_TAG)[0] === DEVICE_ID;
+}
+
+function decodeCloudDraft(data: Partial<CloudDraftDoc>): SessionDraft | null {
+  if (!data.draft) return null;
+  const tagged = Number((data.updatedByDevice ?? '').split(ORDER_TAG)[1]);
+  const answerOrderVersion =
+    data.draft.answerOrderVersion ?? (Number.isInteger(tagged) && tagged > 0 ? tagged : undefined);
+  return migrateDraft({ ...data.draft, answerOrderVersion }, balancedOptionCount);
+}
+
+// Firestore không nhận mảng lồng mảng, nên các hàng của bảng biểu được bọc thành object khi gửi lên.
+type CloudRow = string[] | { cells: string[] };
+
+function encodeGroupsForCloud(groups: QuestionGroup[]): QuestionGroup[] {
+  return groups.map((g) =>
+    g.graphic?.rows
+      ? {
+          ...g,
+          graphic: { ...g.graphic, rows: g.graphic.rows.map((cells) => ({ cells })) as unknown as string[][] },
+        }
+      : g
+  );
+}
+
+function decodeGroupsFromCloud(groups: QuestionGroup[]): QuestionGroup[] {
+  return groups.map((g) =>
+    g.graphic?.rows
+      ? {
+          ...g,
+          graphic: {
+            ...g.graphic,
+            rows: (g.graphic.rows as CloudRow[]).map((r) => (Array.isArray(r) ? r : (r?.cells ?? []))),
+          },
+        }
+      : g
+  );
+}
 
 function stripUndefined<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
@@ -119,6 +163,7 @@ export async function signOutFromCloud(): Promise<void> {
 export function sanitizeStateForCloud(state: AppState): AppState {
   return stripUndefined({
     ...state,
+    customGroups: encodeGroupsForCloud(state.customGroups),
     settings: {
       ...state.settings,
       ai: {
@@ -137,6 +182,7 @@ export function restoreLocalSecrets(cloudPartial: Partial<AppState>, localState:
   const normalized = mergeAppState(cloudPartial, createInitialAppState());
   return {
     ...normalized,
+    customGroups: decodeGroupsFromCloud(normalized.customGroups),
     settings: {
       ...normalized.settings,
       ai: {
@@ -191,6 +237,9 @@ function mergeMistakes(
         lastWrongAt: cloudNewer ? cloudRec.lastWrongAt : localRec.lastWrongAt,
         flagged: Boolean(localRec.flagged || cloudRec.flagged),
         mastered: cloudNewer ? cloudRec.mastered : localRec.mastered,
+        lastChoice: cloudNewer
+          ? (cloudRec.lastChoice ?? localRec.lastChoice)
+          : (localRec.lastChoice ?? cloudRec.lastChoice),
       };
     }
   }
@@ -266,11 +315,18 @@ export async function pushStateToCloud(uid: string, state: AppState): Promise<st
 
 export async function pushDraftToCloud(uid: string, draft: SessionDraft | null): Promise<string> {
   const updatedAt = new Date().toISOString();
+  let cloudDraft: SessionDraft | null = null;
+  let orderVersion = ANSWER_ORDER_VERSION;
+  if (draft) {
+    const { answerOrderVersion, ...rest } = draft;
+    orderVersion = answerOrderVersion ?? 1;
+    cloudDraft = stripUndefined(rest);
+  }
   const payload: CloudDraftDoc = {
     schemaVersion: SCHEMA_VERSION,
     updatedAt,
-    updatedByDevice: DEVICE_ID,
-    draft: draft ? stripUndefined(draft) : null,
+    updatedByDevice: `${DEVICE_ID}${ORDER_TAG}${orderVersion}`,
+    draft: cloudDraft,
   };
   await setDoc(draftDocRef(uid), payload);
   return updatedAt;
@@ -284,6 +340,8 @@ export async function performInitialCloudSync(
   state: AppState;
   draft: SessionDraft | null;
   syncedAt: string;
+  /** Có giá trị khi tiến độ đã đồng bộ nhưng bài làm dở không lưu được lên cloud. */
+  draftError: string | null;
 }> {
   const [stateSnap, draftSnap] = await Promise.all([
     getDoc(stateDocRef(uid)),
@@ -312,7 +370,7 @@ export async function performInitialCloudSync(
 
   if (draftSnap.exists()) {
     const data = draftSnap.data() as Partial<CloudDraftDoc>;
-    const cloudDraft = data.draft ? migrateDraft(data.draft, balancedOptionCount) : null;
+    const cloudDraft = decodeCloudDraft(data);
     if (cloudDraft && (!localDraft || (cloudDraft.savedAt || '') >= (localDraft.savedAt || ''))) {
       resolvedDraft = cloudDraft;
     } else if (localDraft) {
@@ -323,21 +381,26 @@ export async function performInitialCloudSync(
   }
 
   let syncedAt = new Date().toISOString();
-  const writes: Promise<unknown>[] = [];
-  if (shouldPushState) {
-    writes.push(pushStateToCloud(uid, resolvedState).then((ts) => { syncedAt = ts; }));
-  }
-  if (shouldPushDraft) {
-    writes.push(pushDraftToCloud(uid, resolvedDraft));
-  }
-  if (writes.length > 0) {
-    await Promise.all(writes);
-  }
+  let draftError: string | null = null;
+  // Lỗi lưu bài làm dở không được chặn việc đồng bộ tiến độ (điểm, sổ lỗi sai, từ vựng).
+  await Promise.all([
+    shouldPushState
+      ? pushStateToCloud(uid, resolvedState).then((ts) => {
+          syncedAt = ts;
+        })
+      : undefined,
+    shouldPushDraft
+      ? pushDraftToCloud(uid, resolvedDraft).catch((err: unknown) => {
+          draftError = err instanceof Error ? err.message : 'Lỗi đồng bộ bài làm dở lên cloud.';
+        })
+      : undefined,
+  ]);
 
   return {
     state: resolvedState,
     draft: resolvedDraft,
     syncedAt,
+    draftError,
   };
 }
 
@@ -355,7 +418,7 @@ export function subscribeCloudUpdates(
     (snap) => {
       if (!snap.exists() || snap.metadata.hasPendingWrites) return;
       const data = snap.data() as Partial<CloudStateDoc>;
-      if (!data.state || data.updatedByDevice === DEVICE_ID) return;
+      if (!data.state || isOwnDevice(data.updatedByDevice)) return;
       const merged = restoreLocalSecrets(data.state, handlers.getLocalState());
       handlers.onRemoteState(merged, data.updatedAt || new Date().toISOString());
     },
@@ -369,11 +432,8 @@ export function subscribeCloudUpdates(
     (snap) => {
       if (!snap.exists() || snap.metadata.hasPendingWrites) return;
       const data = snap.data() as Partial<CloudDraftDoc>;
-      if (data.updatedByDevice === DEVICE_ID) return;
-      handlers.onRemoteDraft(
-        data.draft ? migrateDraft(data.draft, balancedOptionCount) : null,
-        data.updatedAt || new Date().toISOString()
-      );
+      if (isOwnDevice(data.updatedByDevice)) return;
+      handlers.onRemoteDraft(decodeCloudDraft(data), data.updatedAt || new Date().toISOString());
     },
     (err) => {
       handlers.onError(err.message || 'Lỗi lắng nghe đồng bộ nháp bài thi.');

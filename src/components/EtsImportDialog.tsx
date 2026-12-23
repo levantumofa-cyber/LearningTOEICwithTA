@@ -55,10 +55,12 @@ export const EtsImportDialog: React.FC<EtsImportDialogProps> = ({
     }
   }, [open]);
 
+  const firstQuestionNumber = preset === 'ets-reading-100' ? 101 : 1;
+
   const parsedKeyPreview = useMemo(() => {
     if (!answerKeyText.trim()) return null;
-    return parseAnswerKeyText(answerKeyText);
-  }, [answerKeyText]);
+    return parseAnswerKeyText(answerKeyText, firstQuestionNumber);
+  }, [answerKeyText, firstQuestionNumber]);
 
   const handleDownloadSampleJson = () => {
     const blob = new Blob([buildSampleEtsJsonTemplate()], { type: 'application/json' });
@@ -97,7 +99,7 @@ export const EtsImportDialog: React.FC<EtsImportDialogProps> = ({
       }
 
       if (mode === 'answer-sheet') {
-        const parsed = parseAnswerKeyText(answerKeyText);
+        const parsed = parseAnswerKeyText(answerKeyText, firstQuestionNumber);
         if (parsed.answers.length === 0) {
           setErrorMsg(parsed.errors[0] || 'Vui lòng nhập chuỗi đáp án chuẩn (A/B/C/D).');
           setSaving(false);

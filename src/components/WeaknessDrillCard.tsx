@@ -134,7 +134,7 @@ export const WeaknessDrillCard: React.FC<WeaknessDrillCardProps> = ({
       </div>
       {!cloud && !compact && (
         <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-          "Luyện ~10 câu" lấy câu chưa làm đúng trong 8 đề có sẵn. Muốn AI viết câu hoàn toàn mới cùng dạng bẫy, nhập khóa Gemini trong Cài đặt.
+          "Luyện ~10 câu" lấy câu chưa làm đúng trong ngân hàng đề có sẵn. Muốn AI viết câu hoàn toàn mới cùng dạng bẫy, nhập khóa Gemini trong Cài đặt.
         </p>
       )}
       {note && (

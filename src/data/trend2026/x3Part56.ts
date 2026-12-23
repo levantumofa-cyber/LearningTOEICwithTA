@@ -154,7 +154,7 @@ export const X3_PART5: Question[] = [
   part5(X3, {
     n: 117,
     s: 'The renovation of the lobby was completed two weeks ahead of _______.',
-    opts: ['calendar', 'date', 'schedule', 'plan'],
+    opts: ['calendar', 'date', 'schedule', 'agenda'],
     ok: 2,
     vi: '"ahead of schedule" = sớm hơn kế hoạch.',
     trap: 'Collocation',
