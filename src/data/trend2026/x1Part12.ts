@@ -55,7 +55,7 @@ export const X1_PART1: Question[] = [
       'Some leaves are being swept off the walkway.',
     ],
     ok: 2,
-    vi: 'Người phụ nữ quỳ cạnh chiếc xe đạp lật ngược và đang chỉnh bánh xe → "working on a bicycle" (sửa, chỉnh xe).',
+    vi: 'Người phụ nữ quỳ cạnh chiếc xe đạp và đang chỉnh bánh xe → "working on a bicycle" (sửa, chỉnh xe).',
     trap: 'Distractor Detail',
     note: 'Có xe đạp nhưng cô ấy không "riding"; ghế băng trống nên "people are sitting" sai; không ai quét lá. "work on" = sửa chữa, xử lý.',
     vocab: [
@@ -77,7 +77,7 @@ export const X1_PART1: Question[] = [
     ok: 3,
     vi: 'Người phụ nữ giơ tay lên kệ cao để lấy một món hàng → "reaching for an item on a shelf".',
     trap: 'Distractor Detail',
-    note: 'Giỏ hàng đặt dưới sàn, không phải xe đẩy (cart), và không ai bỏ hàng vào giỏ lúc này. Không có dấu hiệu cô ấy là nhân viên (clerk) đang xếp hàng.',
+    note: 'Không có xe đẩy (cart), và không ai bỏ hàng vào giỏ. Không có dấu hiệu cô ấy là nhân viên (clerk) đang xếp hàng.',
     vocab: [
       ['reach for', 'với tay lấy'],
       ['restock', 'bổ sung hàng lên kệ'],
