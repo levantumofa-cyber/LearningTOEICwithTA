@@ -202,7 +202,7 @@ export const X1_PART7_MULTI = merge(
       },
       {
         q: 'What is suggested about Mr. Silva’s original registration?',
-        opts: ['He registered after the early rate ended.', 'He received a group discount.', 'He registered for a single day.', 'He paid with a company check.'],
+        opts: ['He registered after the early rate ended.', 'He received a discount for registering with a group.', 'He registered for a single day.', 'He paid with a company check.'],
         ok: 0,
         vi: 'Anh ấy trả 340 đô la cho vé 3 ngày = giá thường (sau 31/1); đăng ký ngày 6/2 cũng khớp.',
         trap: 'Cross-Reference',
@@ -298,7 +298,7 @@ export const X1_PART7_MULTI = merge(
       },
       {
         q: 'What is true about the tents on the revised invoice?',
-        opts: ['They cost less in total than the tents originally ordered.', 'They will be delivered a day after the picnic.', 'They are larger than the original tents.', 'They are provided free of charge.'],
+        opts: ['Their total cost is lower than before.', 'They will be delivered a day after the picnic.', 'They are larger than the original tents.', 'They are provided free of charge.'],
         ok: 0,
         vi: '3 lều × 110 = 330 đô la, ít hơn 2 lều × 175 = 350 đô la ban đầu.',
         trap: 'Cross-Reference',
@@ -363,7 +363,7 @@ export const X1_PART7_MULTI = merge(
     qs: [
       {
         q: 'What is the purpose of the memo?',
-        opts: ['To announce a new IT policy', 'To give instructions about an office relocation', 'To introduce new department heads', 'To invite staff to a rooftop party'],
+        opts: ['To announce a new IT policy', 'To give instructions about an office relocation', 'To introduce new department heads', 'To invite staff to a party on the rooftop of the building'],
         ok: 1,
         vi: 'Memo hướng dẫn đóng gói, dán nhãn và lịch làm việc khi chuyển văn phòng → hướng dẫn về việc chuyển địa điểm.',
         trap: 'Paraphrase',
@@ -387,7 +387,7 @@ export const X1_PART7_MULTI = merge(
       },
       {
         q: 'What is suggested about the moving boxes?',
-        opts: ['They were delivered on the date stated in the memo.', 'They were too small for most items.', 'They were sent to the wrong department.', 'They did not include labels.'],
+        opts: ['They arrived on schedule.', 'They were too small for most items.', 'They were sent to the wrong department.', 'They did not include labels.'],
         ok: 0,
         vi: 'E-mail ngày 18/11 nói "received the moving boxes yesterday" = 17/11, đúng ngày memo thông báo.',
         trap: 'Cross-Reference',

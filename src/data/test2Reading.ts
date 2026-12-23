@@ -318,7 +318,7 @@ export const TEST2_READING_QUESTIONS: Question[] = [
     prompt: 'What has recently allowed mid-size retailers to adopt predictive inventory software?',
     options: [
       'Government subsidies for grocery chains',
-      'Flexible cloud-based platforms that do not require on-site servers',
+      'Flexible cloud-based platforms',
       'Mergers between regional apparel brands',
       'Lower overnight shipping rates from courier companies',
     ],

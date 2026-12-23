@@ -68,7 +68,7 @@ export const X3_PART7_MULTI = merge(
       },
       {
         q: 'What problem might Mr. Park have with that unit?',
-        opts: ['It does not allow pets.', 'It is not available when his job begins.', 'It does not include Internet.', 'It is too far from the river.'],
+        opts: ['It does not allow pets.', 'It is not available when his job begins.', 'It does not include Internet.', 'It is farther from the river than he requested.'],
         ok: 1,
         vi: 'Unit 4A trống từ 1/3, nhưng công việc của anh bắt đầu 20/2.',
         trap: 'Cross-Reference',
@@ -110,7 +110,7 @@ export const X3_PART7_MULTI = merge(
     qs: [
       {
         q: 'What is the keynote speech about?',
-        opts: ['Hiring hotel staff', 'Technology in the hotel industry', 'Reducing food waste', 'Marketing on social media'],
+        opts: ['Hiring hotel staff', 'Technology in the hotel industry', 'Reducing food waste in hotel kitchens', 'Marketing on social media'],
         ok: 1,
         vi: '"Keynote: The Future of Hotel Technology".',
         trap: 'Paraphrase',
@@ -126,7 +126,7 @@ export const X3_PART7_MULTI = merge(
       },
       {
         q: 'Why did Ms. Khan write the e-mail?',
-        opts: ['To cancel her workshop', 'To ask to change the time of her session', 'To request a hotel room', 'To recommend another speaker'],
+        opts: ['To cancel her workshop', 'To ask to change the time of her session', 'To request a hotel room', 'To recommend another speaker for the keynote'],
         ok: 1,
         vi: 'Cô xin đổi phiên của mình với phiên sau trong cùng phòng → đổi giờ trình bày.',
         trap: 'Paraphrase',
@@ -204,7 +204,7 @@ export const X3_PART7_MULTI = merge(
       },
       {
         q: 'What does Ms. Tan request?',
-        opts: ['An earlier delivery time', 'Meat-free food for some attendees', 'Extra coffee', 'A different meeting room'],
+        opts: ['An earlier delivery time for the lunch', 'Meat-free food for some attendees', 'Extra coffee', 'A different meeting room'],
         ok: 1,
         vi: '"please make sure some of the wraps contain no meat" cho 5 người ăn chay.',
         trap: 'Paraphrase',
@@ -300,7 +300,7 @@ export const X3_PART7_MULTI = merge(
       },
       {
         q: 'What is true about Mr. Tran’s interview?',
-        opts: ['It is the first interview of the day.', 'It is scheduled at a time he said he was available.', 'It will take place on a weekend.', 'It will be held at the resort.'],
+        opts: ['It is the first interview of the day.', 'It fits his stated availability.', 'It will take place on a weekend.', 'It will be held at the resort.'],
         ok: 1,
         vi: 'Thứ Ba lúc 2:30 P.M. — khớp với "any weekday after 2:00 P.M.".',
         trap: 'Cross-Reference',
@@ -358,7 +358,7 @@ export const X3_PART7_MULTI = merge(
     qs: [
       {
         q: 'What is the purpose of the notice?',
-        opts: ['To invite businesses to take part in an event', 'To announce a change of venue', 'To hire festival volunteers', 'To advertise a new restaurant'],
+        opts: ['To invite businesses to take part in an event', 'To announce a change of venue for a summer festival', 'To hire festival volunteers', 'To advertise a new restaurant'],
         ok: 0,
         vi: '"Call for Vendors" → mời doanh nghiệp đăng ký gian hàng tại lễ hội.',
         trap: 'Paraphrase',
@@ -382,7 +382,7 @@ export const X3_PART7_MULTI = merge(
       },
       {
         q: 'Why will the truck not be placed near the play area?',
-        opts: ['That area is for dessert and drink vendors.', 'The area has no electricity.', 'The truck is too large.', 'Mr. Mendes applied too late.'],
+        opts: ['That area is for dessert and drink vendors.', 'The area has no electricity.', 'The truck is too large to fit through the park entrance.', 'Mr. Mendes applied too late.'],
         ok: 0,
         vi: '"the spaces near the play area are reserved for vendors selling desserts and drinks".',
         trap: 'Paraphrase',

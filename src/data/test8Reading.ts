@@ -353,7 +353,7 @@ export const TEST8_READING_QUESTIONS: Question[] = [
     prompt: 'What is the main purpose of the article?',
     options: [
       'To announce the cancellation of a European media acquisition',
-      'To report conditional antitrust approval of a major broadcasting merger',
+      'To report conditional approval of a major broadcasting merger',
       'To critique rising cable subscription fees in France and Belgium',
       'To profile the newly appointed Continental Competition Commissioner',
     ],
@@ -442,7 +442,7 @@ export const TEST8_READING_QUESTIONS: Question[] = [
     prompt: 'At 14:24, what does Trevor Wu most likely mean when he writes, “Ping me once the clean deck is locked”?',
     options: [
       'Store the presentation files in a password-protected cabinet.',
-      'Notify him as soon as the edited slides are finalized for broadcast.',
+      'Notify him as soon as the edited slides are finalized for use.',
       'Send the original cabinet charts back to the minister’s office.',
       'Test the audio connection with the forty-two affiliate stations.',
     ],

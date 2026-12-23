@@ -380,7 +380,7 @@ export const TEST7_READING_QUESTIONS: Question[] = [
     prompt: 'According to Malcolm Reid, what helped lower marine crane expenses?',
     options: [
       'Purchasing second-hand vessels from European ports',
-      'Assembling the turbines at a sheltered shipyard before towing them out',
+      'Assembling the turbines at a sheltered shipyard first',
       'Reducing the individual megawatt rating of each turbine',
       'Sharing crane barges with neighboring oil platforms',
     ],
@@ -516,7 +516,7 @@ export const TEST7_READING_QUESTIONS: Question[] = [
     prompt: 'What can be inferred about Rachel Lindholm’s email submission date?',
     options: [
       'It missed the deadline for registering for the site walk.',
-      'It was sent well before the cutoff for written technical questions.',
+      'It was sent well before the cutoff date for questions.',
       'It arrived on the same day the RFP was originally posted.',
       'It was submitted after the final proposal deadline.',
     ],

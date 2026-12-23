@@ -393,7 +393,7 @@ export const TEST5_LISTENING_QUESTIONS: Question[] = [
     prompt: 'What problem does the woman report about the civic library project?',
     options: [
       'A municipal building permit has been revoked.',
-      'Exterior metal panels will be delayed in inspection.',
+      'Exterior metal panels will be delayed.',
       'The interior timber shipment was damaged by rain.',
       'A structural consultant resigned unexpectedly.',
     ],
@@ -449,7 +449,7 @@ export const TEST5_LISTENING_QUESTIONS: Question[] = [
     groupId: 't5-g-p3-2',
     prompt: 'What caused Molding Line Two to lose output overnight?',
     options: [
-      'A shortage of medical-grade plastic resin',
+      'A sudden shortage of the medical-grade plastic resin',
       'Repeated automatic safety shutdowns on the sealers',
       'Low hydraulic pressure inside the main valves',
       'A power outage affecting the Frankfurt warehouse',
@@ -469,7 +469,7 @@ export const TEST5_LISTENING_QUESTIONS: Question[] = [
     prompt: 'According to the second man, why might the thermal sensor be inaccurate?',
     options: [
       'It was exposed to moisture during routine cleaning.',
-      'A replacement part was installed without resetting software calibration.',
+      'It was not recalibrated after a component was replaced.',
       'The conveyor belt has been running above its rated speed.',
       'The wrong sensor model was ordered from maintenance.',
     ],
@@ -489,7 +489,7 @@ export const TEST5_LISTENING_QUESTIONS: Question[] = [
     options: [
       'Update the firmware tolerance threshold',
       'Contact the client in Frankfurt about a delay',
-      'Route the upcoming production batch to another line',
+      'Route a production batch to another line',
       'Replace the heating element on Line Two',
     ],
     correctIndex: 2,
@@ -507,7 +507,7 @@ export const TEST5_LISTENING_QUESTIONS: Question[] = [
     prompt: 'Why must the speakers choose a booth with high-voltage power?',
     options: [
       'To illuminate an oversized overhead banner',
-      'To operate an automated machine during live demonstrations',
+      'To operate an automated machine in live demos',
       'To power multiple charging kiosks for attendees',
       'To comply with Hall C fire-safety regulations',
     ],

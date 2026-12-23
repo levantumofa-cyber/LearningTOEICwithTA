@@ -132,7 +132,7 @@ export const X2_PART7_SINGLE = merge(
       },
       {
         q: 'What is indicated about changes to the number of guests?',
-        opts: ['They must be made by January 15.', 'They require an additional fee.', 'They can be made at no cost up to two days before.', 'They are not allowed.'],
+        opts: ['They must be made in writing no later than January 15.', 'They require an additional fee.', 'They can be made at no cost up to two days before.', 'They are not allowed.'],
         ok: 2,
         vi: '"free of charge up to 48 hours before your booking" → miễn phí nếu đổi trước 2 ngày.',
         trap: 'Paraphrase',
@@ -393,7 +393,7 @@ export const X2_PART7_SINGLE = merge(
     qs: [
       {
         q: 'What is the article mainly about?',
-        opts: ['Changes in how companies handle business travel', 'Popular vacation destinations', 'The history of an airline', 'A new online booking company'],
+        opts: ['Changes in business travel', 'Popular vacation destinations', 'The history of an airline', 'A new online booking company'],
         ok: 0,
         vi: 'Bài báo tổng hợp các thay đổi trong cách doanh nghiệp quản lý công tác.',
         trap: 'Paraphrase',
@@ -401,7 +401,7 @@ export const X2_PART7_SINGLE = merge(
       },
       {
         q: 'According to the article, why have some companies raised meal allowances?',
-        opts: ['To attract new employees', 'Because restaurant prices have increased', 'Because trips are longer', 'To encourage train travel'],
+        opts: ['To attract new employees in a competitive market', 'Because restaurant prices have increased', 'Because trips are longer', 'To encourage train travel'],
         ok: 1,
         vi: '"because of rising restaurant prices".',
         trap: 'Paraphrase',

@@ -107,7 +107,7 @@ export const X3_PART3 = merge(
       },
       {
         q: 'Why does the woman say customers “judge a product by its box”?',
-        opts: ['To support a new design', 'To express concern about a suggestion', 'To praise the supplier', 'To recommend raising prices'],
+        opts: ['To support a new design', 'To express concern', 'To praise the supplier', 'To recommend raising prices'],
         ok: 1,
         vi: 'Cô ấy lo hộp trơn trông rẻ tiền → bày tỏ lo ngại về đề xuất dùng hộp trơn.',
         trap: 'Inference',
@@ -442,7 +442,7 @@ export const X3_PART3 = merge(
       },
       {
         q: 'What will the man do on Friday?',
-        opts: ['Pick up some display boards', 'Buy parking passes', 'Print some name tags', 'Check the weather'],
+        opts: ['Pick up some display boards', 'Buy parking passes', 'Print some name tags', 'Check the weather for the weekend'],
         ok: 0,
         vi: '"I’ll pick up the display boards from the print shop on Friday afternoon."',
         trap: 'Distractor Detail',

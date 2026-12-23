@@ -218,7 +218,7 @@ export const TRIPLE_PASSAGE_QUESTIONS: Question[] = [
     prompt: 'Which of the following is confirmed about Verve Payments’ breakout demo?',
     options: [
       'It was moved to the second day of the forum.',
-      'It will take place on the afternoon of Day 1 in Room 204.',
+      'It will be held on the afternoon of Day 1.',
       'It will last thirty minutes on the main stage.',
       'It was cancelled due to HVAC upgrades.',
     ],
@@ -258,7 +258,7 @@ export const TRIPLE_PASSAGE_QUESTIONS: Question[] = [
     prompt: 'Why did Harbor Roast Cafes qualify for BaristaTech’s loaner machine program?',
     options: [
       'They hold a Platinum Care service contract.',
-      'They operate at least three BaristaTech machines and repairs exceed five business days.',
+      'They operate enough machines and face a long repair.',
       'Their machines are less than six months old.',
       'They paid a refundable deposit at the Newark hub.',
     ],
@@ -345,7 +345,7 @@ export const TRIPLE_PASSAGE_QUESTIONS: Question[] = [
     prompt: 'What is true about the hotel Dr. Vance chose for the retreat?',
     options: [
       'It was not on the company’s approved partner list.',
-      'It was one of the two partner hotels with complimentary shuttle service.',
+      'It was served by a complimentary shuttle.',
       'Its standard corporate rate was $195 per night.',
       'It did not allow late check-out on November 14.',
     ],

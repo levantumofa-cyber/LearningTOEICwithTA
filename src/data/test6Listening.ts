@@ -519,13 +519,13 @@ export const TEST6_LISTENING_QUESTIONS: Question[] = [
     prompt: 'What will Marcus do to assist with the venue change?',
     options: [
       'Help wheel the food warmers to the pavilion',
-      'Revise the electronic directional signs and inform the event chair',
+      'Update some signs and inform the event chair',
       'Contact engineering for an updated repair estimate',
       'Escort arriving physicians from the lobby personally',
     ],
     correctIndex: 1,
     trapType: 'Paraphrase',
-    trapNoteVi: '"update the digital signage" = revise the electronic directional signs; cộng thêm việc Marcus tự đề xuất "notify the symposium chair personally".',
+    trapNoteVi: '"update the digital signage" = update some signs; cộng thêm việc Marcus tự đề xuất "notify the symposium chair personally".',
     explanationVi: 'Marcus sẽ cập nhật biển chỉ dẫn điện tử gần thang máy và thông báo trực tiếp cho trưởng ban hội thảo -> Đáp án B.',
     keyVocab: [
       { term: 'digital signage', meaningVi: 'biển báo / màn hình chỉ dẫn điện tử' },
@@ -541,7 +541,7 @@ export const TEST6_LISTENING_QUESTIONS: Question[] = [
     prompt: 'Why is the man visiting the outpatient clinic this Thursday?',
     options: [
       'To pick up a prescription refill',
-      'To undergo a diagnostic scan ahead of a cardiology appointment',
+      'To undergo a diagnostic scan',
       'To review blood test results with a radiologist',
       'To reschedule his surgery with Dr. Nguyen',
     ],

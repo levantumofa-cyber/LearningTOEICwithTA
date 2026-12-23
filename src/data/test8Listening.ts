@@ -433,7 +433,7 @@ export const TEST8_LISTENING_QUESTIONS: Question[] = [
     prompt: 'What does the man say is required if the disputed sentence remains in the program?',
     options: [
       'Approval from the customs authority',
-      'A forty-eight-hour window for Meridian Freight to respond',
+      'Forty-eight hours for Meridian to respond',
       'Written indemnification from the sound engineer',
       'Delaying the network promos for one week',
     ],
@@ -475,7 +475,7 @@ export const TEST8_LISTENING_QUESTIONS: Question[] = [
     prompt: 'What prompted the urgent meeting among the speakers?',
     options: [
       'A competitor announced a hostile takeover bid.',
-      'A financial news outlet inquired about a rumored acquisition.',
+      'A news outlet asked about a rumored acquisition.',
       'The competition bureau rejected their merger filing.',
       'Outside valuation advisors missed a reporting deadline.',
     ],
@@ -499,7 +499,7 @@ export const TEST8_LISTENING_QUESTIONS: Question[] = [
       'Helion Media might withdraw from negotiations.',
       'Trading in the company’s shares could be suspended.',
       'The data room would be permanently shut down.',
-      'The board meeting would have to be relocated.',
+      'The board meeting would have to be moved to another location.',
     ],
     correctIndex: 1,
     trapType: 'Paraphrase',
@@ -520,7 +520,7 @@ export const TEST8_LISTENING_QUESTIONS: Question[] = [
     options: [
       'Draft a joint press release with Helion Media',
       'File the pre-merger notification by Friday',
-      'Track external users who viewed confidential files overnight',
+      'Track who viewed the files overnight',
       'Call the financial wire to retract the story',
     ],
     correctIndex: 2,

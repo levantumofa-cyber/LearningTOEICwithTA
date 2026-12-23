@@ -410,7 +410,7 @@ export const TEST3_READING_QUESTIONS: Question[] = [
     prompt: 'Why is 2:00 P.M. an important deadline for the QA team?',
     options: [
       'The Shenzhen plant closes for the weekend.',
-      'Logistics must decide whether to process tomorrow’s customs documents.',
+      'Logistics must make a customs decision by then.',
       'Hannah Brooks leaves for a trade show at two.',
       'Retail partners are visiting the warehouse at two.',
     ],

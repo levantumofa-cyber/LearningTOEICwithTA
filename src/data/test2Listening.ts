@@ -496,7 +496,7 @@ export const TEST2_LISTENING_QUESTIONS: Question[] = [
     prompt: 'Why did BrightWave Audio contact the organizers?',
     options: [
       'To cancel their exhibition appearance',
-      'To request a larger space with high-voltage power',
+      'To request a larger space',
       'To ask for extra tables and chairs',
       'To change the date of their demonstration',
     ],

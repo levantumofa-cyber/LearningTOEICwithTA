@@ -177,7 +177,7 @@ export const X1_PART7_SINGLE = merge(
       },
       {
         q: 'What is NOT mentioned as a benefit of Gold status?',
-        opts: ['Free breakfast', 'A later checkout time', 'Extra reward points', 'Free airport transportation'],
+        opts: ['Free breakfast', 'A checkout time that is later than usual', 'Extra reward points', 'Free airport transportation'],
         ok: 3,
         vi: 'E-mail liệt kê bữa sáng miễn phí, trả phòng muộn, cộng thêm 50% điểm — KHÔNG có xe đưa đón sân bay.',
         trap: 'NOT / Detail',
@@ -307,7 +307,7 @@ export const X1_PART7_SINGLE = merge(
     qs: [
       {
         q: 'What is the purpose of the e-mail?',
-        opts: ['To invite Mr. Okoro to join a committee', 'To confirm arrangements for a speaking engagement', 'To request payment for a hotel room', 'To announce a change of venue'],
+        opts: ['To invite Mr. Okoro to join the conference planning committee', 'To confirm arrangements for a speaking engagement', 'To request payment for a hotel room', 'To announce a change of venue'],
         ok: 1,
         vi: '"I am writing to confirm the details of your session" → xác nhận các sắp xếp cho buổi diễn thuyết.',
         trap: 'Paraphrase',
@@ -315,7 +315,7 @@ export const X1_PART7_SINGLE = merge(
       },
       {
         q: 'What is Mr. Okoro asked to do by May 1?',
-        opts: ['Book a hotel room', 'Submit his presentation materials', 'Pay a registration fee', 'Meet the technical team'],
+        opts: ['Book a hotel room', 'Submit his presentation materials', 'Pay a registration fee', 'Meet the technical team at the venue'],
         ok: 1,
         vi: '"Please send your presentation slides to me by May 1" → nộp tài liệu thuyết trình.',
         trap: 'Paraphrase',
@@ -364,7 +364,7 @@ export const X1_PART7_SINGLE = merge(
     qs: [
       {
         q: 'What problem does Ms. Fischer mention?',
-        opts: ['A store opening has been canceled.', 'Some installation work will be completed late.', 'A contractor has raised his prices.', 'Several employees are on vacation.'],
+        opts: ['A store opening has been canceled.', 'Some work will be completed late.', 'A contractor has raised his prices.', 'Several employees are on vacation.'],
         ok: 1,
         vi: '"the shelving won’t be installed until Thursday" (khai trương thứ Bảy) → việc lắp đặt kệ bị trễ.',
         trap: 'Paraphrase',
@@ -416,7 +416,7 @@ export const X1_PART7_SINGLE = merge(
     qs: [
       {
         q: 'What is the article mainly about?',
-        opts: ['A way for small stores to reduce delivery costs', 'The opening of a new shopping street', 'Changes in customer shopping habits', 'A company that sells ceramics online'],
+        opts: ['A way for small stores to reduce delivery costs', 'The opening of a new shopping street in the city center', 'Changes in customer shopping habits', 'A company that sells ceramics online'],
         ok: 0,
         vi: 'Bài viết giới thiệu mạng lưới giao hàng chung giúp cửa hàng nhỏ giảm chi phí vận chuyển.',
         trap: 'Paraphrase',

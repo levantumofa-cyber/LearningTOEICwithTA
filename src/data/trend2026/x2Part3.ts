@@ -231,7 +231,7 @@ export const X2_PART3 = merge(
       },
       {
         q: 'According to the man, what does the app do automatically?',
-        opts: ['Approves claims', 'Converts currencies', 'Reads information from receipts', 'Books business trips'],
+        opts: ['Approves claims', 'Converts currencies', 'Reads information from receipts', 'Books business trips for employees'],
         ok: 2,
         vi: '"the app reads the amount and date automatically".',
         trap: 'Paraphrase',
