@@ -29,7 +29,7 @@ export const X1_PART3 = merge(
       },
       {
         q: 'What has caused a delay?',
-        opts: ['An employee was absent.', 'Some supplies ran out.', 'A piece of equipment broke down.', 'A design was revised.'],
+        opts: ['An employee was absent.', 'Some printing supplies ran out unexpectedly.', 'A piece of equipment broke down.', 'A design was revised.'],
         ok: 2,
         vi: '"Our large-format printer broke down yesterday" → thiết bị (máy in) bị hỏng.',
         trap: 'Paraphrase',
@@ -69,7 +69,7 @@ export const X1_PART3 = merge(
       },
       {
         q: 'What does the woman ask about?',
-        opts: ['A discount for group bookings', 'Airport transportation', 'Parking availability', 'A vegetarian menu'],
+        opts: ['A discount for group bookings', 'Airport transportation', 'Parking availability for large buses', 'A vegetarian menu'],
         ok: 0,
         vi: '"Do you offer a discount on guest rooms for groups?" → giảm giá khi đặt theo đoàn.',
         trap: 'Distractor Detail',
@@ -238,7 +238,7 @@ export const X1_PART3 = merge(
       },
       {
         q: 'Why does the man say, “I’m going on a hiking trip in two weeks”?',
-        opts: ['To ask for travel advice', 'To explain why he needs boots urgently', 'To request express shipping', 'To cancel his order'],
+        opts: ['To ask for travel advice', 'To explain why he needs boots urgently', 'To request express shipping for his order', 'To cancel his order'],
         ok: 1,
         vi: 'Hàng mới về vào tháng sau, nhưng 2 tuần nữa anh ấy đã đi leo núi → không thể chờ, cần giày sớm.',
         trap: 'Inference',
@@ -283,7 +283,7 @@ export const X1_PART3 = merge(
       },
       {
         q: 'What does Victor suggest?',
-        opts: ['Changing e-mail passwords', 'Requiring employees to complete training', 'Hiring an outside consultant', 'Blocking certain Web sites'],
+        opts: ['Changing e-mail passwords', 'Requiring employee training', 'Hiring an outside consultant', 'Blocking certain Web sites'],
         ok: 1,
         vi: 'Victor (giọng nam thứ hai): "we need mandatory training ... everyone has to finish" → bắt buộc nhân viên hoàn thành khóa đào tạo.',
         trap: 'Paraphrase',

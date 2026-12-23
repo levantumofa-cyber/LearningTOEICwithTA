@@ -368,7 +368,7 @@ export const TEST4_READING_QUESTIONS: Question[] = [
     prompt: 'What is Mr. Taylor doing at 2:14 P.M.?',
     options: [
       'Unloading standing desks from a delivery truck',
-      'Going to the ninth floor to replace a faulty badge reader module',
+      'Going upstairs to repair a badge reader',
       'Programming security passes for all staff members',
       'Helping movers carry heavy credenzas downstairs',
     ],
@@ -387,7 +387,7 @@ export const TEST4_READING_QUESTIONS: Question[] = [
     prompt: 'Why did the standing desk delivery get postponed until 8:00 A.M. tomorrow?',
     options: [
       'The elevator in Suite 900 was out of service.',
-      'The delivery vehicle encountered traffic congestion near the port.',
+      'Traffic congestion delayed the vehicle.',
       'The furniture vendor sent the wrong desk color.',
       'Security denied entry to the vendor after 4:00 P.M.',
     ],

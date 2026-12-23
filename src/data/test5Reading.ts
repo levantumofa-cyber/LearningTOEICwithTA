@@ -342,7 +342,7 @@ export const TEST5_READING_QUESTIONS: Question[] = [
     prompt: 'What operational benefit did KlarVison observe during the plant’s first year?',
     options: [
       'Structural steel expenses fell by 6 percent.',
-      'Assembly line speed increased by 38 percent.',
+      'Assembly line speed increased by 38 percent in twelve months.',
       'Daytime lighting electricity usage dropped significantly.',
       'The plant required no HVAC cooling equipment.',
     ],

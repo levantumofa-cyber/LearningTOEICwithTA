@@ -424,7 +424,7 @@ export const TEST1_LISTENING_QUESTIONS: Question[] = [
     options: [
       'Contact the Toronto office by phone',
       'Replace the broken projector bulb',
-      'Update a calendar invitation for colleagues',
+      'Update a calendar invitation',
       'Meet with Horizon Retail before lunch',
     ],
     correctIndex: 2,
@@ -479,7 +479,7 @@ export const TEST1_LISTENING_QUESTIONS: Question[] = [
     groupId: 't1-g-p3-2',
     prompt: 'When are the keyboards expected to arrive?',
     options: [
-      'Later this afternoon',
+      'Later this afternoon, after 3:00 P.M.',
       'Tomorrow before 10:00 A.M.',
       'On Monday morning',
       'Next Friday',

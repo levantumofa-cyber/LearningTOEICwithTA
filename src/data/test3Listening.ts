@@ -432,7 +432,7 @@ export const TEST3_LISTENING_QUESTIONS: Question[] = [
     prompt: 'Why does Ms. Patel want to change her train reservation?',
     options: [
       'Her original train was cancelled.',
-      'Her client rescheduled their meeting to the afternoon.',
+      'Her client rescheduled their meeting.',
       'She prefers traveling in business class.',
       'She forgot to pack contract documents.',
     ],

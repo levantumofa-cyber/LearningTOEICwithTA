@@ -432,7 +432,7 @@ export const TEST4_LISTENING_QUESTIONS: Question[] = [
     prompt: 'Why is Ms. Cho calling the hotel?',
     options: [
       'To reserve guest bedrooms for panel speakers',
-      'To arrange a larger room for her upcoming symposium',
+      'To arrange a larger room',
       'To cancel catering for thirty attendees',
       'To confirm airport transportation',
     ],
@@ -452,7 +452,7 @@ export const TEST4_LISTENING_QUESTIONS: Question[] = [
     options: [
       'Two wireless lapel microphones',
       'Dual projection screens',
-      'A high-speed podium monitor',
+      'A high-speed monitor for the podium',
       'Portable translation headsets',
     ],
     correctIndex: 0,
@@ -488,7 +488,7 @@ export const TEST4_LISTENING_QUESTIONS: Question[] = [
     groupId: 't4-g-p3-3',
     prompt: 'Why are the speakers adjusting their Q4 advertising plan?',
     options: [
-      'Finance instructed them to shift $20,000 to a more efficient channel.',
+      'Finance told them to shift $20,000.',
       'Overall Q4 marketing funding was cut in half.',
       'A podcast partner ended its sponsorship early.',
       'Print magazines raised their ad placement rates.',
@@ -525,7 +525,7 @@ export const TEST4_LISTENING_QUESTIONS: Question[] = [
     number: 20,
     groupId: 't4-g-p3-3',
     prompt: 'When does the updated budget need to be submitted?',
-    options: ['Before noon today', 'Before Friday’s sign-off', 'Early next month', 'At the end of Q4'],
+    options: ['Before noon today, if possible', 'Before Friday’s sign-off', 'Early next month', 'At the end of Q4'],
     correctIndex: 1,
     trapType: 'Distractor Detail',
     trapNoteVi: 'Bắt ngay mốc thời gian ở lời thoại cuối của Liam: "before Friday’s budget sign-off".',

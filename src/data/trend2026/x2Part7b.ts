@@ -37,7 +37,7 @@ export const X2_PART7_MULTI = merge(
     qs: [
       {
         q: 'What is indicated about the workshops?',
-        opts: ['They are all held online.', 'They take place in the morning and early afternoon.', 'They are taught by the same instructor.', 'They are free for groups.'],
+        opts: ['They are all held online.', 'They end in the early afternoon.', 'They are taught by the same instructor.', 'They are free for groups.'],
         ok: 1,
         vi: '"All workshops run from 9:00 A.M. to 1:00 P.M." → buổi sáng đến đầu giờ chiều.',
         trap: 'Paraphrase',
@@ -200,7 +200,7 @@ export const X2_PART7_MULTI = merge(
       },
       {
         q: 'Why did Ms. Pierce write to Brightway Supplies?',
-        opts: ['To place a new order', 'To report problems with a delivery', 'To ask about store hours', 'To cancel an order'],
+        opts: ['To place a new order', 'To report problems with a delivery', 'To ask about store hours during the holidays', 'To cancel an order'],
         ok: 1,
         vi: '"Our order arrived yesterday, but there are two problems."',
         trap: 'Paraphrase',
@@ -282,7 +282,7 @@ export const X2_PART7_MULTI = merge(
       },
       {
         q: 'Why does Ms. Adler say the report arrived after the deadline?',
-        opts: ['It was submitted more than 15 days after the trip.', 'It was missing a signature.', 'It was sent to the wrong department.', 'It was submitted before the trip ended.'],
+        opts: ['It was submitted more than 15 days after the trip.', 'It was missing a signature.', 'It was sent to the wrong department and had to be forwarded.', 'It was submitted before the trip ended.'],
         ok: 0,
         vi: 'Chuyến đi kết thúc 14/1, báo cáo nộp 30/1 → 16 ngày, quá hạn 15 ngày của chính sách.',
         trap: 'Cross-Reference',
@@ -298,7 +298,7 @@ export const X2_PART7_MULTI = merge(
       },
       {
         q: 'Who most likely is Dr. Fuller?',
-        opts: ['A conference organizer', 'An accountant', 'The head of the Research Department', 'A hotel manager'],
+        opts: ['The organizer of an industry conference', 'An accountant', 'The head of the Research Department', 'A hotel manager'],
         ok: 2,
         vi: 'Theo chính sách, xe thuê cần trưởng phòng của nhân viên duyệt; ông Mori ở phòng Research → Dr. Fuller là trưởng phòng Research.',
         trap: 'Cross-Reference',
@@ -369,7 +369,7 @@ export const X2_PART7_MULTI = merge(
       },
       {
         q: 'What problem did Ms. Jensen mention?',
-        opts: ['Rude staff', 'An uncomfortable bed', 'A slow Internet connection', 'A noisy room'],
+        opts: ['Rude staff', 'An uncomfortable bed', 'A slow Internet connection', 'A noisy room near the elevator'],
         ok: 2,
         vi: '"the Wi-Fi was extremely slow in the evenings".',
         trap: 'Paraphrase',

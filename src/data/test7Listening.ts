@@ -443,14 +443,14 @@ export const TEST7_LISTENING_QUESTIONS: Question[] = [
     prompt: 'What financial risk does the woman mention?',
     options: [
       'Penalties for missing a client delivery bonus',
-      'Extra fees for leaving containers at the terminal overnight',
+      'Extra fees for leaving containers overnight',
       'Higher fuel surcharges from the drayage contractor',
       'Customs fines for mislabeled electrical cargo',
     ],
     correctIndex: 1,
     explanationVi: 'Cô nói: "if the containers sit on the apron past six o’clock, we’ll incur overnight demurrage charges" — phí lưu bãi/lưu container qua đêm tại cảng.',
     trapType: 'Paraphrase',
-    trapNoteVi: 'Cụm chuyên ngành "incur overnight demurrage charges" được diễn đạt lại thành "Extra fees for leaving containers at the terminal overnight".',
+    trapNoteVi: 'Cụm chuyên ngành "incur overnight demurrage charges" được diễn đạt lại thành "Extra fees for leaving containers overnight".',
     keyVocab: [
       { term: 'demurrage charges', meaningVi: 'phí lưu container / lưu bãi quá hạn' },
       { term: 'apron', meaningVi: 'sân bãi xếp dỡ sát cầu cảng' },
@@ -489,14 +489,14 @@ export const TEST7_LISTENING_QUESTIONS: Question[] = [
     prompt: 'What problem is affecting the team’s offshore schedule?',
     options: [
       'A crane barge has suffered a hydraulic failure.',
-      'An approaching storm will shorten their available work time.',
+      'An approaching storm will shorten their work time.',
       'Substation Beta has not passed safety certification.',
       'Divers are unavailable until next Monday.',
     ],
     correctIndex: 1,
     explanationVi: 'Priya thông báo: "The meteorological desk just issued a gale advisory starting Thursday afternoon, which cuts our offshore installation window by a full day."',
     trapType: 'Paraphrase',
-    trapNoteVi: '"gale advisory" (cảnh báo gió mạnh/bão) + "cuts our installation window by a full day" = "An approaching storm will shorten their available work time".',
+    trapNoteVi: '"gale advisory" (cảnh báo gió mạnh/bão) + "cuts our installation window by a full day" = "An approaching storm will shorten their work time".',
     keyVocab: [
       { term: 'gale advisory', meaningVi: 'cảnh báo gió giật mạnh' },
       { term: 'installation window', meaningVi: 'khung thời gian thi công lắp đặt' },
@@ -597,7 +597,7 @@ export const TEST7_LISTENING_QUESTIONS: Question[] = [
     options: [
       'Inspect the shore-power repair crew at Berth B-2',
       'Contact the pilot boat to direct the incoming vessel',
-      'Order a mobile dock hoist for oversize girders',
+      'Order a mobile dock hoist for unloading the oversize girders',
       'Delay unloading until high tide',
     ],
     correctIndex: 1,

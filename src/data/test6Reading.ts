@@ -358,7 +358,7 @@ export const TEST6_READING_QUESTIONS: Question[] = [
     prompt: 'What is a key operational advantage of the new Raleigh wing’s location?',
     options: [
       'It is adjacent to an international cargo airport.',
-      'It allows same-day refrigerated delivery to nearby cancer hospitals.',
+      'It allows same-day delivery to nearby hospitals.',
       'It receives subsidized electricity from local universities.',
       'It bypasses the need for federal cleanroom certification.',
     ],
@@ -469,7 +469,7 @@ export const TEST6_READING_QUESTIONS: Question[] = [
       'Standard Conference Package',
       'Executive Wellness Package',
       'Clinical Summit Package',
-      'All three listed packages include daily breakfast.',
+      'None; all three include it.',
     ],
     correctIndex: 3,
     trapType: 'NOT / Detail',
