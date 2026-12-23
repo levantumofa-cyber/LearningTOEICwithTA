@@ -2,7 +2,7 @@ import type { StudyDay } from '../types/toeic';
 
 /**
  * Lộ trình 28 ngày học: 14 ngày nền tảng, 14 ngày luyện đề. Bốn ngày cuối trước kỳ thi và ngày thi
- * nằm ở kế hoạch về đích (utils/finalSprint.ts), nên ở đây chừa lại Đề Xu Hướng #2 và #3.
+ * nằm ở kế hoạch về đích (utils/finalSprint.ts), nên ở đây chừa lại Đề Xu Hướng #3 và #4.
  * Đề #1–#4 là bài thi thử ngắn, câu luyện Part lấy từ Đề #5–#8 (xem utils/reservedTests.ts).
  * lessonId là bài học ngắn (data/lessons) nên đọc trước khi luyện trong ngày đó.
  * vocab là nhóm thẻ từ mới của ngày: 60 thẻ đầu ở ngày 2–9, 150 thẻ thêm ở ngày 12–25, để còn ngày ôn lại.
@@ -391,33 +391,33 @@ export const ROADMAP_DAYS: StudyDay[] = [
     day: 22,
     phase: 6,
     phaseLabel: 'Giai đoạn 6: Vá phần yếu và giữ nhịp',
-    title: 'Part 3 và Part 4: nghe liền hai Part',
-    focusParts: 'Part 3 + Part 4',
-    estimatedMinutes: 60,
+    title: 'Thi thử trọn đề 200 câu: Đề Xu Hướng #2',
+    focusParts: 'Full 7 Parts (200 câu)',
+    estimatedMinutes: 130,
     tasks: [
-      { id: 'd22-t1', text: 'Luyện một lượt Part 3 rồi một lượt Part 4, nghỉ không quá 2 phút giữa hai lượt.' },
-      { id: 'd22-t2', text: 'Nghe lại những câu sai một lần trước khi mở transcript.' },
-      { id: 'd22-tu', text: 'Học 15 thẻ mới nhóm Tài chính & Kế toán.' },
+      { id: 'd22-t1', text: 'Làm Đề Xu Hướng 2026 #2 ở Chế độ Thi thật: 200 câu, 2 giờ liền, không mở transcript.' },
+      { id: 'd22-t2', text: 'So điểm và số phút còn thừa ở phần Đọc với Đề Xu Hướng #1 làm hôm ngày 15.' },
     ],
-    tipVi: 'Lỡ một câu thì chọn một đáp án rồi nhìn sang câu sau ngay. Mất một câu đỡ hơn mất cả cụm ba câu.',
-    action: { type: 'part', part: 3 },
-    actionLabel: 'Luyện Part 3 ngay',
-    vocab: { category: 'Tài chính & Kế toán', count: 15 },
+    tipVi: 'Lỡ một câu Part 3 hay Part 4 thì chọn một đáp án rồi nhìn sang câu sau ngay. Mất một câu đỡ hơn mất cả cụm ba câu.',
+    action: { type: 'mock', testId: 'trend-2-full' },
+    actionLabel: 'Làm Đề Xu Hướng #2',
   },
   {
     day: 23,
     phase: 6,
     phaseLabel: 'Giai đoạn 6: Vá phần yếu và giữ nhịp',
-    title: 'Part 7: canh giờ như đề thật',
-    focusParts: 'Part 7 (Đọc hiểu)',
-    estimatedMinutes: 50,
+    title: 'Chữa Đề Xu Hướng #2, canh giờ Part 7',
+    focusParts: 'Sổ lỗi sai + Part 7',
+    estimatedMinutes: 80,
     tasks: [
-      { id: 'd23-t1', text: 'Luyện hai lượt Part 7, mỗi lượt khoảng 20 câu trong 20 phút.' },
-      { id: 'd23-t2', text: 'Ghi lại những câu quá 90 giây mới ra, xem mình mất thời gian ở đoạn nào.' },
+      { id: 'd23-t1', text: 'Xem lại từng câu sai của đề hôm trước. Câu Part 3 và Part 4 thì nghe lại một lần rồi mới mở transcript.' },
+      { id: 'd23-t2', text: 'Luyện một lượt Part 7 khoảng 20 câu trong 20 phút, ghi lại những câu quá 90 giây mới ra.' },
+      { id: 'd23-tu', text: 'Học 15 thẻ mới nhóm Tài chính & Kế toán.' },
     ],
     tipVi: 'Còn 5 phút mà chưa xong thì chọn đáp án cho mọi câu trống trước, rồi mới đọc tiếp. TOEIC không trừ điểm câu sai.',
-    action: { type: 'part', part: 7 },
-    actionLabel: 'Luyện Part 7 ngay',
+    action: { type: 'mistakes' },
+    actionLabel: 'Mở Sổ tay lỗi sai',
+    vocab: { category: 'Tài chính & Kế toán', count: 15 },
   },
   {
     day: 24,

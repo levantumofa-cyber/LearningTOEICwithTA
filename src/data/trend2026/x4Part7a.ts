@@ -21,7 +21,7 @@ export const X4_PART7_SINGLE = merge(
     qs: [
       {
         q: 'What service is mentioned in the advertisement?',
-        opts: ['Making shoes to order', 'Changing the color of shoes', 'Making tight shoes more comfortable', 'Buying used shoes'],
+        opts: ['Designing shoes to order', 'Changing the color of old shoes', 'Making tight shoes more comfortable', 'Buying used shoes'],
         ok: 2,
         vi: '"stretch shoes that are too tight" → nới giày chật cho dễ chịu.',
         trap: 'Paraphrase',
@@ -30,7 +30,7 @@ export const X4_PART7_SINGLE = merge(
       },
       {
         q: 'What is indicated about the drop-off box?',
-        opts: ['It can be used by people who cannot visit the shop.', 'It is emptied every hour.', 'It is located inside the shop.', 'It may be used only on weekends.'],
+        opts: ['It is for people who cannot visit the shop.', 'It is emptied every hour.', 'It is located inside the shop.', 'It may be used only on weekends.'],
         ok: 0,
         vi: '"Can’t come to us? Leave your shoes in our drop-off box" → dành cho người không tới tiệm được.',
         trap: 'Paraphrase',
@@ -100,7 +100,7 @@ export const X4_PART7_SINGLE = merge(
         q: 'What can gardeners find on the shed door?',
         opts: ['A weather forecast', 'A map of the plots', 'The names of possible helpers', 'A schedule of watering times'],
         ok: 2,
-        vi: '"A list of members who are willing to help is posted on the shed door".',
+        vi: '"members who are willing to help is posted on the shed door" → danh sách người sẵn lòng giúp.',
         trap: 'Paraphrase',
         note: 'Giờ tưới được ghi ngay trong thông báo này.',
       },
@@ -405,7 +405,7 @@ export const X4_PART7_SINGLE = merge(
         q: 'How did Mr. Reinholt find his first customer?',
         opts: ['He placed an advertisement.', 'A neighbor tried his product.', 'He worked in a restaurant.', 'A printing company called him.'],
         ok: 1,
-        vi: '"A chef who lived next door tasted his basil and asked for more" → người hàng xóm nếm thử.',
+        vi: 'Người đầu bếp "who lived next door" nếm thử húng quế rồi xin mua thêm → người hàng xóm dùng thử.',
         trap: 'Paraphrase',
         note: 'Nhà in cũ chỉ là tòa nhà anh ấy đang dùng.',
       },

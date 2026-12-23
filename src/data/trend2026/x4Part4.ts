@@ -94,7 +94,7 @@ export const X4_PART4 = merge(
         ok: 1,
         vi: 'Ca làm, bàn đóng gói, gửi đơn hàng, máy quét → kho hàng.',
         trap: 'Inference',
-        note: 'Máy quét mã vạch cũng có ở siêu thị, nhưng "packing table" và "shipped orders" chỉ ra kho.',
+        note: 'Máy quét mã vạch cũng có ở siêu thị, nhưng bàn đóng gói và việc gửi đơn hàng chỉ ra kho.',
       },
       {
         q: 'Why does the speaker say, “Forty-one”?',
@@ -365,14 +365,14 @@ export const X4_PART4 = merge(
       ],
     },
     lines: [
-      ['M', 'Good morning, everyone. Here are last week’s production numbers. Our target was four thousand units per line. Two lines did better than that, so well done. One came very close. But the line that makes our desk lamps was almost nine hundred units short. That’s because a motor failed on Tuesday, and we waited two days for the part. To keep that from happening again, I’ve decided to store spare motors on-site. Maintenance will send me a list of the other parts we should have on hand. I’ll share it with you at our next meeting.'],
+      ['M', 'Good morning, everyone. Here are last week’s production numbers. Our target was four thousand units per line. Two lines did better than that, so well done. One came very close. But the line that makes our desk lamps was nine hundred units short. That’s because a motor failed on Tuesday, and we waited two days for the part. To keep that from happening again, I’ve decided to store spare motors on-site. Maintenance will send me a list of the other parts we should have on hand. I’ll share it with you at our next meeting.'],
     ],
     qs: [
       {
         q: 'Look at the graphic. Which line makes desk lamps?',
         opts: ['Line 1', 'Line 4', 'Line 3', 'Line 2'],
         ok: 3,
-        vi: 'Thiếu gần 900 so với mục tiêu 4.000 → khoảng 3.100, là Line 2.',
+        vi: 'Thiếu 900 so với mục tiêu 4.000 → còn 3.100, là Line 2.',
         trap: 'Cross-Reference',
         note: 'Line 4 chỉ thiếu 100, đó là dây chuyền "came very close".',
       },
@@ -386,7 +386,7 @@ export const X4_PART4 = merge(
       },
       {
         q: 'What has the speaker decided to do?',
-        opts: ['Keep extra parts at the factory', 'Lower the weekly target', 'Replace a supplier', 'Hire more technicians'],
+        opts: ['Keep extra parts at the factory', 'Lower the weekly production target', 'Replace a supplier', 'Hire more technicians'],
         ok: 0,
         vi: '"I’ve decided to store spare motors on-site" → giữ phụ tùng dự phòng tại nhà máy.',
         trap: 'Paraphrase',
