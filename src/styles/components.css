@@ -990,6 +990,34 @@
 /* ==========================================================================
    VOCABULARY FLASHCARDS
    ========================================================================== */
+/* 10 chủ đề: màn rộng thì xuống dòng cho thấy hết, điện thoại thì cuộn ngang */
+@media (min-width: 900px) {
+  .vocab-topics {
+    flex-wrap: wrap;
+  }
+}
+
+.flashcard-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.flashcard-nav-marks {
+  display: flex;
+  gap: 0.45rem;
+}
+
+@media (max-width: 480px) {
+  .flashcard-nav-marks {
+    order: 1;
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+}
+
 .flashcard-wrap {
   perspective: 1200px;
   max-inline-size: 40rem;
@@ -1996,6 +2024,236 @@
   margin-inline-start: 0.45rem;
   font-size: 0.75rem;
   color: var(--text-muted);
+}
+
+/* ==========================================================================
+   BÀI HỌC NGẮN
+   ========================================================================== */
+.lesson-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.lesson-row {
+  inline-size: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: start;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lesson-row:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.lesson-row > svg {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.lesson-row > .badge {
+  flex: none;
+}
+
+.lesson-no {
+  flex: none;
+  inline-size: 2.1rem;
+  block-size: 2.1rem;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background-color: var(--brand-soft);
+  color: var(--listening);
+  font-weight: 700;
+}
+
+.lesson-row[data-section='reading'] .lesson-no {
+  background-color: var(--reading-soft);
+  color: var(--reading);
+}
+
+.lesson-row-main {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.lesson-row-title {
+  font-weight: 650;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.lesson-row-meta {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.lesson-page {
+  inline-size: 100%;
+  max-inline-size: 48rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+
+.lesson-page h1:focus,
+.page-title:focus {
+  outline: none;
+}
+
+.lesson-kicker {
+  margin-block: 0.7rem 0.2rem;
+  font-size: 0.84rem;
+  font-weight: 650;
+  color: var(--listening);
+}
+
+.lesson-page[data-section='reading'] .lesson-kicker {
+  color: var(--reading);
+}
+
+.lesson-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  font-size: 0.93rem;
+  line-height: 1.6;
+}
+
+.lesson-block > h2 {
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.lesson-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.89rem;
+}
+
+.lesson-table th,
+.lesson-table td {
+  padding: 0.55rem 0.8rem 0.55rem 0;
+  min-inline-size: 7.5rem;
+  text-align: start;
+  vertical-align: top;
+  border-block-end: 1px solid var(--border);
+}
+
+.lesson-table th {
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--text-secondary);
+}
+
+/* Bảng 4 cột trên điện thoại: mỗi dòng thành một khối, tên cột đứng trước từng ý. */
+@media (max-width: 600px) {
+  .lesson-table th,
+  .lesson-table td {
+    min-inline-size: 4.5rem;
+  }
+
+  .lesson-table.stack thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .lesson-table.stack tr {
+    display: block;
+    padding-block: 0.6rem;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .lesson-table.stack td {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: 0.6rem;
+    padding: 0.15rem 0;
+    border: 0;
+  }
+
+  .lesson-table.stack td::before {
+    content: attr(data-label);
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+  }
+
+  .lesson-table.stack td:first-child {
+    display: block;
+    font-weight: 700;
+  }
+
+  .lesson-table.stack td:first-child::before {
+    content: none;
+  }
+}
+
+.lesson-examples {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.lesson-examples li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.lesson-examples .btn {
+  flex: none;
+  padding: 0.35rem;
+}
+
+.lesson-example-en {
+  font-weight: 600;
+}
+
+.lesson-example-vi {
+  font-size: 0.87rem;
+  color: var(--text-secondary);
+}
+
+.lesson-steps {
+  margin: 0;
+  padding-inline-start: 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.lesson-steps li::marker {
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.lesson-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-block-start: 1.1rem;
+  border-block-start: 1px solid var(--border);
 }
 
 /* ==========================================================================

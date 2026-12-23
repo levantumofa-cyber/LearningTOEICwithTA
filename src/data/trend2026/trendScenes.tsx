@@ -20,6 +20,12 @@ export const TREND_SCENE_IDS = [
   'scene-x-ladder-shelves',
   'scene-x-boats-dock',
   'scene-x-kitchen-cooks',
+  'scene-x4-florist',
+  'scene-x4-suitcase-steps',
+  'scene-x4-stacked-chairs',
+  'scene-x4-raking-leaves',
+  'scene-x4-map-wall',
+  'scene-x4-set-tables',
 ] as const;
 
 export function TrendSceneSvg({ sceneId }: { sceneId: string }): React.ReactElement | null {
@@ -605,6 +611,267 @@ export function TrendSceneSvg({ sceneId }: { sceneId: string }): React.ReactElem
           <rect x="540" y="132" width="40" height="80" rx="8" fill="#ffffff" stroke="#cbd5e1" strokeWidth="2" />
           <line x1="544" y1="150" x2="500" y2="166" stroke="#ffffff" strokeWidth="10" strokeLinecap="round" />
           <line x1="500" y1="166" x2="480" y2="190" stroke="#78350f" strokeWidth="5" />
+        </svg>
+      );
+
+    case 'scene-x4-florist':
+      return (
+        <svg viewBox="0 0 640 400" role="img" aria-label="Người phụ nữ đứng sau quầy tiệm hoa, đang cắm hoa vào bình; trên quầy có kéo, hai bên là các xô hoa" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#fdf2f8" />
+          <rect x="0" y="330" width="640" height="70" fill="#d6d3d1" />
+          {/* Shelf with small pots */}
+          <rect x="40" y="110" width="170" height="10" fill="#a16207" />
+          {[58, 108, 158].map((x) => (
+            <g key={x}>
+              <rect x={x} y="84" width="30" height="26" rx="3" fill="#ea580c" />
+              <ellipse cx={x + 15} cy="72" rx="20" ry="16" fill="#16a34a" />
+            </g>
+          ))}
+          {/* Window */}
+          <rect x="450" y="50" width="150" height="130" fill="#bae6fd" stroke="#94a3b8" strokeWidth="5" />
+          <line x1="525" y1="50" x2="525" y2="180" stroke="#94a3b8" strokeWidth="4" />
+          {/* Woman */}
+          <circle cx="300" cy="112" r="24" fill="#fed7aa" />
+          <path d="M274 116 Q272 82 300 82 Q328 82 326 116 L330 146 L318 126 Q318 100 300 100 Q282 100 282 126 L270 146 Z" fill="#78350f" />
+          <rect x="268" y="140" width="64" height="104" rx="12" fill="#0f766e" />
+          <rect x="280" y="160" width="40" height="84" rx="4" fill="#f5f5f4" />
+          <polyline points="326,156 362,182 386,150" fill="none" stroke="#0f766e" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="388" cy="148" r="8" fill="#fed7aa" />
+          <polyline points="274,156 262,196 300,214" fill="none" stroke="#0f766e" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" />
+          {/* Vase with flowers */}
+          <line x1="388" y1="180" x2="390" y2="116" stroke="#15803d" strokeWidth="4" />
+          <line x1="400" y1="182" x2="412" y2="120" stroke="#15803d" strokeWidth="4" />
+          <line x1="408" y1="184" x2="440" y2="134" stroke="#15803d" strokeWidth="4" />
+          <circle cx="390" cy="108" r="15" fill="#f43f5e" />
+          <circle cx="414" cy="112" r="14" fill="#facc15" />
+          <circle cx="444" cy="128" r="14" fill="#f472b6" />
+          <circle cx="390" cy="108" r="5" fill="#fef3c7" />
+          <circle cx="414" cy="112" r="5" fill="#92400e" />
+          <circle cx="444" cy="128" r="5" fill="#fef3c7" />
+          <path d="M378 178 L424 178 L416 240 L386 240 Z" fill="#7dd3fc" stroke="#0284c7" strokeWidth="3" />
+          {/* Counter */}
+          <rect x="190" y="240" width="330" height="16" rx="4" fill="#92400e" />
+          <rect x="204" y="256" width="302" height="84" fill="#b45309" />
+          {/* Stems and scissors on counter */}
+          <line x1="214" y1="234" x2="262" y2="230" stroke="#15803d" strokeWidth="4" />
+          <circle cx="212" cy="234" r="8" fill="#f43f5e" />
+          <line x1="460" y1="236" x2="492" y2="230" stroke="#64748b" strokeWidth="4" />
+          <line x1="460" y1="230" x2="492" y2="236" stroke="#64748b" strokeWidth="4" />
+          <circle cx="456" cy="230" r="5" fill="none" stroke="#dc2626" strokeWidth="3" />
+          <circle cx="456" cy="238" r="5" fill="none" stroke="#dc2626" strokeWidth="3" />
+          {/* Buckets of flowers */}
+          {[60, 130, 560].map((x, i) => (
+            <g key={x}>
+              <circle cx={x - 16} cy="262" r="13" fill={['#f43f5e', '#facc15', '#a855f7'][i]} />
+              <circle cx={x + 2} cy="250" r="13" fill={['#fb7185', '#fde047', '#c084fc'][i]} />
+              <circle cx={x + 18} cy="264" r="13" fill={['#f43f5e', '#facc15', '#a855f7'][i]} />
+              <path d={`M${x - 14} 274 L${x} 300 M${x + 2} 262 L${x} 300 M${x + 16} 276 L${x} 300`} stroke="#15803d" strokeWidth="4" fill="none" />
+              <path d={`M${x - 28} 290 L${x + 28} 290 L${x + 20} 356 L${x - 20} 356 Z`} fill="#94a3b8" stroke="#475569" strokeWidth="3" />
+            </g>
+          ))}
+        </svg>
+      );
+
+    case 'scene-x4-suitcase-steps':
+      return (
+        <svg viewBox="0 0 640 400" role="img" aria-label="Người đàn ông xách va li đóng kín bước lên các bậc thang ngoài trời; bên cạnh có tay vịn nhưng anh ấy không chạm vào" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#e0f2fe" />
+          {/* Building at top */}
+          <rect x="430" y="30" width="210" height="140" fill="#e7e5e4" stroke="#a8a29e" strokeWidth="3" />
+          <rect x="470" y="70" width="60" height="100" fill="#57534e" />
+          <rect x="560" y="70" width="50" height="50" fill="#bae6fd" stroke="#78716c" strokeWidth="3" />
+          {/* Steps */}
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <rect key={i} x={130 + i * 60} y={340 - i * 34} width={510 - i * 60} height={60 + i * 34} fill={i % 2 ? '#d6d3d1' : '#c7c3bf'} stroke="#78716c" strokeWidth="2" />
+          ))}
+          <rect x="0" y="372" width="640" height="28" fill="#a8a29e" />
+          {/* Handrail (behind man) */}
+          <line x1="150" y1="258" x2="470" y2="78" stroke="#475569" strokeWidth="7" strokeLinecap="round" />
+          {[160, 280, 400].map((x) => (
+            <line key={x} x1={x} y1={258 - (x - 150) * 0.5625} x2={x} y2={340 - Math.floor((x - 130) / 60) * 34} stroke="#475569" strokeWidth="5" />
+          ))}
+          {/* Man climbing, facing right */}
+          <line x1="296" y1="232" x2="286" y2="302" stroke="#1e3a8a" strokeWidth="17" strokeLinecap="round" />
+          <polyline points="302,232 334,244 332,268" fill="none" stroke="#1e40af" strokeWidth="17" strokeLinecap="round" strokeLinejoin="round" />
+          <ellipse cx="290" cy="304" rx="16" ry="6" fill="#111827" />
+          <ellipse cx="338" cy="270" rx="16" ry="6" fill="#111827" />
+          <rect x="274" y="148" width="50" height="88" rx="14" fill="#f97316" />
+          <circle cx="304" cy="120" r="23" fill="#fdba74" />
+          <path d="M280 118 Q282 92 306 94 Q326 96 326 110 Q300 106 280 118 Z" fill="#1f2937" />
+          {/* Arm down with closed suitcase */}
+          <line x1="284" y1="162" x2="256" y2="218" stroke="#c2410c" strokeWidth="13" strokeLinecap="round" />
+          <circle cx="254" cy="222" r="8" fill="#fdba74" />
+          <path d="M240 236 L240 224 L268 224 L268 236" fill="none" stroke="#1f2937" strokeWidth="5" />
+          <rect x="210" y="236" width="88" height="62" rx="8" fill="#0f766e" stroke="#134e4a" strokeWidth="3" />
+          <line x1="232" y1="236" x2="232" y2="298" stroke="#134e4a" strokeWidth="4" />
+          <line x1="276" y1="236" x2="276" y2="298" stroke="#134e4a" strokeWidth="4" />
+        </svg>
+      );
+
+    case 'scene-x4-stacked-chairs':
+      return (
+        <svg viewBox="0 0 640 400" role="img" aria-label="Căn phòng không có người, hai chồng ghế xếp cao sát tường, một chiếc bàn dài để trống, cửa sổ không có rèm" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#f8fafc" />
+          <rect x="0" y="280" width="640" height="120" fill="#d6b48a" />
+          <rect x="0" y="272" width="640" height="10" fill="#e2e8f0" />
+          {/* Bare window */}
+          <rect x="360" y="50" width="200" height="130" fill="#bae6fd" stroke="#64748b" strokeWidth="6" />
+          <line x1="460" y1="50" x2="460" y2="180" stroke="#64748b" strokeWidth="5" />
+          <line x1="360" y1="115" x2="560" y2="115" stroke="#64748b" strokeWidth="5" />
+          {/* Two stacks of chairs against the wall */}
+          {[70, 200].map((x) => (
+            <g key={x}>
+              {[0, 1, 2, 3, 4].map((i) => (
+                <g key={i}>
+                  <rect x={x + i * 2} y={206 - i * 22} width="12" height="56" rx="5" fill={i % 2 ? '#1d4ed8' : '#2563eb'} />
+                  <rect x={x + i * 2} y={252 - i * 22} width="76" height="12" rx="5" fill={i % 2 ? '#1d4ed8' : '#2563eb'} />
+                </g>
+              ))}
+              <line x1={x + 6} y1="264" x2={x + 2} y2="318" stroke="#475569" strokeWidth="6" />
+              <line x1={x + 70} y1="264" x2={x + 76} y2="318" stroke="#475569" strokeWidth="6" />
+              <line x1={x + 22} y1="264" x2={x + 20} y2="304" stroke="#94a3b8" strokeWidth="5" />
+              <line x1={x + 58} y1="264" x2={x + 60} y2="304" stroke="#94a3b8" strokeWidth="5" />
+            </g>
+          ))}
+          {/* Bare table */}
+          <rect x="350" y="256" width="240" height="16" rx="3" fill="#92400e" />
+          <rect x="364" y="272" width="12" height="82" fill="#78350f" />
+          <rect x="564" y="272" width="12" height="82" fill="#78350f" />
+        </svg>
+      );
+
+    case 'scene-x4-raking-leaves':
+      return (
+        <svg viewBox="0 0 640 400" role="img" aria-label="Người đàn ông dùng cào gom lá rụng thành đống trong công viên; xe cút kít để không cạnh lối đi" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#e0f2fe" />
+          <rect x="0" y="210" width="640" height="190" fill="#a3e635" />
+          <path d="M430 400 Q470 300 640 262 L640 320 Q560 344 540 400 Z" fill="#d6d3d1" />
+          {/* Autumn trees */}
+          {[90, 400, 560].map((x, i) => (
+            <g key={x}>
+              <rect x={x - 9} y="130" width="18" height="110" fill="#78350f" />
+              <circle cx={x} cy="96" r={i === 1 ? 46 : 60} fill={['#ea580c', '#f59e0b', '#dc2626'][i]} />
+            </g>
+          ))}
+          {/* Scattered leaves */}
+          {[[40, 300], [90, 340], [150, 290], [360, 300], [410, 350], [330, 360], [60, 370], [470, 250], [250, 376]].map(([x, y]) => (
+            <ellipse key={`${x}-${y}`} cx={x} cy={y} rx="8" ry="4" fill="#c2410c" />
+          ))}
+          {/* Pile of leaves */}
+          <path d="M60 330 Q80 272 130 262 Q186 264 206 330 Z" fill="#ea580c" />
+          <path d="M84 330 Q104 290 132 284 Q170 290 184 330 Z" fill="#f59e0b" />
+          <ellipse cx="112" cy="300" rx="9" ry="5" fill="#b91c1c" />
+          <ellipse cx="152" cy="308" rx="9" ry="5" fill="#b91c1c" />
+          {/* Rake */}
+          <line x1="330" y1="164" x2="222" y2="312" stroke="#a16207" strokeWidth="7" strokeLinecap="round" />
+          <path d="M222 312 L196 316 M222 312 L200 326 M222 312 L208 334 M222 312 L220 336 M222 312 L232 334" stroke="#334155" strokeWidth="4" strokeLinecap="round" fill="none" />
+          {/* Man, leaning to rake */}
+          <line x1="318" y1="246" x2="304" y2="330" stroke="#1e3a8a" strokeWidth="18" strokeLinecap="round" />
+          <line x1="328" y1="246" x2="346" y2="330" stroke="#1e40af" strokeWidth="18" strokeLinecap="round" />
+          <ellipse cx="298" cy="336" rx="17" ry="7" fill="#111827" />
+          <ellipse cx="342" cy="336" rx="17" ry="7" fill="#111827" />
+          <path d="M296 156 Q316 144 342 158 L346 248 L304 248 Z" fill="#15803d" />
+          <circle cx="304" cy="126" r="23" fill="#fed7aa" />
+          <path d="M280 120 Q284 96 308 98 Q330 102 328 124 L300 114 Z" fill="#7c2d12" />
+          <polyline points="306,172 284,200 300,206" fill="none" stroke="#166534" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" />
+          <polyline points="336,170 350,196 322,178" fill="none" stroke="#166534" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="298" cy="208" r="8" fill="#fed7aa" />
+          <circle cx="322" cy="178" r="8" fill="#fed7aa" />
+          {/* Unused wheelbarrow beside path */}
+          <path d="M430 276 L540 276 L516 318 L456 318 Z" fill="#dc2626" stroke="#7f1d1d" strokeWidth="3" />
+          <line x1="534" y1="284" x2="592" y2="266" stroke="#475569" strokeWidth="6" strokeLinecap="round" />
+          <circle cx="450" cy="336" r="17" fill="#1f2937" />
+          <circle cx="450" cy="336" r="6" fill="#cbd5e1" />
+          <line x1="512" y1="318" x2="520" y2="352" stroke="#475569" strokeWidth="6" />
+        </svg>
+      );
+
+    case 'scene-x4-map-wall':
+      return (
+        <svg viewBox="0 0 640 400" role="img" aria-label="Một người đàn ông và một người phụ nữ đứng cạnh nhau nhìn vào tấm bản đồ lớn treo trên tường, người phụ nữ chỉ vào bản đồ" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#f1f5f9" />
+          <rect x="0" y="330" width="640" height="70" fill="#94a3b8" />
+          {/* Map */}
+          <rect x="190" y="40" width="300" height="190" fill="#ffffff" stroke="#334155" strokeWidth="7" />
+          <rect x="202" y="52" width="276" height="166" fill="#dcfce7" />
+          <path d="M202 150 Q260 120 320 150 T478 130 L478 164 Q400 184 320 184 T202 182 Z" fill="#7dd3fc" />
+          <path d="M240 52 L262 218 M350 52 L338 218 M430 52 L442 218 M202 92 L478 80 M202 206 L478 196" stroke="#f59e0b" strokeWidth="5" fill="none" />
+          <circle cx="352" cy="106" r="9" fill="#dc2626" />
+          <circle cx="270" cy="110" r="6" fill="#4338ca" />
+          <circle cx="446" cy="106" r="6" fill="#4338ca" />
+          {/* Bench on the side, empty */}
+          <rect x="520" y="290" width="100" height="12" fill="#92400e" />
+          <rect x="530" y="302" width="8" height="40" fill="#475569" />
+          <rect x="602" y="302" width="8" height="40" fill="#475569" />
+          {/* Man from behind */}
+          <circle cx="250" cy="190" r="25" fill="#fdba74" />
+          <path d="M224 194 Q222 160 250 160 Q278 160 276 194 Q264 208 250 208 Q236 208 224 194 Z" fill="#1f2937" />
+          <rect x="214" y="216" width="72" height="96" rx="16" fill="#1d4ed8" />
+          <line x1="220" y1="234" x2="212" y2="296" stroke="#1e40af" strokeWidth="14" strokeLinecap="round" />
+          <line x1="280" y1="234" x2="288" y2="296" stroke="#1e40af" strokeWidth="14" strokeLinecap="round" />
+          <rect x="222" y="310" width="24" height="72" fill="#374151" />
+          <rect x="254" y="310" width="24" height="72" fill="#374151" />
+          {/* Backpack */}
+          <rect x="228" y="228" width="44" height="58" rx="10" fill="#f59e0b" stroke="#b45309" strokeWidth="3" />
+          {/* Woman from behind, pointing */}
+          <line x1="398" y1="240" x2="366" y2="134" stroke="#9d174d" strokeWidth="13" strokeLinecap="round" />
+          <circle cx="364" cy="126" r="8" fill="#fed7aa" />
+          <circle cx="424" cy="200" r="24" fill="#fed7aa" />
+          <path d="M399 202 Q398 172 424 172 Q450 172 449 202 L454 246 L394 246 Z" fill="#78350f" />
+          <rect x="390" y="230" width="68" height="86" rx="16" fill="#be185d" />
+          <path d="M404 200 L444 200 L448 252 L400 252 Z" fill="#78350f" />
+          <line x1="452" y1="244" x2="460" y2="300" stroke="#9d174d" strokeWidth="13" strokeLinecap="round" />
+          <rect x="398" y="312" width="22" height="70" fill="#1e293b" />
+          <rect x="428" y="312" width="22" height="70" fill="#1e293b" />
+        </svg>
+      );
+
+    case 'scene-x4-set-tables':
+      return (
+        <svg viewBox="0 0 640 400" role="img" aria-label="Nhà hàng không có khách, các bàn đã bày sẵn đĩa, dao nĩa và ly không; ghế đẩy sát vào bàn" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#fef3c7" />
+          <rect x="0" y="230" width="640" height="170" fill="#b08968" />
+          {/* Windows */}
+          {[50, 260, 470].map((x) => (
+            <g key={x}>
+              <rect x={x} y="40" width="120" height="110" fill="#bae6fd" stroke="#92400e" strokeWidth="6" />
+              <line x1={x + 60} y1="40" x2={x + 60} y2="150" stroke="#92400e" strokeWidth="4" />
+            </g>
+          ))}
+          {/* Hanging lamps */}
+          {[215, 425].map((x) => (
+            <g key={x}>
+              <line x1={x} y1="0" x2={x} y2="60" stroke="#475569" strokeWidth="4" />
+              <path d={`M${x - 24} 86 Q${x} 48 ${x + 24} 86 Z`} fill="#0f766e" />
+            </g>
+          ))}
+          {/* Two set tables */}
+          {[30, 340].map((x) => (
+            <g key={x}>
+              {/* Chairs pushed in */}
+              <rect x={x + 40} y="170" width="54" height="70" rx="8" fill="#7c2d12" />
+              <rect x={x + 176} y="170" width="54" height="70" rx="8" fill="#7c2d12" />
+              {/* Table top */}
+              <path d={`M${x + 20} 234 L${x + 250} 234 L${x + 270} 300 L${x} 300 Z`} fill="#ffffff" stroke="#cbd5e1" strokeWidth="3" />
+              <path d={`M${x} 300 L${x + 270} 300 L${x + 262} 336 L${x + 8} 336 Z`} fill="#f1f5f9" stroke="#cbd5e1" strokeWidth="3" />
+              <rect x={x + 22} y="336" width="10" height="48" fill="#57534e" />
+              <rect x={x + 238} y="336" width="10" height="48" fill="#57534e" />
+              {[72, 198].map((dx) => (
+                <g key={dx}>
+                  {/* Plate */}
+                  <ellipse cx={x + dx} cy="272" rx="34" ry="15" fill="#e0e7ff" stroke="#64748b" strokeWidth="3" />
+                  <ellipse cx={x + dx} cy="272" rx="20" ry="8" fill="#ffffff" stroke="#94a3b8" strokeWidth="2" />
+                  {/* Fork and knife */}
+                  <line x1={x + dx - 44} y1="260" x2={x + dx - 48} y2="286" stroke="#475569" strokeWidth="4" strokeLinecap="round" />
+                  <line x1={x + dx + 44} y1="260" x2={x + dx + 48} y2="286" stroke="#475569" strokeWidth="4" strokeLinecap="round" />
+                  {/* Empty glass */}
+                  <path d={`M${x + dx + 22} 218 L${x + dx + 42} 218 L${x + dx + 38} 240 L${x + dx + 26} 240 Z`} fill="#e0f2fe" stroke="#0284c7" strokeWidth="2.5" />
+                  <line x1={x + dx + 32} y1="240" x2={x + dx + 32} y2="252" stroke="#0284c7" strokeWidth="2.5" />
+                  <line x1={x + dx + 24} y1="252" x2={x + dx + 40} y2="252" stroke="#0284c7" strokeWidth="3" />
+                </g>
+              ))}
+            </g>
+          ))}
         </svg>
       );
 

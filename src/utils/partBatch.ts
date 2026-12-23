@@ -1,10 +1,13 @@
 import type { Question, TestAttempt, ToeicPart } from '../types/toeic';
+import { isReserved } from './reservedTests';
 
 /** Một lượt luyện Part: đủ ngắn để làm xong trong một lần ngồi (khoảng 10–25 phút). */
 const BATCH_SIZE = 20;
 /** Cụm câu Part 3, 4, 6, 7 không cắt đôi được nên số câu có thể xê dịch trong khoảng này. */
 const MIN_BATCH = 18;
 const MAX_BATCH = 21;
+/** Đã có từng này câu thì không lấy thêm câu để dành cho thi thử. */
+const ENOUGH_WITHOUT_RESERVED = 10;
 
 export interface PartProgress {
   total: number;
@@ -37,8 +40,8 @@ export function getPartProgress(attempts: TestAttempt[], questions: Question[]):
 
 /**
  * Chọn khoảng 20 câu cho một lượt luyện, giữ nguyên cụm câu chung đoạn hội thoại/văn bản.
- * Thứ tự ưu tiên: câu chưa làm, rồi câu lần trước làm sai, rồi câu chưa làm thuộc Đề Xu Hướng
- * (để dành cho lúc thi thử trọn đề), cuối cùng là câu đã làm đúng từ lâu nhất.
+ * Thứ tự ưu tiên: câu chưa làm, rồi câu lần trước làm sai, rồi câu đã làm đúng từ lâu nhất.
+ * Câu chưa làm thuộc các đề để dành cho thi thử chỉ lấy khi không còn đủ câu khác.
  */
 export function buildPartBatch(attempts: TestAttempt[], questions: Question[]): string[] {
   const latest = latestResults(attempts, questions);
@@ -54,16 +57,16 @@ export function buildPartBatch(attempts: TestAttempt[], questions: Question[]): 
   const ranked = [...units.values()].map((unit, order) => {
     const results = unit.map((q) => latest.get(q.id));
     const unseen = results.some((r) => !r);
-    const fromTrendTest = unit[0].testId.startsWith('trend-');
-    const rank = unseen ? (fromTrendTest ? 2 : 0) : results.some((r) => !r!.correct) ? 1 : 3;
+    const reserved = unseen && isReserved(unit[0]);
+    const rank = reserved ? 3 : unseen ? 0 : results.some((r) => !r!.correct) ? 1 : 2;
     const lastAt = unseen ? '' : results.reduce((max, r) => (r!.at > max ? r!.at : max), '');
-    return { unit, order, rank, lastAt };
+    return { unit, order, rank, lastAt, reserved };
   });
   ranked.sort((a, b) => a.rank - b.rank || a.lastAt.localeCompare(b.lastAt) || a.order - b.order);
 
   const ids: string[] = [];
-  for (const { unit } of ranked) {
-    if (ids.length >= BATCH_SIZE) break;
+  for (const { unit, reserved } of ranked) {
+    if (ids.length >= BATCH_SIZE || (reserved && ids.length >= ENOUGH_WITHOUT_RESERVED)) break;
     if (ids.length + unit.length > MAX_BATCH) {
       if (ids.length >= MIN_BATCH) break;
       continue;

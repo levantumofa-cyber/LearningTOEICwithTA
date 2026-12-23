@@ -50,7 +50,7 @@ export const ExamLobbyView: React.FC<ExamLobbyViewProps> = ({
         <div>
           <h1 className="page-title">Phòng Thi Thử & Luyện Từng Part</h1>
           <p className="page-subtitle">
-            {ALL_QUESTIONS.length} câu hỏi chuẩn TOEIC L&amp;R chạy 100% cục bộ — kèm 5 đề Full 200 câu (có 3 Đề Xu Hướng 2026 đúng cấu trúc đề thật) và tính năng nạp Audio MP3 + Đề ETS gốc.
+            {ALL_QUESTIONS.length} câu hỏi chuẩn TOEIC L&amp;R chạy 100% cục bộ — kèm 6 đề Full 200 câu (có 4 Đề Xu Hướng 2026 đúng cấu trúc đề thật) và tính năng nạp Audio MP3 + Đề ETS gốc.
           </p>
         </div>
         <button type="button" className="btn btn-primary" onClick={() => setImportOpen(true)}>
@@ -248,7 +248,7 @@ export const ExamLobbyView: React.FC<ExamLobbyViewProps> = ({
           <section className="surface-card section-card" style={{ alignItems: 'flex-start' }}>
             <h2 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
               <TrendingUp size={18} />
-              Xu hướng đề gần đây đã đưa vào Đề Xu Hướng 2026 #1, #2, #3
+              Xu hướng đề gần đây đã đưa vào Đề Xu Hướng 2026 #1 đến #4
             </h2>
             <ul style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', paddingInlineStart: '1.1rem', display: 'grid', gap: '0.3rem' }}>
               {TREND_2026_POINTS.map((point) => (
@@ -260,7 +260,7 @@ export const ExamLobbyView: React.FC<ExamLobbyViewProps> = ({
               là đề mới, tự soạn.
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-              {(['trend-1-full', 'trend-2-full', 'trend-3-full'] as const).map((id, i) => (
+              {(['trend-1-full', 'trend-2-full', 'trend-3-full', 'trend-4-full'] as const).map((id, i) => (
                 <button key={id} type="button" className="btn btn-primary btn-sm" onClick={() => onStartMock(id, 'exam')}>
                   <Clock size={15} />
                   Thi thật Đề Xu Hướng 2026 #{i + 1} (200 câu)
@@ -362,53 +362,58 @@ export const ExamLobbyView: React.FC<ExamLobbyViewProps> = ({
           )}
         </div>
       ) : (
-        <div className="card-grid">
-          {PART_METADATA.map((meta) => {
-            const pool = getQuestionsByPart(meta.part);
-            const stat = partStats.find((s) => s.part === meta.part);
-            const progress = getPartProgress(attempts, pool);
+        <>
+          <p className="page-subtitle">
+            Câu mới của Đề #1–#4 và bốn Đề Xu Hướng được để dành cho thi thử, nên lượt luyện lấy từ Đề #5–#8 và các câu bạn đã gặp.
+          </p>
+          <div className="card-grid">
+            {PART_METADATA.map((meta) => {
+              const pool = getQuestionsByPart(meta.part);
+              const stat = partStats.find((s) => s.part === meta.part);
+              const progress = getPartProgress(attempts, pool);
 
-            return (
-              <article key={meta.part} className="surface-card section-card">
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-                  <span className={`badge ${meta.section === 'Listening' ? 'badge-brand' : 'badge-amber'}`}>
-                    {meta.section === 'Listening' ? <Headphones size={13} /> : null}
-                    {meta.section}
-                  </span>
-                  <span className="mono-num" style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                    Đã làm {progress.answered}/{pool.length} câu
-                  </span>
-                </div>
-
-                <div>
-                  <h2 style={{ fontSize: '1.04rem', fontWeight: 800 }}>{meta.title}</h2>
-                  <p style={{ fontSize: '0.82rem', color: 'var(--brand)', fontWeight: 600, marginBlockStart: '0.18rem' }}>
-                    Mục tiêu tốc độ: {meta.targetPaceLabel}
-                  </p>
-                  <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginBlockStart: '0.35rem' }}>
-                    {meta.strategyVi}
-                  </p>
-                </div>
-
-                {stat && stat.accuracy !== null && (
-                  <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                    Tỷ lệ đúng hiện tại: <strong className="mono-num">{stat.accuracy}%</strong> ({stat.correct}/{stat.answered})
+              return (
+                <article key={meta.part} className="surface-card section-card">
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+                    <span className={`badge ${meta.section === 'Listening' ? 'badge-brand' : 'badge-amber'}`}>
+                      {meta.section === 'Listening' ? <Headphones size={13} /> : null}
+                      {meta.section}
+                    </span>
+                    <span className="mono-num" style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+                      Đã làm {progress.answered}/{pool.length} câu
+                    </span>
                   </div>
-                )}
 
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  style={{ marginBlockStart: 'auto', alignSelf: 'flex-start' }}
-                  onClick={() => onStartPart(meta.part)}
-                >
-                  <Play size={15} />
-                  Luyện {meta.title.split(':')[0]} (khoảng 20 câu)
-                </button>
-              </article>
-            );
-          })}
-        </div>
+                  <div>
+                    <h2 style={{ fontSize: '1.04rem', fontWeight: 800 }}>{meta.title}</h2>
+                    <p style={{ fontSize: '0.82rem', color: 'var(--brand)', fontWeight: 600, marginBlockStart: '0.18rem' }}>
+                      Mục tiêu tốc độ: {meta.targetPaceLabel}
+                    </p>
+                    <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginBlockStart: '0.35rem' }}>
+                      {meta.strategyVi}
+                    </p>
+                  </div>
+
+                  {stat && stat.accuracy !== null && (
+                    <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Tỷ lệ đúng hiện tại: <strong className="mono-num">{stat.accuracy}%</strong> ({stat.correct}/{stat.answered})
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    style={{ marginBlockStart: 'auto', alignSelf: 'flex-start' }}
+                    onClick={() => onStartPart(meta.part)}
+                  >
+                    <Play size={15} />
+                    Luyện {meta.title.split(':')[0]} (khoảng 20 câu)
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+        </>
       )}
 
       {/* Attempt History */}

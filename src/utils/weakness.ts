@@ -1,5 +1,6 @@
 import type { AppState, Question, QuestionGroup, ToeicPart, TrapType } from '../types/toeic';
 import { computePartStats } from './scoring';
+import { isReserved } from './reservedTests';
 
 export interface TrapWeakness {
   trapType: TrapType;
@@ -90,6 +91,7 @@ export function analyzeWeakness(appState: AppState, questionMap: Map<string, Que
 /**
  * Đề luyện điểm yếu từ ngân hàng có sẵn (không cần AI): ưu tiên câu chưa làm đúng bao giờ,
  * cùng dạng bẫy hay sai và cùng Part yếu nhất. Câu thuộc cụm (Part 3/4/6/7) lấy nguyên cụm.
+ * Không lấy câu chưa gặp của các đề để dành cho thi thử.
  */
 export function buildWeaknessDrill(
   appState: AppState,
@@ -112,7 +114,10 @@ export function buildWeaknessDrill(
   const weakTrapSet = new Set(profile.weakTraps.map((t) => t.trapType));
   const fallbackParts: ToeicPart[] = [2, 5];
   const pool = [...questionMap.values()].filter(
-    (q) => q.testId !== 'imported-ets' && !answeredRight.has(q.id)
+    (q) =>
+      q.testId !== 'imported-ets' &&
+      !answeredRight.has(q.id) &&
+      (answeredAny.has(q.id) || !isReserved(q))
   );
 
   const score = (q: Question): number => {

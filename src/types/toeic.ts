@@ -75,7 +75,10 @@ export type MockTestId =
   | 'trend-2-reading'
   | 'trend-3-full'
   | 'trend-3-listening'
-  | 'trend-3-reading';
+  | 'trend-3-reading'
+  | 'trend-4-full'
+  | 'trend-4-listening'
+  | 'trend-4-reading';
 
 export type QuestionTestId =
   | 'test-1'
@@ -90,6 +93,8 @@ export type QuestionTestId =
   | 'trend-1'
   | 'trend-2'
   | 'trend-3'
+  | 'trend-4'
+  | 'lesson-pack'
   | 'ai-generated'
   | 'imported-ets';
 
@@ -174,7 +179,8 @@ export type RoadmapAction =
   | { type: 'mock'; testId: MockTestId }
   | { type: 'part'; part: ToeicPart }
   | { type: 'mistakes' }
-  | { type: 'vocab'; category?: string };
+  | { type: 'vocab'; category?: string; newCardGoal?: number }
+  | { type: 'lesson'; lessonId: string };
 
 export interface StudyDay {
   day: number;
@@ -187,6 +193,40 @@ export interface StudyDay {
   tipVi: string;
   action: RoadmapAction;
   actionLabel: string;
+  /** Bài học ngắn nên đọc trước khi luyện trong ngày này. */
+  lessonId?: string;
+  /** Nhóm thẻ từ mới của ngày này và số thẻ nên học. */
+  vocab?: { category: VocabCard['category']; count: number };
+}
+
+export interface LessonExample {
+  en: string;
+  vi: string;
+}
+
+export interface LessonBlock {
+  heading: string;
+  /** Đoạn văn hoặc gạch đầu dòng, viết theo cú pháp của RichText. */
+  bodyVi?: string;
+  /** Ô bảng dùng được **in đậm**. */
+  table?: { headers: string[]; rows: string[][] };
+  /** Lưu ý ngắn đặt ngay dưới bảng. */
+  noteVi?: string;
+  examples?: LessonExample[];
+}
+
+/** Bài học ngắn: đọc khoảng 5 phút, rồi làm vài câu cùng dạng. */
+export interface Lesson {
+  id: string;
+  no: number;
+  section: 'listening' | 'reading';
+  partLabel: string;
+  title: string;
+  goalVi: string;
+  blocks: LessonBlock[];
+  /** Các bước làm trong phòng thi. */
+  stepsVi: string[];
+  questionIds: string[];
 }
 
 export interface VocabCard {
@@ -198,6 +238,10 @@ export interface VocabCard {
     | 'Nhân sự & Quản trị'
     | 'Marketing & Sự kiện'
     | 'Cặp từ dễ nhầm & Collocations'
+    | 'Văn phòng & Công nghệ'
+    | 'Đi lại & Nhà hàng'
+    | 'Nhà đất & Xây dựng'
+    | 'Mua sắm & Chăm sóc khách hàng'
     | 'Từ câu làm sai';
   term: string;
   ipa: string;

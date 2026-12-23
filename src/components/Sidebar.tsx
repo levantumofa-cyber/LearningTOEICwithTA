@@ -7,6 +7,7 @@ import {
   Cloud,
   CloudOff,
   Download,
+  GraduationCap,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -18,7 +19,7 @@ import {
 import type { CloudSyncStatus, CloudUserInfo } from '../utils/cloudSync';
 import { usePwa } from '../utils/pwa';
 
-export type NavSection = 'dashboard' | 'roadmap' | 'exams' | 'mistakes' | 'vocab' | 'ai';
+export type NavSection = 'dashboard' | 'roadmap' | 'lessons' | 'exams' | 'mistakes' | 'vocab' | 'ai';
 
 interface SidebarProps {
   activeTab: NavSection;
@@ -62,6 +63,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const navItems: { id: NavSection; label: string; icon: React.ReactNode; badge?: string | number }[] = [
     { id: 'dashboard', label: 'Tổng quan tiến độ', icon: <LayoutDashboard size={18} /> },
     { id: 'roadmap', label: 'Lộ trình 28 ngày', icon: <CalendarDays size={18} /> },
+    { id: 'lessons', label: 'Bài học ngắn', icon: <GraduationCap size={18} /> },
     { id: 'exams', label: 'Phòng thi thử & Luyện Part', icon: <ClipboardCheck size={18} /> },
     {
       id: 'mistakes',
