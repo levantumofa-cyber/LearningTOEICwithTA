@@ -65,7 +65,7 @@ export function App() {
   /** Bài mới đang chờ xác nhận vì còn một bài làm dở (chỉ lưu được một bài nháp). */
   const [pendingSession, setPendingSession] = useState<ActiveSessionConfig | null>(null);
   const [reviewAttempt, setReviewAttempt] = useState<TestAttempt | null>(null);
-  const [vocabCategoryPreset, setVocabCategoryPreset] = useState<string | undefined>(undefined);
+  const [vocabPreset, setVocabPreset] = useState<{ category?: string; newCardGoal?: number }>({});
   const [openLessonId, setOpenLessonId] = useState<string | null>(null);
   const [aiSubTab, setAiSubTab] = useState<AiHubSubTab>('tutor');
   const [aiContextQuestionId, setAiContextQuestionId] = useState<string | null>(null);
@@ -461,7 +461,7 @@ export function App() {
       setActiveTab('mistakes');
     } else if (action.type === 'vocab') {
       setReviewAttempt(null);
-      setVocabCategoryPreset(action.category);
+      setVocabPreset({ category: action.category, newCardGoal: action.newCardGoal });
       setActiveTab('vocab');
     } else if (action.type === 'lesson') {
       setReviewAttempt(null);
@@ -599,6 +599,7 @@ export function App() {
       <Sidebar
         activeTab={activeTab}
         onSelectTab={(tab) => {
+          if (tab === 'vocab') setVocabPreset({});
           setActiveTab(tab);
           setReviewAttempt(null);
           setOpenLessonId(null);
@@ -742,7 +743,8 @@ export function App() {
               masteredVocabIds={appState.masteredVocabIds}
               vocabSrs={appState.vocabSrs}
               aiConfig={appState.settings.ai}
-              initialCategory={vocabCategoryPreset}
+              initialCategory={vocabPreset.category}
+              newCardGoal={vocabPreset.newCardGoal}
               onRateSrs={handleRateVocabSrs}
               mistakeExtraCards={mistakeVocab.extraCards}
               mistakeCardIds={mistakeVocab.mistakeCardIds}

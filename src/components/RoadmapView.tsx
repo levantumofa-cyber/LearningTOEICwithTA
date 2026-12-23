@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, Clock, GraduationCap } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, Clock, GraduationCap } from 'lucide-react';
 import { getLesson } from '../data/lessons';
 import { ROADMAP_DAYS } from '../data/roadmap';
 import type { AppState, Question, RoadmapAction } from '../types/toeic';
@@ -151,6 +151,18 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
                   >
                     <GraduationCap size={15} />
                     Đọc Bài {lesson.no}
+                  </button>
+                )}
+                {day.vocab && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() =>
+                      onExecuteAction({ type: 'vocab', category: day.vocab!.category, newCardGoal: day.vocab!.count })
+                    }
+                  >
+                    <BookOpen size={15} />
+                    Học {day.vocab.count} thẻ mới
                   </button>
                 )}
                 <button

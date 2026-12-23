@@ -11,7 +11,7 @@ import { analyzeLearnerProfile } from '../utils/aiCoach';
 import { computePartStats, formatDuration } from '../utils/scoring';
 import { buildFinalSprint, isFinalSprint, isTaskDone } from '../utils/finalSprint';
 import { buildStudyPace } from '../utils/studyPace';
-import { getDueVocabIds } from '../utils/srs';
+import { getDueVocabIds, isNewCard } from '../utils/srs';
 import type { AiHubSubTab } from './AiHubView';
 import { FinalSprintPanel } from './FinalSprint';
 
@@ -81,6 +81,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const aiProfile = analyzeLearnerProfile(appState, questionMap);
   const mistakeVocab = buildMistakeVocabDeck(appState.mistakes, questionMap);
   const dueVocabCount = getDueVocabIds([...VOCAB_CARDS, ...mistakeVocab.extraCards], appState.vocabSrs).length;
+  const newVocabCount = VOCAB_CARDS.filter((c) => isNewCard(c, appState.vocabSrs)).length;
   const aiProviderLabel = getActiveProviderLabel(appState.settings.ai);
   const chartAttempts = [...mockAttempts].slice(0, 8).reverse();
 
@@ -265,6 +266,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     Đọc Bài {nextLesson.no} trước
                   </button>
                 )}
+                {nextDay.vocab && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() =>
+                      onExecuteRoadmapAction({
+                        type: 'vocab',
+                        category: nextDay.vocab!.category,
+                        newCardGoal: nextDay.vocab!.count,
+                      })
+                    }
+                  >
+                    Học {nextDay.vocab.count} thẻ mới
+                  </button>
+                )}
                 <button type="button" className="btn btn-ghost btn-sm" onClick={onOpenRoadmap}>
                   Xem cả lộ trình
                 </button>
@@ -296,9 +312,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
             <div className="queue-body">
               <h3>Thẻ từ vựng đến hạn</h3>
-              <p>{mistakeVocab.extraCards.length > 0 ? `Gồm ${mistakeVocab.extraCards.length} từ lấy từ câu bạn làm sai.` : 'Ôn theo lịch lặp lại ngắt quãng.'}</p>
+              <p>
+                {dueVocabCount === 0
+                  ? 'Chưa có thẻ nào tới lịch ôn.'
+                  : mistakeVocab.extraCards.length > 0
+                    ? 'Gồm cả từ lấy từ câu bạn làm sai.'
+                    : 'Ôn theo lịch lặp lại ngắt quãng.'}
+                {newVocabCount > 0 && ` Còn ${newVocabCount} thẻ mới chưa học.`}
+              </p>
               <button type="button" className="btn btn-secondary btn-sm" onClick={() => onExecuteRoadmapAction({ type: 'vocab' })}>
-                <BookOpen size={14} /> Ôn thẻ từ
+                <BookOpen size={14} /> {dueVocabCount === 0 && newVocabCount > 0 ? 'Học thẻ mới' : 'Ôn thẻ từ'}
               </button>
             </div>
           </div>

@@ -1,4 +1,5 @@
 import type { VocabCard } from '../types/toeic';
+import { EXTRA_VOCAB_CARDS } from './vocabularyExtra';
 
 export const VOCAB_CATEGORIES: VocabCard['category'][] = [
   'Tài chính & Kế toán',
@@ -7,9 +8,13 @@ export const VOCAB_CATEGORIES: VocabCard['category'][] = [
   'Nhân sự & Quản trị',
   'Marketing & Sự kiện',
   'Cặp từ dễ nhầm & Collocations',
+  'Văn phòng & Công nghệ',
+  'Đi lại & Nhà hàng',
+  'Nhà đất & Xây dựng',
+  'Mua sắm & Chăm sóc khách hàng',
 ];
 
-export const VOCAB_CARDS: VocabCard[] = [
+const CORE_VOCAB_CARDS: VocabCard[] = [
   // 1. Tài chính & Kế toán (10)
   {
     id: 'v-fin-1',
@@ -682,3 +687,6 @@ export const VOCAB_CARDS: VocabCard[] = [
     toeicTipVi: 'Bẫy cặp từ tương quan: No sooner đi với THAN; Hardly/Scarcely đi với WHEN!',
   },
 ];
+
+/** 60 thẻ đầu (ngày 2 đến 9) rồi tới 150 thẻ thêm (từ ngày 12). Trong mỗi nhóm, thẻ đầu luôn đứng trước. */
+export const VOCAB_CARDS: VocabCard[] = [...CORE_VOCAB_CARDS, ...EXTRA_VOCAB_CARDS];

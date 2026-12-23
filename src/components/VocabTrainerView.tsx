@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -12,15 +12,19 @@ import { VOCAB_CARDS, VOCAB_CATEGORIES } from '../data/vocabulary';
 import type { AiConfig, SrsCardState, VocabCard } from '../types/toeic';
 import { generateVocabAiDeepDive } from '../utils/aiClient';
 import { toeicSpeech } from '../utils/speech';
-import { formatNextDueLabel, getDueVocabIds, isCardDue } from '../utils/srs';
+import { formatNextDueLabel, getDueVocabIds, isCardDue, isNewCard } from '../utils/srs';
 import { RichText } from './RichText';
 import { MISTAKE_VOCAB_CATEGORY } from '../utils/mistakeVocab';
+
+type MasteryFilter = 'all' | 'due' | 'new' | 'learning' | 'mastered';
 
 interface VocabTrainerViewProps {
   masteredVocabIds: string[];
   vocabSrs: Record<string, SrsCardState>;
   aiConfig: AiConfig;
   initialCategory?: string;
+  /** Số thẻ mới nên học khi mở từ một ngày trong lộ trình. */
+  newCardGoal?: number;
   onToggleMastered: (cardId: string, mastered: boolean) => void;
   onRateSrs: (cardId: string, quality: 1 | 2 | 3 | 4) => void;
   /** Thẻ sinh từ câu làm sai (không trùng bộ có sẵn). */
@@ -34,6 +38,7 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
   vocabSrs,
   aiConfig,
   initialCategory,
+  newCardGoal,
   onToggleMastered,
   onRateSrs,
   mistakeExtraCards = [],
@@ -45,7 +50,17 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
 
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory ?? 'all');
   const [mode, setMode] = useState<'flashcards' | 'quiz'>('flashcards');
-  const [filterMastery, setFilterMastery] = useState<'all' | 'due' | 'learning' | 'mastered'>('all');
+  // Mở từ một ngày trong lộ trình thì vào thẻ mới của nhóm trước; mở từ nơi khác thì ôn thẻ đến hạn trước.
+  const pickFilter = (cat: string): MasteryFilter => {
+    const cards = allCards.filter((c) => inCategory(c, cat));
+    const hasNew = cards.some((c) => isNewCard(c, vocabSrs));
+    const hasDue = cards.some((c) => isCardDue(c, vocabSrs));
+    if (cat !== 'all' && hasNew) return 'new';
+    if (hasDue) return 'due';
+    return hasNew ? 'new' : 'all';
+  };
+  const [filterMastery, setFilterMastery] = useState<MasteryFilter>(() => pickFilter(initialCategory ?? 'all'));
+  const [learnedNow, setLearnedNow] = useState(0);
   const [cardIndex, setCardIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [aiDeepDive, setAiDeepDive] = useState<{ cardId: string; text: string; provider: string } | null>(null);
@@ -59,13 +74,30 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
   useEffect(() => {
     if (initialCategory) {
       setSelectedCategory(initialCategory);
+      setFilterMastery(pickFilter(initialCategory));
+      setLearnedNow(0);
       setCardIndex(0);
       setFlipped(false);
     }
+    // Chỉ chọn lại bộ lọc khi đổi nhóm từ bên ngoài, không phải sau mỗi lần chấm thẻ.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialCategory]);
+
+  // Trên điện thoại hàng chủ đề phải cuộn ngang: kéo chủ đề đang chọn vào giữa để luôn nhìn thấy.
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const list = tabsRef.current;
+    const active = list?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (list && active) list.scrollLeft = active.offsetLeft - list.offsetLeft - (list.clientWidth - active.offsetWidth) / 2;
+  }, [selectedCategory]);
 
   const dueIds = useMemo(
     () => getDueVocabIds(allCards.filter((c) => inCategory(c, selectedCategory)), vocabSrs),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [allCards, mistakeCardIds, selectedCategory, vocabSrs]
+  );
+  const newCount = useMemo(
+    () => allCards.filter((c) => inCategory(c, selectedCategory) && isNewCard(c, vocabSrs)).length,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [allCards, mistakeCardIds, selectedCategory, vocabSrs]
   );
@@ -74,7 +106,8 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
     return allCards.filter((c) => {
       if (!inCategory(c, selectedCategory)) return false;
       const isMastered = masteredVocabIds.includes(c.id);
-      if (filterMastery === 'due' && !isCardDue(vocabSrs[c.id])) return false;
+      if (filterMastery === 'due' && !isCardDue(c, vocabSrs)) return false;
+      if (filterMastery === 'new' && !isNewCard(c, vocabSrs)) return false;
       if (filterMastery === 'learning' && isMastered) return false;
       if (filterMastery === 'mastered' && !isMastered) return false;
       return true;
@@ -87,7 +120,10 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
 
   const startQuiz = () => {
     const pool = allCards.filter((c) => inCategory(c, selectedCategory));
-    const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(10, pool.length));
+    // Hỏi thẻ đã học trước, thiếu mới lấy thêm thẻ chưa học.
+    const shuffle = (cards: VocabCard[]) => [...cards].sort(() => Math.random() - 0.5);
+    const isSeen = (c: VocabCard) => Boolean(vocabSrs[c.id]) || masteredVocabIds.includes(c.id);
+    const shuffled = [...shuffle(pool.filter(isSeen)), ...shuffle(pool.filter((c) => !isSeen(c)))].slice(0, 10);
 
     const built = shuffled.map((target) => {
       const distractors = allCards
@@ -109,7 +145,7 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
     setMode('quiz');
   };
 
-  const masteredCount = masteredVocabIds.length;
+  const masteredCount = allCards.filter((c) => masteredVocabIds.includes(c.id)).length;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
@@ -117,7 +153,7 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
         <div>
           <h1 className="page-title">Từ Vựng Trọng Tâm TOEIC 800+</h1>
           <p className="page-subtitle">
-            60 từ khóa & Collocations tần suất cao nhất trong đề thi thật — phát âm chuẩn và ghi chú bẫy.
+            {VOCAB_CARDS.length} thẻ theo {VOCAB_CATEGORIES.length} chủ đề hay gặp trong đề, có phát âm, câu ví dụ và cách dùng.
           </p>
         </div>
 
@@ -137,7 +173,7 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
       </div>
 
       {/* Accessible Category Tabs */}
-      <div className="tablist" role="tablist" aria-label="Chủ đề từ vựng TOEIC">
+      <div ref={tabsRef} className="tablist vocab-topics" role="tablist" aria-label="Chủ đề từ vựng TOEIC">
         <button
           type="button"
           role="tab"
@@ -192,6 +228,7 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
                 [
                   { id: 'all', label: 'Tất cả thẻ' },
                   { id: 'due', label: `Cần ôn hôm nay (${dueIds.length})` },
+                  { id: 'new', label: `Thẻ mới (${newCount})` },
                   { id: 'learning', label: 'Chưa thuộc' },
                   { id: 'mastered', label: 'Đã thuộc' },
                 ] as const
@@ -215,9 +252,41 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
             </span>
           </div>
 
+          {filterMastery === 'new' && learnedNow > 0 && (
+            <p role="status" style={{ textAlign: 'center', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+              {newCardGoal && learnedNow >= newCardGoal ? (
+                <>Đã học <strong className="mono-num">{learnedNow}</strong> thẻ mới, đủ phần của ngày này. Bạn có thể dừng ở đây.</>
+              ) : (
+                <>
+                  Đã học <strong className="mono-num">{newCardGoal ? `${learnedNow}/${newCardGoal}` : learnedNow}</strong> thẻ mới.
+                </>
+              )}
+            </p>
+          )}
+
           {!currentCard ? (
             <div className="surface-card section-card" style={{ textAlign: 'center', padding: '2rem' }}>
-              <p style={{ color: 'var(--text-secondary)' }}>Không có thẻ nào khớp bộ lọc hiện tại.</p>
+              <p style={{ color: 'var(--text-secondary)' }}>
+                {filterMastery === 'new'
+                  ? 'Nhóm này không còn thẻ mới.'
+                  : filterMastery === 'due'
+                    ? 'Chưa có thẻ nào tới lịch ôn.'
+                    : 'Không có thẻ nào khớp bộ lọc hiện tại.'}
+              </p>
+              {((filterMastery === 'new' && dueIds.length > 0) || (filterMastery === 'due' && newCount > 0)) && (
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  style={{ marginBlockStart: '0.75rem' }}
+                  onClick={() => {
+                    setFilterMastery(filterMastery === 'new' ? 'due' : 'new');
+                    setCardIndex(0);
+                    setFlipped(false);
+                  }}
+                >
+                  {filterMastery === 'new' ? `Ôn ${dueIds.length} thẻ đến hạn` : `Học thẻ mới (${newCount})`}
+                </button>
+              )}
             </div>
           ) : (
             <div className="flashcard-wrap">
@@ -276,7 +345,12 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
                 ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBlock: 'auto' }}>
                     <div>
-                      <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-muted)' }}>NGHĨA TIẾNG VIỆT</span>
+                      <div style={{ fontSize: '1.05rem', fontWeight: 700 }}>
+                        {currentCard.term}{' '}
+                        {currentCard.pos && (
+                          <em style={{ fontSize: '0.86rem', fontWeight: 400, color: 'var(--text-muted)' }}>{currentCard.pos}</em>
+                        )}
+                      </div>
                       <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--brand)' }}>
                         {currentCard.meaningVi}
                       </div>
@@ -342,6 +416,7 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
                         type="button"
                         className={`btn btn-sm ${btn.cls}`}
                         onClick={() => {
+                          if (isNewCard(currentCard, vocabSrs)) setLearnedNow((n) => n + 1);
                           onRateSrs(currentCard.id, btn.q);
                           onToggleMastered(currentCard.id, btn.q >= 3);
                           setFlipped(false);
@@ -361,7 +436,7 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
                     ))}
                   </div>
 
-                  <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
+                  <div className="flashcard-nav">
                     <button
                       type="button"
                       className="btn btn-secondary btn-sm"
@@ -375,7 +450,7 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
                       Trước
                     </button>
 
-                    <div style={{ display: 'flex', gap: '0.45rem' }}>
+                    <div className="flashcard-nav-marks">
                       <button
                         type="button"
                         className="btn btn-ghost btn-sm"
