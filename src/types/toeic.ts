@@ -66,7 +66,10 @@ export type MockTestId =
   | 'mock-full'
   | 'mock-full-2'
   | 'mock-200'
-  | 'mock-200-b';
+  | 'mock-200-b'
+  | 'trend-1-full'
+  | 'trend-1-listening'
+  | 'trend-1-reading';
 
 export type QuestionTestId =
   | 'test-1'
@@ -78,6 +81,7 @@ export type QuestionTestId =
   | 'test-7'
   | 'test-8'
   | 'triple-pack'
+  | 'trend-1'
   | 'ai-generated'
   | 'imported-ets';
 

@@ -17,6 +17,7 @@ export default defineConfig({
           if (id.includes('src/data/test3') || id.includes('src/data/test4')) return 'toeic-bank-3-4';
           if (id.includes('src/data/test5') || id.includes('src/data/test6')) return 'toeic-bank-5-6';
           if (id.includes('src/data/test7') || id.includes('src/data/test8')) return 'toeic-bank-7-8';
+          if (id.includes('src/data/trend2026')) return 'toeic-bank-trend-2026';
           if (id.includes('src/data/part1Scenes')) return 'toeic-scenes';
         },
       },
