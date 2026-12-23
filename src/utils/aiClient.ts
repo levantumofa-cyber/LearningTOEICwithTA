@@ -369,7 +369,7 @@ export async function generateAiQuestions(params: {
     effectivePart === '7-double' || effectivePart === '7-triple' ? 7 : effectivePart;
 
   const partGuideMap: Record<Exclude<AiGeneratorPart, 'auto'>, string> = {
-    2: `Part 2 (Question-Response): Tạo ${expectedCount} câu độc lập, mỗi câu ĐÚNG 3 options (A, B, C), ưu tiên bẫy câu trả lời gián tiếp & đồng âm.`,
+    2: `Part 2 (Question-Response): Tạo ${expectedCount} câu độc lập, mỗi câu ĐÚNG 3 options (A, B, C), ưu tiên bẫy câu trả lời gián tiếp & đồng âm. 3 options dài ngắn tương đương (chênh không quá 5 từ); đáp án đúng chỉ là option dài nhất trong khoảng 1/3 số câu.`,
     3: `Part 3 (Short Conversation): Tạo 1 đoạn hội thoại (audioLines gồm 5–6 lượt nói giữa Man và Woman) và ĐÚNG 3 câu hỏi 4 đáp án liên kết (questions).`,
     4: `Part 4 (Short Talk): Tạo 1 bài độc thoại ngắn (audioLines gồm 2 lượt: Narrator + Man/Woman thông báo/voicemail) và ĐÚNG 3 câu hỏi 4 đáp án liên kết.`,
     5: `Part 5 (Incomplete Sentences): Tạo ${expectedCount} câu độc lập có chỗ trống _______ và ĐÚNG 4 options (A–D) chuẩn ngữ pháp/collocation 850+.`,
