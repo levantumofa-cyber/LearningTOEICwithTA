@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { CheckCircle2, PlayCircle, RotateCcw, Sparkles } from 'lucide-react';
+import { Part1SceneSvg } from '../data/part1Scenes';
 import type { AiConfig, MistakeRecord, Question, QuestionGroup, ToeicPart } from '../types/toeic';
 import { AiMistakeExplainer } from './AiMistakeExplainer';
 import { AudioPlayer } from './AudioPlayer';
+import { GraphicCard, ReadingDocumentCard } from './GraphicCard';
 
 interface MistakeNotebookViewProps {
   mistakes: Record<string, MistakeRecord>;
@@ -154,9 +156,37 @@ export const MistakeNotebookView: React.FC<MistakeNotebookViewProps> = ({
                   </div>
                 </div>
 
-                <p style={{ fontWeight: 600, fontSize: '0.98rem' }}>{question.prompt}</p>
+                {question.part === 1 && question.sceneId && (
+                  <div className="scene-frame" style={{ maxInlineSize: '24rem' }}>
+                    <Part1SceneSvg sceneId={question.sceneId} />
+                  </div>
+                )}
 
                 {audioLines && <AudioPlayer lines={audioLines} defaultSpeed={defaultSpeed} title="Nghe lại audio câu này" />}
+
+                {group?.graphic && <GraphicCard graphic={group.graphic} />}
+
+                {group?.documents && (
+                  <details style={{ border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', padding: '0.75rem' }}>
+                    <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: '0.9rem' }}>
+                      Xem lại văn bản đọc ({group.title})
+                    </summary>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBlockStart: '0.75rem' }}>
+                      {group.documents.map((doc) => (
+                        <ReadingDocumentCard key={doc.id} doc={doc} />
+                      ))}
+                    </div>
+                  </details>
+                )}
+
+                <p style={{ fontWeight: 600, fontSize: '0.98rem' }}>{question.prompt}</p>
+
+                {rec.lastChoice !== undefined && rec.lastChoice !== question.correctIndex && question.options[rec.lastChoice] && (
+                  <div style={{ padding: '0.75rem 0.9rem', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--danger-soft)' }}>
+                    <strong style={{ color: 'var(--danger)' }}>Lần gần nhất bạn chọn ({LETTERS[rec.lastChoice]}): </strong>
+                    <span>{question.options[rec.lastChoice]}</span>
+                  </div>
+                )}
 
                 <div style={{ padding: '0.75rem 0.9rem', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--success-soft)' }}>
                   <strong style={{ color: 'var(--success)' }}>

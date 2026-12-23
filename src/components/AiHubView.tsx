@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   Bot,
   Mic,
   MicOff,
@@ -11,7 +12,7 @@ import {
   Volume2,
   Wand2,
 } from 'lucide-react';
-import type { AiChatMessage, AppState, Question, QuestionGroup } from '../types/toeic';
+import type { AiChatMessage, AppState, Question, QuestionGroup, SessionDraft } from '../types/toeic';
 import { askAiTutor, generateAiQuestions, getActiveProviderLabel } from '../utils/aiClient';
 import { analyzeLearnerProfile, type AiGeneratorPart } from '../utils/aiCoach';
 import { WeaknessDrillCard } from './WeaknessDrillCard';
@@ -38,6 +39,8 @@ interface AiHubViewProps {
   onUpdateChatHistory: (messages: AiChatMessage[]) => void;
   onSaveCustomContent: (questions: Question[], groups: QuestionGroup[]) => void;
   onClearCustomQuestions: () => void;
+  savedDraft?: SessionDraft | null;
+  onResumeDraft?: () => void;
   onLaunchQuestions: (label: string, questionIds: string[]) => void;
   onOpenSettings: () => void;
 }
@@ -66,6 +69,8 @@ export const AiHubView: React.FC<AiHubViewProps> = ({
   onUpdateChatHistory,
   onSaveCustomContent,
   onClearCustomQuestions,
+  savedDraft,
+  onResumeDraft,
   onLaunchQuestions,
   onOpenSettings,
 }) => {
@@ -111,6 +116,8 @@ export const AiHubView: React.FC<AiHubViewProps> = ({
     [appState, questionMap]
   );
 
+  // Đề ETS tự nạp cũng nằm trong customQuestions, nên chỉ lấy câu do AI tạo.
+  const aiQuestions = appState.customQuestions.filter((q) => q.testId === 'ai-generated');
   const contextQuestion = contextQuestionId ? questionMap.get(contextQuestionId) : undefined;
   const providerLabel = getActiveProviderLabel(appState.settings.ai);
   const activeSentence =
@@ -140,8 +147,10 @@ export const AiHubView: React.FC<AiHubViewProps> = ({
         appState,
         questionMap,
         contextQuestion,
+        contextGroup: contextQuestion?.groupId ? groupMap.get(contextQuestion.groupId) : undefined,
+        chosenIndex: contextQuestion ? appState.mistakes[contextQuestion.id]?.lastChoice : undefined,
         previousGeminiInteractionId: geminiInteractionId,
-        recentHistory: nextWithUser,
+        recentHistory: appState.aiChatHistory,
       });
 
       if (res.geminiInteractionId) {
@@ -296,10 +305,10 @@ export const AiHubView: React.FC<AiHubViewProps> = ({
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.6rem' }}>
               <h2 style={{ fontSize: '1.04rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
                 <Bot size={18} />
-                Chẩn đoán điểm yếu & Dự phóng 14 ngày
+                Chẩn đoán điểm yếu
               </h2>
               <span className="badge badge-success mono-num">
-                {profile.projectedScore !== null ? `Dự phóng: ~${profile.projectedScore}/990` : 'Chưa có dự phóng'} • Ưu tiên Part {profile.recommendedFocusPart}
+                {profile.latestScore !== null ? `Điểm gần nhất: ${profile.latestScore}/990` : 'Chưa có điểm thi thử'} • Ưu tiên Part {profile.recommendedFocusPart}
               </span>
             </div>
 
@@ -335,6 +344,13 @@ export const AiHubView: React.FC<AiHubViewProps> = ({
                 </button>
               )}
             </div>
+
+            {savedDraft && onResumeDraft && (
+              <button type="button" className="btn btn-secondary btn-sm" style={{ alignSelf: 'flex-start' }} onClick={onResumeDraft}>
+                <ArrowLeft size={14} />
+                Quay lại bài đang làm dở
+              </button>
+            )}
 
             {contextQuestion && (
               <div className="tip-box" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
@@ -554,20 +570,20 @@ export const AiHubView: React.FC<AiHubViewProps> = ({
                 {genBusy ? 'Đang tạo bộ câu hỏi...' : 'Tạo bộ câu hỏi AI'}
               </button>
 
-              {appState.customQuestions.length > 0 && (
+              {aiQuestions.length > 0 && (
                 <>
                   <button
                     type="button"
                     className="btn btn-secondary"
                     onClick={() =>
                       onLaunchQuestions(
-                        `Kho câu hỏi AI đã lưu (${appState.customQuestions.length} câu)`,
-                        appState.customQuestions.map((q) => q.id)
+                        `Kho câu hỏi AI đã lưu (${aiQuestions.length} câu)`,
+                        aiQuestions.map((q) => q.id)
                       )
                     }
                   >
                     <Play size={15} />
-                    Luyện toàn bộ kho AI ({appState.customQuestions.length} câu)
+                    Luyện toàn bộ kho AI ({aiQuestions.length} câu)
                   </button>
                   <button type="button" className="btn btn-ghost btn-sm" onClick={onClearCustomQuestions}>
                     <Trash2 size={14} />

@@ -1,4 +1,4 @@
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, type Interactions } from '@google/genai';
 import { balanceQuestion } from './answerBalance';
 import type {
   AiChatMessage,
@@ -58,8 +58,35 @@ export function getActiveProviderLabel(ai: AiConfig): string {
   return 'AI Cục Bộ (0-API-Key)';
 }
 
-function createGeminiClient(apiKey: string): GoogleGenAI {
-  return new GoogleGenAI({ apiKey: apiKey.trim() });
+const FREE_TIER_GEMINI_MODEL: AiConfig['geminiModel'] = 'gemini-helium';
+
+type GeminiRequest = Omit<Interactions.InteractionCreateParamsNonStreaming, 'model'>;
+
+/** Lỗi do khóa không được dùng mô hình đã chọn (gói miễn phí, hết hạn mức, mô hình ngừng hoạt động). */
+function isModelAccessError(err: unknown): boolean {
+  const status = (err as { status?: number })?.status;
+  return status === 403 || status === 404 || status === 429;
+}
+
+/**
+ * Gọi Gemini bằng mô hình đã chọn; nếu khóa không dùng được mô hình đó thì thử lại một lần
+ * bằng mô hình có gói miễn phí, để khóa miễn phí vẫn chạy được mọi tính năng AI.
+ */
+async function callGemini(
+  ai: AiConfig,
+  request: GeminiRequest
+): Promise<{ text: string; id: string; model: string }> {
+  const client = new GoogleGenAI({ apiKey: ai.geminiApiKey.trim() });
+  const run = async (model: string) => {
+    const interaction = await client.interactions.create({ ...request, model });
+    return { text: interaction.output_text?.trim() ?? '', id: interaction.id, model };
+  };
+  try {
+    return await run(ai.geminiModel);
+  } catch (err) {
+    if (ai.geminiModel === FREE_TIER_GEMINI_MODEL || !isModelAccessError(err)) throw err;
+    return run(FREE_TIER_GEMINI_MODEL);
+  }
 }
 
 async function callOpenAiCompatible(
@@ -116,18 +143,14 @@ export async function testAiConnection(
       if (!ai.geminiApiKey.trim()) {
         return { ok: false, message: 'Vui lòng nhập Gemini API Key trước khi kiểm tra.' };
       }
-      const client = createGeminiClient(ai.geminiApiKey);
-      const interaction = await client.interactions.create({
-        model: ai.geminiModel,
-        input: 'Reply with OK only.',
-        store: false,
-      });
-      const txt = interaction.output_text?.trim();
+      const { text, model } = await callGemini(ai, { input: 'Reply with OK only.', store: false });
+      if (!text) return { ok: false, message: 'Đã gọi API nhưng chưa nhận được phản hồi văn bản.' };
       return {
-        ok: Boolean(txt),
-        message: txt
-          ? `Kết nối thành công tới ${ai.geminiModel}!`
-          : 'Đã gọi API nhưng chưa nhận được phản hồi văn bản.',
+        ok: true,
+        message:
+          model === ai.geminiModel
+            ? `Kết nối thành công tới ${model}!`
+            : `Khóa hoạt động, nhưng không dùng được ${ai.geminiModel} (mô hình này cần khóa trả phí, hoặc khóa đã hết lượt). App sẽ tự dùng ${model}.`,
       };
     }
 
@@ -150,6 +173,10 @@ export async function askAiTutor(params: {
   appState: AppState;
   questionMap: Map<string, Question>;
   contextQuestion?: Question;
+  /** Đoạn văn / hội thoại chứa câu đang hỏi. */
+  contextGroup?: QuestionGroup;
+  /** Phương án học viên đã chọn sai ở câu này (nếu có). */
+  chosenIndex?: number;
   previousGeminiInteractionId?: string;
   recentHistory?: AiChatMessage[];
 }): Promise<{
@@ -164,6 +191,8 @@ export async function askAiTutor(params: {
     appState,
     questionMap,
     contextQuestion,
+    contextGroup,
+    chosenIndex,
     previousGeminiInteractionId,
     recentHistory = [],
   } = params;
@@ -183,28 +212,35 @@ export async function askAiTutor(params: {
   ].join('\n');
 
   const questionContextBlock = contextQuestion
-    ? `\n\n[Câu hỏi đang hỏi (Part ${contextQuestion.part}, Bẫy ${contextQuestion.trapType})]\nPrompt: ${contextQuestion.prompt}\nOptions: ${contextQuestion.options.map((o, i) => `${['A', 'B', 'C', 'D'][i]}. ${o}`).join(' | ')}\nCorrect Option: ${['A', 'B', 'C', 'D'][contextQuestion.correctIndex]}\nNote: ${contextQuestion.explanationVi}`
+    ? `\n\n${[
+        `[Câu hỏi đang hỏi • Part ${contextQuestion.part} • Dạng bẫy: ${contextQuestion.trapType}]`,
+        buildQuestionContext(contextQuestion, contextGroup),
+        `[Câu hỏi] ${contextQuestion.prompt}`,
+        `[Phương án]\n${contextQuestion.options.map((o, i) => `${OPTION_LETTERS[i]}. ${o}`).join('\n')}`,
+        `[Đáp án đúng] ${OPTION_LETTERS[contextQuestion.correctIndex]}`,
+        chosenIndex !== undefined ? `[Học viên chọn] ${OPTION_LETTERS[chosenIndex]}` : '',
+        `[Ghi chú của đề] ${contextQuestion.explanationVi}`,
+      ]
+        .filter(Boolean)
+        .join('\n\n')}`
     : '';
 
   const fullUserInput = `${prompt.trim()}${questionContextBlock}`;
 
   try {
     if (ai.provider === 'gemini') {
-      const client = createGeminiClient(ai.geminiApiKey);
-      const interaction = await client.interactions.create({
-        model: ai.geminiModel,
+      const { text, id, model } = await callGemini(ai, {
         system_instruction: systemInstruction,
         input: fullUserInput,
         ...(previousGeminiInteractionId
           ? { previous_interaction_id: previousGeminiInteractionId }
           : {}),
       });
-      const text = interaction.output_text?.trim();
-      if (!text) throw new Error('Empty output');
+      if (!text) throw new Error('Mô hình không trả về nội dung.');
       return {
         reply: text,
-        providerLabel: `Gemini (${ai.geminiModel})`,
-        geminiInteractionId: interaction.id,
+        providerLabel: `Gemini (${model})`,
+        geminiInteractionId: id,
       };
     }
 
@@ -419,10 +455,9 @@ export async function generateAiQuestions(params: {
 
   try {
     let rawJsonText = '';
+    let providerLabel = getActiveProviderLabel(ai);
     if (ai.provider === 'gemini') {
-      const client = createGeminiClient(ai.geminiApiKey);
-      const interaction = await client.interactions.create({
-        model: ai.geminiModel,
+      const res = await callGemini(ai, {
         system_instruction: 'Bạn là chuyên gia biên soạn đề thi TOEIC ETS chuẩn mực quốc tế.',
         input: generationPrompt,
         store: false,
@@ -432,7 +467,8 @@ export async function generateAiQuestions(params: {
           schema: jsonSchema,
         },
       });
-      rawJsonText = interaction.output_text ?? '';
+      rawJsonText = res.text;
+      providerLabel = `Gemini (${res.model})`;
     } else {
       rawJsonText = await callOpenAiCompatible(
         ai,
@@ -442,7 +478,10 @@ export async function generateAiQuestions(params: {
             content:
               'Bạn là chuyên gia biên soạn đề thi TOEIC ETS. Chỉ trả về JSON object hợp lệ theo yêu cầu.',
           },
-          { role: 'user', content: generationPrompt },
+          {
+            role: 'user',
+            content: `${generationPrompt}\n\nJSON phải đúng schema sau (giữ nguyên tên khóa, correctIndex đếm từ 0):\n${JSON.stringify(jsonSchema)}`,
+          },
         ],
         true
       );
@@ -554,8 +593,8 @@ export async function generateAiQuestions(params: {
     return {
       questions: validQuestions,
       groups,
-      providerLabel: getActiveProviderLabel(ai),
-      noteVi: `Đã sinh mới ${validQuestions.length} câu (${effectivePart === '7-triple' ? 'Đoạn ba Part 7' : effectivePart === '7-double' ? 'Đoạn kép Part 7' : `Part ${numericPart}`}) bằng ${getActiveProviderLabel(ai)} và lưu vào kho luyện tập.`,
+      providerLabel,
+      noteVi: `Đã sinh mới ${validQuestions.length} câu (${effectivePart === '7-triple' ? 'Đoạn ba Part 7' : effectivePart === '7-double' ? 'Đoạn kép Part 7' : `Part ${numericPart}`}) bằng ${providerLabel} và lưu vào kho luyện tập.`,
     };
   } catch (err) {
     const errMsg = err instanceof Error ? err.message : String(err);
@@ -586,15 +625,9 @@ export async function generateVocabAiDeepDive(
 
   try {
     if (ai.provider === 'gemini') {
-      const client = createGeminiClient(ai.geminiApiKey);
-      const interaction = await client.interactions.create({
-        model: ai.geminiModel,
-        input: prompt,
-        store: false,
-      });
-      const txt = interaction.output_text?.trim();
-      if (!txt) throw new Error('Empty output');
-      return { text: txt, providerLabel: `Gemini (${ai.geminiModel})` };
+      const { text, model } = await callGemini(ai, { input: prompt, store: false });
+      if (!text) throw new Error('Mô hình không trả về nội dung.');
+      return { text, providerLabel: `Gemini (${model})` };
     }
     const txt = await callOpenAiCompatible(ai, [{ role: 'user', content: prompt }]);
     return { text: txt, providerLabel: `BYOK (${ai.customModel})` };
@@ -698,16 +731,13 @@ export async function explainMistakeWithAi(params: {
 
   try {
     if (ai.provider === 'gemini') {
-      const client = createGeminiClient(ai.geminiApiKey);
-      const interaction = await client.interactions.create({
-        model: ai.geminiModel,
+      const { text, model } = await callGemini(ai, {
         system_instruction: systemInstruction,
         input,
         store: false,
       });
-      const text = interaction.output_text?.trim();
       if (!text) throw new Error('Mô hình không trả về nội dung.');
-      return { text, providerLabel: `Gemini (${ai.geminiModel})`, fromCloud: true };
+      return { text, providerLabel: `Gemini (${model})`, fromCloud: true };
     }
     const text = await callOpenAiCompatible(ai, [
       { role: 'system', content: systemInstruction },
@@ -766,16 +796,14 @@ export async function scoreSpeakingWritingWithAi(params: {
     let raw: string;
     let providerLabel: string;
     if (ai.provider === 'gemini') {
-      const client = createGeminiClient(ai.geminiApiKey);
-      const interaction = await client.interactions.create({
-        model: ai.geminiModel,
+      const res = await callGemini(ai, {
         system_instruction: systemInstruction,
         input,
         store: false,
       });
-      raw = interaction.output_text?.trim() ?? '';
+      raw = res.text;
       if (!raw) throw new Error('Mô hình không trả về nội dung.');
-      providerLabel = `Gemini (${ai.geminiModel})`;
+      providerLabel = `Gemini (${res.model})`;
     } else {
       raw = await callOpenAiCompatible(
         ai,

@@ -1,7 +1,7 @@
 {
   "name": "Learning with LevTu — TOEIC",
   "short_name": "LevTu TOEIC",
-  "description": "Ứng dụng luyện thi TOEIC L&R 14 ngày chạy 100% cục bộ với 439 câu hỏi, 2 đề Full 200 câu tách biệt, nạp Audio MP3 ETS và Gia sư AI.",
+  "description": "Ứng dụng luyện thi TOEIC L&R với hơn 1.000 câu hỏi tự soạn, 5 đề Full 200 câu, nạp Audio MP3 ETS và Gia sư AI.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f3f5f8",

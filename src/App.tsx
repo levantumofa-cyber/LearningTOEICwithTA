@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AiHubView, type AiHubSubTab } from './components/AiHubView';
 import { DashboardView } from './components/DashboardView';
+import { DraftConflictDialog } from './components/DraftConflictDialog';
 import { ExamLobbyView } from './components/ExamLobbyView';
 import { MistakeNotebookView } from './components/MistakeNotebookView';
 import { ResultsReviewView } from './components/ResultsReviewView';
@@ -58,6 +59,8 @@ export function App() {
   const [activeSession, setActiveSession] = useState<ActiveSessionConfig | null>(null);
   const [activeDraft, setActiveDraft] = useState<SessionDraft | null>(null);
   const [savedDraft, setSavedDraft] = useState<SessionDraft | null>(() => loadSessionDraft());
+  /** Bài mới đang chờ xác nhận vì còn một bài làm dở (chỉ lưu được một bài nháp). */
+  const [pendingSession, setPendingSession] = useState<ActiveSessionConfig | null>(null);
   const [reviewAttempt, setReviewAttempt] = useState<TestAttempt | null>(null);
   const [vocabCategoryPreset, setVocabCategoryPreset] = useState<string | undefined>(undefined);
   const [aiSubTab, setAiSubTab] = useState<AiHubSubTab>('tutor');
@@ -70,8 +73,9 @@ export function App() {
   const appStateRef = useRef<AppState>(appState);
   const savedDraftRef = useRef<SessionDraft | null>(savedDraft);
   const cloudReadyRef = useRef(false);
-  const skipNextStatePushRef = useRef(false);
-  const skipNextDraftPushRef = useRef(false);
+  // Bản đang có trên cloud: chỉ đẩy lên khi dữ liệu trên máy khác bản này.
+  const cloudStateRef = useRef<AppState | null>(null);
+  const cloudDraftRef = useRef<SessionDraft | null>(null);
 
   appStateRef.current = appState;
   savedDraftRef.current = savedDraft;
@@ -124,15 +128,15 @@ export function App() {
     setCloudError(null);
 
     performInitialCloudSync(cloudUser.uid, appStateRef.current, savedDraftRef.current)
-      .then(({ state: syncedState, draft: syncedDraft, syncedAt }) => {
+      .then(({ state: syncedState, draft: syncedDraft, syncedAt, draftError }) => {
         if (!active) return;
 
-        skipNextStatePushRef.current = true;
+        cloudStateRef.current = syncedState;
         setAppState(syncedState);
         saveAppState(syncedState);
         applyColorScheme(syncedState.settings.theme);
 
-        skipNextDraftPushRef.current = true;
+        cloudDraftRef.current = syncedDraft;
         setSavedDraft(syncedDraft);
         if (syncedDraft) {
           saveSessionDraft(syncedDraft);
@@ -142,13 +146,14 @@ export function App() {
 
         cloudReadyRef.current = true;
         setLastSyncedAt(syncedAt);
-        setCloudSyncStatus('synced');
+        setCloudError(draftError);
+        setCloudSyncStatus(draftError ? 'error' : 'synced');
 
         unsubscribeRemote = subscribeCloudUpdates(cloudUser.uid, {
           getLocalState: () => appStateRef.current,
           onRemoteState: (remoteState, updatedAt) => {
             if (!active) return;
-            skipNextStatePushRef.current = true;
+            cloudStateRef.current = remoteState;
             setAppState(remoteState);
             saveAppState(remoteState);
             applyColorScheme(remoteState.settings.theme);
@@ -157,7 +162,7 @@ export function App() {
           },
           onRemoteDraft: (remoteDraft, updatedAt) => {
             if (!active) return;
-            skipNextDraftPushRef.current = true;
+            cloudDraftRef.current = remoteDraft;
             setSavedDraft(remoteDraft);
             if (remoteDraft) {
               saveSessionDraft(remoteDraft);
@@ -190,16 +195,14 @@ export function App() {
   // Debounced auto-push of appState to Firestore
   useEffect(() => {
     if (!cloudUser || !cloudReadyRef.current) return;
-    if (skipNextStatePushRef.current) {
-      skipNextStatePushRef.current = false;
-      return;
-    }
+    if (appState === cloudStateRef.current) return;
 
     const uid = cloudUser.uid;
     const timer = window.setTimeout(() => {
       setCloudSyncStatus('syncing');
       pushStateToCloud(uid, appState)
         .then((ts) => {
+          cloudStateRef.current = appState;
           setLastSyncedAt(ts);
           setCloudError(null);
           setCloudSyncStatus('synced');
@@ -216,15 +219,13 @@ export function App() {
   // Debounced auto-push of savedDraft to Firestore
   useEffect(() => {
     if (!cloudUser || !cloudReadyRef.current) return;
-    if (skipNextDraftPushRef.current) {
-      skipNextDraftPushRef.current = false;
-      return;
-    }
+    if (savedDraft === cloudDraftRef.current) return;
 
     const uid = cloudUser.uid;
     const timer = window.setTimeout(() => {
       pushDraftToCloud(uid, savedDraft)
         .then((ts) => {
+          cloudDraftRef.current = savedDraft;
           setLastSyncedAt(ts);
           setCloudError(null);
         })
@@ -261,12 +262,14 @@ export function App() {
     if (!cloudUser) return;
     setCloudSyncStatus('syncing');
     setCloudError(null);
+    const state = appStateRef.current;
+    const draft = savedDraftRef.current;
     try {
-      const [ts] = await Promise.all([
-        pushStateToCloud(cloudUser.uid, appStateRef.current),
-        pushDraftToCloud(cloudUser.uid, savedDraftRef.current),
-      ]);
+      const ts = await pushStateToCloud(cloudUser.uid, state);
+      cloudStateRef.current = state;
       setLastSyncedAt(ts);
+      await pushDraftToCloud(cloudUser.uid, draft);
+      cloudDraftRef.current = draft;
       setCloudSyncStatus('synced');
     } catch (err) {
       setCloudError(err instanceof Error ? err.message : 'Không thể đồng bộ lên cloud.');
@@ -313,12 +316,28 @@ export function App() {
     });
   };
 
+  const launchSession = (session: ActiveSessionConfig) => {
+    setPendingSession(null);
+    setReviewAttempt(null);
+    setActiveDraft(null);
+    setActiveSession(session);
+  };
+
+  // App chỉ giữ được một bài làm dở, nên hỏi trước khi bài mới ghi đè lên bài cũ.
+  const requestSession = (session: ActiveSessionConfig) => {
+    const draft = loadSessionDraft();
+    if (draft && Object.keys(draft.answers).length > 0) {
+      setSavedDraft(draft);
+      setPendingSession(session);
+      return;
+    }
+    launchSession(session);
+  };
+
   const handleStartMock = (testId: MockTestId, mode: RunnerMode) => {
     const test = getMockTestById(testId);
     if (!test) return;
-    setReviewAttempt(null);
-    setActiveDraft(null);
-    setActiveSession({
+    requestSession({
       label: test.title,
       sourceType: 'mock',
       sourceId: test.id,
@@ -330,6 +349,7 @@ export function App() {
 
   const handleResumeSavedDraft = () => {
     const draft = loadSessionDraft();
+    setPendingSession(null);
     if (!draft) {
       setSavedDraft(null);
       return;
@@ -345,9 +365,7 @@ export function App() {
   };
 
   const handleStartImportedExam = (exam: ImportedExam, mode: RunnerMode) => {
-    setReviewAttempt(null);
-    setActiveDraft(null);
-    setActiveSession({
+    requestSession({
       label: exam.title,
       sourceType: 'mock',
       sourceId: exam.id,
@@ -406,8 +424,7 @@ export function App() {
   const handleStartPart = (part: ToeicPart) => {
     const questions = getQuestionsByPart(part);
     if (questions.length === 0) return;
-    setReviewAttempt(null);
-    setActiveSession({
+    requestSession({
       label: `Luyện sâu Part ${part} (${questions.length} câu)`,
       sourceType: 'part',
       sourceId: `part-${part}`,
@@ -419,8 +436,7 @@ export function App() {
 
   const handleStartMistakeDrill = (questionIds: string[]) => {
     if (questionIds.length === 0) return;
-    setReviewAttempt(null);
-    setActiveSession({
+    requestSession({
       label: `Ôn tập lỗi sai (${questionIds.length} câu)`,
       sourceType: 'mistakes',
       sourceId: 'mistakes-drill',
@@ -466,6 +482,8 @@ export function App() {
 
   const handleAskAiAboutQuestion = (questionId: string) => {
     setActiveSession(null);
+    setActiveDraft(null);
+    setSavedDraft(loadSessionDraft()); // bài đang làm dở vẫn còn để quay lại làm tiếp
     setReviewAttempt(null);
     setAiContextQuestionId(questionId);
     setAiSubTab('tutor');
@@ -474,8 +492,7 @@ export function App() {
 
   const handleLaunchCustomQuestions = (label: string, questionIds: string[]) => {
     if (questionIds.length === 0) return;
-    setReviewAttempt(null);
-    setActiveSession({
+    requestSession({
       label,
       sourceType: 'part',
       sourceId: 'ai-adaptive',
@@ -675,8 +692,15 @@ export function App() {
                 }))
               }
               onSaveCustomContent={handleSaveCustomContent}
+              savedDraft={savedDraft}
+              onResumeDraft={handleResumeSavedDraft}
               onClearCustomQuestions={() =>
-                setAppState((prev) => ({ ...prev, customQuestions: [], customGroups: [] }))
+                // Chỉ xóa câu do AI tạo; đề ETS tự nạp cũng nằm trong customQuestions nên phải giữ lại.
+                setAppState((prev) => ({
+                  ...prev,
+                  customQuestions: prev.customQuestions.filter((q) => q.testId !== 'ai-generated'),
+                  customGroups: prev.customGroups.filter((g) => g.testId !== 'ai-generated'),
+                }))
               }
               onLaunchQuestions={handleLaunchCustomQuestions}
               onOpenSettings={() => setSettingsOpen(true)}
@@ -709,6 +733,18 @@ export function App() {
           )}
         </div>
       </main>
+
+      <DraftConflictDialog
+        draft={pendingSession ? savedDraft : null}
+        nextLabel={pendingSession?.label ?? ''}
+        onResume={handleResumeSavedDraft}
+        onReplace={() => {
+          if (!pendingSession) return;
+          handleDiscardSavedDraft();
+          launchSession(pendingSession);
+        }}
+        onCancel={() => setPendingSession(null)}
+      />
 
       <SettingsDialog
         open={settingsOpen}
@@ -773,15 +809,22 @@ const TestRunnerWithMistakeSync: React.FC<WrapperProps> = ({
         const q = questionMap.get(qId);
         if (!q) continue;
         const chosen = attempt.answers[qId];
-        const isWrong = chosen !== q.correctIndex;
         const isFlagged = attempt.flaggedIds.includes(qId);
+        const isPractice = attempt.mode === 'practice';
+        // Bài luyện nộp giữa chừng: câu chưa làm không phải là câu sai.
+        if (isPractice && chosen === undefined && !isFlagged) continue;
+        const isWrong = isPractice
+          ? chosen !== undefined && chosen !== q.correctIndex
+          : chosen !== q.correctIndex;
+        // Bài luyện đã ghi lỗi ngay lúc chọn đáp án, nên khi nộp không cộng thêm lần nữa.
+        const alreadyCounted = isPractice && isWrong && Boolean(next[qId]?.wrongCount);
 
         if (isWrong || isFlagged) {
           const existing = next[qId];
           next[qId] = {
             questionId: qId,
-            wrongCount: (existing?.wrongCount ?? 0) + (isWrong ? 1 : 0),
-            lastWrongAt: now,
+            wrongCount: (existing?.wrongCount ?? 0) + (isWrong && !alreadyCounted ? 1 : 0),
+            lastWrongAt: isWrong || !existing ? now : existing.lastWrongAt,
             flagged: Boolean(existing?.flagged || isFlagged),
             mastered: isWrong ? false : existing?.mastered ?? false,
             lastChoice: isWrong ? chosen : existing?.lastChoice,

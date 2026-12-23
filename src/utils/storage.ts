@@ -10,7 +10,7 @@ export function getDefaultAiConfig(): AiConfig {
   return {
     provider: 'local',
     geminiApiKey: '',
-    geminiModel: 'gemini-4-neon',
+    geminiModel: 'gemini-helium',
     customBaseUrl: 'https://api.openai.com/v1',
     customApiKey: '',
     customModel: 'gpt-4o-mini',
@@ -124,13 +124,14 @@ export function applyColorScheme(theme: ThemePreference): void {
   }
 }
 
+/** Số ngày còn lại tới ngày thi: 0 = hôm nay thi, số âm = kỳ thi đã qua. */
 export function getDaysUntilExam(examDateStr: string): number {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const parsed = new Date(`${examDateStr}T00:00:00`);
   if (Number.isNaN(parsed.getTime())) return 14;
   const diffMs = parsed.getTime() - today.getTime();
-  return Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+  return Math.round(diffMs / (1000 * 60 * 60 * 24));
 }
 
 export function exportProgressJson(state: AppState): string {

@@ -150,7 +150,7 @@ export function getScoreBandInfo(score: number): { label: string; cefr: string; 
     return {
       label: 'Khá — Mục tiêu bứt phá',
       cefr: 'B2',
-      commentVi: 'Đủ nền tảng để tăng 100–150 điểm trong 14 ngày nếu giảm lỗi sai bất cẩn ở Part 3/4 và tối ưu tốc độ Part 5.',
+      commentVi: 'Nền tảng ổn. Muốn lên nhanh, hãy giảm lỗi bất cẩn ở Part 3/4 và làm Part 5 nhanh hơn để dành giờ cho Part 7.',
     };
   }
   return {
@@ -175,6 +175,8 @@ export function computePartStats(
       if (!q) continue;
       const bucket = counts.get(q.part);
       if (!bucket) continue;
+      // Bài luyện nộp giữa chừng: chỉ tính câu đã làm. Thi thật thì bỏ trống vẫn là sai.
+      if (attempt.mode === 'practice' && attempt.answers[qId] === undefined) continue;
       bucket.answered += 1;
       if (attempt.answers[qId] === q.correctIndex) {
         bucket.correct += 1;

@@ -123,7 +123,7 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
     const text = await file.text();
     const parsed = parseImportedProgress(text);
     if (!parsed) {
-      setStatusMessage('Tệp JSON không hợp lệ hoặc không đúng định dạng TOEIC Sprint 14.');
+      setStatusMessage('Tệp JSON không hợp lệ hoặc không phải bản sao lưu của app này.');
     } else {
       onImportState(parsed);
       setStatusMessage('Đã khôi phục toàn bộ tiến độ học tập!');
@@ -308,10 +308,18 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
                     })
                   }
                 >
-                  <option value="gemini-4-neon">gemini-4-neon (Mặc định — Thông minh &amp; tốc độ cao)</option>
-                  <option value="gemini-4-hydrogen">gemini-4-hydrogen (Cân bằng, nhanh)</option>
-                  <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Siêu tốc, tiết kiệm)</option>
+                  <option value="gemini-helium">gemini-helium (Nên dùng: nhanh, có gói miễn phí)</option>
+                  <option value="gemini-4-neon">gemini-4-neon (Mạnh hơn, chỉ chạy với khóa trả phí)</option>
+                  <option value="gemini-4-hydrogen">gemini-4-hydrogen (Bản trước của helium)</option>
+                  <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Nhanh nhất, đơn giản hơn)</option>
                 </select>
+                <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                  Lấy khóa miễn phí tại{' '}
+                  <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" style={{ color: 'var(--brand)' }}>
+                    aistudio.google.com/apikey
+                  </a>
+                  . Nếu khóa không dùng được mô hình đã chọn, app tự chuyển sang gemini-helium.
+                </p>
               </div>
             </div>
           )}

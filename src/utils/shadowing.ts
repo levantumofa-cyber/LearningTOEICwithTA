@@ -261,7 +261,8 @@ export function startShadowingRecognition(callbacks: {
   /** Nghe liên tục cho tới khi gọi hàm dừng (dùng cho bài nói dài). */
   continuous?: boolean;
   onTranscript: (text: string, isFinal: boolean) => void;
-  onError: (message: string) => void;
+  /** code: mã lỗi của trình duyệt ("not-allowed", "no-speech", "network"…). */
+  onError: (message: string, code?: string) => void;
   onEnd: () => void;
 }): (() => void) | null {
   const Ctor = getSpeechRecognitionCtor();
@@ -291,11 +292,11 @@ export function startShadowingRecognition(callbacks: {
   recognition.onerror = (event) => {
     const err = event.error ?? 'unknown';
     if (err === 'not-allowed' || err === 'service-not-allowed') {
-      callbacks.onError('Quyền micro bị từ chối. Hãy cấp quyền micro hoặc nhập câu nghe được vào ô văn bản để chấm khớp.');
+      callbacks.onError('Quyền micro bị từ chối. Hãy cấp quyền micro hoặc nhập câu nghe được vào ô văn bản để chấm khớp.', err);
     } else if (err === 'no-speech') {
-      callbacks.onError('Chưa thu được giọng nói. Hãy thử lại gần micro hơn hoặc gõ nội dung nghe được.');
+      callbacks.onError('Chưa thu được giọng nói. Hãy thử lại gần micro hơn hoặc gõ nội dung nghe được.', err);
     } else if (err !== 'aborted') {
-      callbacks.onError(`Không thể nhận diện giọng nói (${err}). Hãy dùng ô nhập văn bản bên dưới.`);
+      callbacks.onError(`Không thể nhận diện giọng nói (${err}). Hãy dùng ô nhập văn bản bên dưới.`, err);
     }
   };
 

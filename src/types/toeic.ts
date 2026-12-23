@@ -215,7 +215,7 @@ export type AiProviderMode = 'local' | 'gemini' | 'openai-compatible';
 export interface AiConfig {
   provider: AiProviderMode;
   geminiApiKey: string;
-  geminiModel: 'gemini-4-hydrogen' | 'gemini-3.5-flash-lite' | 'gemini-4-neon';
+  geminiModel: 'gemini-helium' | 'gemini-4-neon' | 'gemini-4-hydrogen' | 'gemini-3.5-flash-lite';
   customBaseUrl: string;
   customApiKey: string;
   customModel: string;

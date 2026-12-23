@@ -72,6 +72,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
   ];
 
+  const countdownLabel =
+    daysLeft > 0 ? `Còn ${daysLeft} ngày` : daysLeft === 0 ? 'Hôm nay thi' : 'Kỳ thi đã qua';
+
   const handleClickNav = (tab: NavSection) => {
     onSelectTab(tab);
     if (mobileOpen) onToggleMobile();
@@ -81,10 +84,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <>
       <header className="mobile-topbar">
         <div className="brand-box">
-          <div className="brand-mark">T14</div>
+          <img className="brand-mark" src="/icons/icon-192.png" alt="" />
           <div>
-            <div className="brand-title">TOEIC Sprint 14</div>
-            <div className="brand-sub">Còn {daysLeft} ngày • Mục tiêu {targetScore}</div>
+            <div className="brand-title">Learning with LevTu</div>
+            <div className="brand-sub">{countdownLabel} • Mục tiêu {targetScore}</div>
           </div>
         </div>
         <button
@@ -106,10 +109,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       <aside className={`app-sidebar ${mobileOpen ? 'open' : ''}`} aria-label="Điều hướng chính">
         <div className="brand-box">
-          <div className="brand-mark">T14</div>
+          <img className="brand-mark" src="/icons/icon-192.png" alt="" />
           <div>
-            <div className="brand-title">TOEIC Sprint 14</div>
-            <div className="brand-sub">Còn {daysLeft} ngày • Mục tiêu {targetScore}</div>
+            <div className="brand-title">Learning with LevTu</div>
+            <div className="brand-sub">{countdownLabel} • Mục tiêu {targetScore}</div>
           </div>
         </div>
 

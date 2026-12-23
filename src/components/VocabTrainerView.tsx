@@ -344,9 +344,15 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
                         onClick={() => {
                           onRateSrs(currentCard.id, btn.q);
                           onToggleMastered(currentCard.id, btn.q >= 3);
-                          if (safeIndex < filteredCards.length - 1) {
-                            setCardIndex((i) => i + 1);
-                            setFlipped(false);
+                          setFlipped(false);
+                          // Thẻ vừa chấm có thể rời khỏi danh sách đang lọc; khi đó thẻ kế tiếp
+                          // tự thế chỗ, tăng chỉ số nữa sẽ bỏ sót một thẻ.
+                          const staysInList =
+                            filterMastery === 'all' ||
+                            (filterMastery === 'learning' && btn.q < 3) ||
+                            (filterMastery === 'mastered' && btn.q >= 3);
+                          if (staysInList && safeIndex < filteredCards.length - 1) {
+                            setCardIndex(safeIndex + 1);
                           }
                         }}
                       >

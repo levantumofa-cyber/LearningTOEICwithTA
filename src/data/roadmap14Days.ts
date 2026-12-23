@@ -41,7 +41,7 @@ export const ROADMAP_14_DAYS: StudyDay[] = [
     focusParts: 'Part 2 (Hỏi - Đáp)',
     estimatedMinutes: 40,
     tasks: [
-      { id: 'd3-t1', text: 'Hoàn thành bộ 16 câu Part 2 với tốc độ 1.0x và kiểm tra mọi bẫy đồng âm.' },
+      { id: 'd3-t1', text: 'Làm ít nhất 25 câu Part 2 với tốc độ 1.0x và kiểm tra mọi bẫy đồng âm.' },
       { id: 'd3-t2', text: 'Nghe lại các câu sai ở tốc độ 1.15x để làm quen nhịp phản xạ phòng thi.' },
       { id: 'd3-t3', text: 'Thuộc mẫu đáp án gián tiếp ("I haven\'t checked yet", "Ask Helen...").' },
     ],
@@ -105,7 +105,7 @@ export const ROADMAP_14_DAYS: StudyDay[] = [
     focusParts: 'Part 5 (< 20 giây/câu)',
     estimatedMinutes: 40,
     tasks: [
-      { id: 'd7-t1', text: 'Giải toàn bộ 20 câu Part 5, đặt mục tiêu hoàn thành trong dưới 7 phút.' },
+      { id: 'd7-t1', text: 'Làm 30 câu Part 5 trong tối đa 10 phút, đúng nhịp đề thật.' },
       { id: 'd7-t2', text: 'Ghi nhớ nhóm giới từ bẫy: despite vs although, within vs during, comply with vs adhere to.' },
       { id: 'd7-t3', text: 'Học 10 cặp từ dễ nhầm & Collocations.' },
     ],
@@ -137,7 +137,7 @@ export const ROADMAP_14_DAYS: StudyDay[] = [
     focusParts: 'Part 6 (Điền đoạn văn)',
     estimatedMinutes: 35,
     tasks: [
-      { id: 'd9-t1', text: 'Luyện tập cả 2 đoạn Part 6 và kiểm tra mạch liên kết đại từ/từ nối.' },
+      { id: 'd9-t1', text: 'Luyện 4 đoạn Part 6 (16 câu, tối đa 8 phút) và kiểm tra mạch liên kết đại từ/từ nối.' },
       { id: 'd9-t2', text: 'Với câu điền cả câu, đối chiếu từ khóa chuyển ý ở câu trước và câu ngay sau chỗ trống.' },
       { id: 'd9-t3', text: 'Học 10 thẻ từ vựng Marketing & Sự kiện.' },
     ],
@@ -153,7 +153,7 @@ export const ROADMAP_14_DAYS: StudyDay[] = [
     focusParts: 'Part 7 (Đọc hiểu)',
     estimatedMinutes: 50,
     tasks: [
-      { id: 'd10-t1', text: 'Luyện trọn bộ 20 câu Part 7 trong giao diện chia đôi màn hình (Split-Pane).' },
+      { id: 'd10-t1', text: 'Luyện ít nhất 20 câu Part 7 trong giao diện chia đôi màn hình (Split-Pane).' },
       { id: 'd10-t2', text: 'Thực hành kỹ năng giải câu "What does Ms. X mean when she writes..." và câu hỏi NOT.' },
       { id: 'd10-t3', text: 'Rèn thói quen đối chiếu bảng giá/hạn chót giữa Văn bản 1 và Văn bản 2.' },
     ],

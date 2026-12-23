@@ -8,12 +8,45 @@ interface PlayCallbacks {
   onError?: (message: string) => void;
 }
 
+const FEMALE_VOICE =
+  /\b(female|woman|samantha|victoria|karen|zira|hazel|susan|aria|jenny|libby|sonia|natasha|ava|allison|nicky|kate|serena|martha|catherine|moira|tessa|fiona|michelle|emma|ana|olivia|maisie|shelley|sandy|flo)\b/i;
+const MALE_VOICE =
+  /\b(male|man|david|mark|daniel|george|ryan|guy|alex|christopher|william|aaron|arthur|gordon|nathan|evan|tom|fred|oliver|lee|reed|rocko|eddy|andrew|brian|eric|roger|steffan|thomas|james)\b/i;
+
+const MAX_CHUNK_CHARS = 200;
+
+/**
+ * Chia lời thoại dài thành nhiều đoạn ngắn theo câu: Chrome có thể tự ngắt giữa chừng
+ * khi đọc một đoạn quá dài (bài nói Part 4 có dòng dài hơn 700 ký tự).
+ */
+export function splitForSpeech(text: string): string[] {
+  if (text.length <= MAX_CHUNK_CHARS) return [text];
+  const sentences = text
+    .replace(/([.!?]["'”’)]?)\s+(?=["'“‘(]?[A-Z0-9])/g, '$1\u0000')
+    .replace(/\b(Mr|Ms|Mrs|Dr|St|No|Inc|Ltd|Co|Corp|vs|a\.m|p\.m)\.\u0000/g, '$1. ')
+    .split('\u0000');
+  const chunks: string[] = [];
+  for (const sentence of sentences) {
+    const last = chunks[chunks.length - 1];
+    if (last !== undefined && last.length + sentence.length + 1 <= MAX_CHUNK_CHARS) {
+      chunks[chunks.length - 1] = `${last} ${sentence}`;
+    } else {
+      chunks.push(sentence);
+    }
+  }
+  return chunks;
+}
+
 class ToeicSpeechController {
   private sessionId = 0;
   private pauseTimer: number | null = null;
   private voices: SpeechSynthesisVoice[] = [];
   private currentLines: AudioLine[] = [];
   private currentIndex = 0;
+  /** Phần đọc tiếp theo khi bị tạm dừng đúng lúc nghỉ giữa hai câu. */
+  private pendingNext: (() => void) | null = null;
+  /** Giữ tham chiếu để trình duyệt không dọn mất utterance trước khi đọc xong. */
+  private currentUtterance: SpeechSynthesisUtterance | null = null;
   private currentCallbacks: PlayCallbacks = {};
   private state: 'idle' | 'playing' | 'paused' = 'idle';
 
@@ -58,20 +91,25 @@ class ToeicSpeechController {
     const preferredPool = voices.filter((v) => v.lang.toLowerCase().startsWith(localePrefix));
     const pool = preferredPool.length > 0 ? preferredPool : voices;
 
-    const femaleHints = ['female', 'samantha', 'victoria', 'karen', 'zira', 'hazel', 'susan', 'aria', 'jenny', 'libby', 'sonia', 'natasha'];
-    const maleHints = ['male', 'david', 'mark', 'daniel', 'george', 'ryan', 'guy', 'alex', 'christopher', 'william'];
-
     const isFemaleSpeaker = speaker === 'Woman' || speaker === 'Woman 2';
     const isMaleSpeaker = speaker === 'Man' || speaker === 'Man 2';
 
-    const matchByHint = (hints: string[]) =>
-      pool.find((v) => hints.some((h) => v.name.toLowerCase().includes(h)));
+    // Ưu tiên đúng giới tính trong đúng giọng vùng, rồi mới tới giọng vùng khác:
+    // câu hỏi "What does the man…" cần phân biệt được người nói.
+    const pickGender = (wanted: RegExp, opposite: RegExp) => {
+      const second = speaker.endsWith('2') ? 1 : 0;
+      for (const list of [pool, voices]) {
+        const matches = list.filter((v) => wanted.test(v.name));
+        if (matches.length > 0) return matches[second] ?? matches[0];
+      }
+      return pool.find((v) => !opposite.test(v.name)) ?? pool[0];
+    };
 
     let chosen: SpeechSynthesisVoice | undefined;
     if (isFemaleSpeaker) {
-      chosen = matchByHint(femaleHints) ?? pool[0];
+      chosen = pickGender(FEMALE_VOICE, MALE_VOICE);
     } else if (isMaleSpeaker) {
-      chosen = matchByHint(maleHints) ?? pool[Math.min(1, pool.length - 1)];
+      chosen = pickGender(MALE_VOICE, FEMALE_VOICE);
     } else {
       chosen = pool[0];
     }
@@ -100,10 +138,14 @@ class ToeicSpeechController {
   public stop(): void {
     this.sessionId += 1;
     this.clearTimer();
+    this.pendingNext = null;
+    this.currentUtterance = null;
     this.state = 'idle';
     this.currentIndex = 0;
     if (this.isSupported()) {
       window.speechSynthesis.cancel();
+      // Đang tạm dừng mà dừng hẳn thì phải bỏ trạng thái "paused", nếu không lần phát sau sẽ im lặng.
+      window.speechSynthesis.resume();
     }
     this.currentCallbacks.onStateChange?.('idle');
     this.currentCallbacks.onLineChange?.(-1);
@@ -111,17 +153,20 @@ class ToeicSpeechController {
 
   public pause(): void {
     if (!this.isSupported() || this.state !== 'playing') return;
-    this.clearTimer();
-    window.speechSynthesis.pause();
+    // Đang nghỉ giữa hai câu: chỉ dừng đồng hồ, câu sau (pendingNext) sẽ đọc khi bấm tiếp tục.
+    if (this.pauseTimer !== null) this.clearTimer();
+    else window.speechSynthesis.pause();
     this.state = 'paused';
     this.currentCallbacks.onStateChange?.('paused');
   }
 
   public resume(): void {
     if (!this.isSupported() || this.state !== 'paused') return;
-    window.speechSynthesis.resume();
     this.state = 'playing';
     this.currentCallbacks.onStateChange?.('playing');
+    const next = this.pendingNext;
+    if (next) next();
+    else window.speechSynthesis.resume();
   }
 
   public playLines(lines: AudioLine[], callbacks: PlayCallbacks = {}): void {
@@ -155,8 +200,26 @@ class ToeicSpeechController {
     const line = this.currentLines[index];
     this.currentIndex = index;
     this.currentCallbacks.onLineChange?.(index);
+    this.speakChunk(line, splitForSpeech(line.text), 0, activeSession, () => {
+      const delayMs = line.speaker === 'Narrator' ? 360 : 420;
+      this.pendingNext = () => {
+        this.pendingNext = null;
+        this.pauseTimer = null;
+        this.speakIndex(index + 1, activeSession);
+      };
+      this.pauseTimer = window.setTimeout(this.pendingNext, delayMs);
+    });
+  }
 
-    const utterance = new SpeechSynthesisUtterance(line.text);
+  private speakChunk(
+    line: AudioLine,
+    chunks: string[],
+    chunkIndex: number,
+    activeSession: number,
+    onLineEnd: () => void
+  ): void {
+    const utterance = new SpeechSynthesisUtterance(chunks[chunkIndex]);
+    this.currentUtterance = utterance;
     const { voice, pitch } = this.pickVoice(line.speaker, line.accent);
     if (voice) {
       utterance.voice = voice;
@@ -168,11 +231,12 @@ class ToeicSpeechController {
     utterance.rate = this.currentCallbacks.rate ?? 1.0;
 
     utterance.onend = () => {
-      if (activeSession !== this.sessionId) return;
-      const delayMs = line.speaker === 'Narrator' ? 360 : 420;
-      this.pauseTimer = window.setTimeout(() => {
-        this.speakIndex(index + 1, activeSession);
-      }, delayMs);
+      if (activeSession !== this.sessionId || this.currentUtterance !== utterance) return;
+      if (chunkIndex + 1 < chunks.length) {
+        this.speakChunk(line, chunks, chunkIndex + 1, activeSession, onLineEnd);
+      } else {
+        onLineEnd();
+      }
     };
 
     utterance.onerror = (event) => {
@@ -214,6 +278,7 @@ class ToeicSpeechController {
       utterance.lang = accent === 'UK' ? 'en-GB' : 'en-US';
     }
     utterance.rate = rate;
+    this.currentUtterance = utterance;
     window.speechSynthesis.speak(utterance);
   }
 }

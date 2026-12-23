@@ -165,9 +165,9 @@ export const TEST7_READING_QUESTIONS: Question[] = [
     part: 5,
     number: 30,
     prompt: 'All freight forwarders must _______ with the updated maritime emissions reporting standards before the second quarter begins.',
-    options: ['adhere', 'comply', 'conform', 'observe'],
+    options: ['adhere', 'comply', 'fulfill', 'observe'],
     correctIndex: 1,
-    explanationVi: 'Cụm cố định "comply with" = tuân thủ (tiêu chuẩn/quy định). "adhere" và "conform" đi với giới từ "to"; "observe" là ngoại động từ không dùng giới từ.',
+    explanationVi: 'Cụm cố định "comply with" = tuân thủ (tiêu chuẩn/quy định). "adhere" đi với giới từ "to"; "fulfill" và "observe" là ngoại động từ không dùng giới từ.',
     trapType: 'Collocation',
     trapNoteVi: 'Bốn động từ đều mang nghĩa gần giống nhau (tuân thủ) — phải phân biệt dựa vào giới từ "with" ngay sau chỗ trống.',
     keyVocab: [
