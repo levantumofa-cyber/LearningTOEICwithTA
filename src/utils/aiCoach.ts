@@ -1,5 +1,6 @@
 import type { AppState, Question, QuestionGroup, ToeicPart, TrapType, VocabCard } from '../types/toeic';
 import { computePartStats } from './scoring';
+import { isReservedForMock } from './reservedTests';
 import { balanceBank } from './answerBalance';
 
 export type AiGeneratorPart = 'auto' | 2 | 3 | 4 | 5 | 6 | 7 | '7-double' | '7-triple';
@@ -560,7 +561,8 @@ export function generateLocalAdaptiveSet(
     const fallbackPool = [...questionMap.values()].filter((q) => {
       if (picked.some((p) => p.id === q.id)) return false;
       if (part !== 'auto' && q.part !== targetPart) return false;
-      return true;
+      // Câu để dành cho thi thử chỉ lấy khi đã làm sai, tức là đã gặp.
+      return !isReservedForMock(q) || Boolean(appState.mistakes[q.id]);
     });
     fallbackPool.sort((a, b) => {
       const aErr = appState.mistakes[a.id] && !appState.mistakes[a.id].mastered ? 1 : 0;

@@ -2,7 +2,8 @@ import type { StudyDay } from '../types/toeic';
 
 /**
  * Lộ trình 28 ngày học: 14 ngày nền tảng, 14 ngày luyện đề. Bốn ngày cuối trước kỳ thi và ngày thi
- * nằm ở kế hoạch về đích (utils/finalSprint.ts), nên ở đây chừa lại Đề Xu Hướng #3 và Đề #5–#8.
+ * nằm ở kế hoạch về đích (utils/finalSprint.ts), nên ở đây chừa lại Đề Xu Hướng #2 và #3.
+ * Đề #1–#4 là bài thi thử ngắn, câu luyện Part lấy từ Đề #5–#8 (xem utils/reservedTests.ts).
  */
 export const ROADMAP_DAYS: StudyDay[] = [
   {
@@ -29,7 +30,7 @@ export const ROADMAP_DAYS: StudyDay[] = [
     focusParts: 'Part 1 + Từ vựng',
     estimatedMinutes: 35,
     tasks: [
-      { id: 'd2-t1', text: 'Luyện một lượt Part 1 (khoảng 20 câu), phân tích tranh trước khi bật audio.' },
+      { id: 'd2-t1', text: 'Luyện một lượt Part 1 (khoảng 15 câu), phân tích tranh trước khi bật audio.' },
       { id: 'd2-t2', text: 'Ghi nhớ sự khác biệt giữa "is being + V3" (đang tác động) và "has been + V3" (trạng thái tĩnh).' },
       { id: 'd2-t3', text: 'Học 10 thẻ từ vựng nhóm Vận hành & Logistics.' },
     ],
@@ -201,15 +202,15 @@ export const ROADMAP_DAYS: StudyDay[] = [
     day: 13,
     phase: 4,
     phaseLabel: 'Giai đoạn 4: Thực chiến & Bứt phá điểm số',
-    title: 'Thi thử Tổng hợp 100 câu (Half-Full Marathon)',
+    title: 'Làm lại Đề #1 và #2 liền mạch (100 câu)',
     focusParts: 'Marathon 100 câu (65 phút)',
     estimatedMinutes: 70,
     tasks: [
-      { id: 'd13-t1', text: 'Hoàn thành bài Thi Thử Tổng Hợp 100 câu để rèn sự tập trung liên tục hơn 1 giờ.' },
+      { id: 'd13-t1', text: 'Làm bài Marathon 100 câu ở Chế độ Thi thật để quen tập trung liên tục hơn 1 giờ.' },
       { id: 'd13-t2', text: 'Kiểm soát thời gian: Dành tối đa 15–18 phút cho 52 câu Nghe và phân bổ đều 45 phút cho 48 câu Đọc.' },
-      { id: 'd13-t3', text: 'Rà soát lại những điểm ngữ pháp còn hay nhầm.' },
+      { id: 'd13-t3', text: 'Câu nào vẫn sai lại thì hỏi Gia sư AI và ghi ra quy tắc cần nhớ.' },
     ],
-    tipVi: 'Bài Marathon giúp não bộ quen nhịp chuyển đổi mượt mà từ Listening sang Reading mà không bị tụt sức bền.',
+    tipVi: 'Đây là các câu bạn đã làm ở ngày 1 và ngày 11, nên mục tiêu là đúng từ 90% và giữ nhịp. Điểm bài này cao hơn sức thật, đừng lấy để đoán điểm thi.',
     action: { type: 'mock', testId: 'mock-full' },
     actionLabel: 'Thi Marathon 100 câu',
   },
@@ -270,7 +271,7 @@ export const ROADMAP_DAYS: StudyDay[] = [
     tasks: [
       { id: 'd17-t1', text: 'Luyện hai lượt Part 3 (khoảng 40 câu), đọc trước ba câu hỏi rồi mới bấm nghe.' },
       { id: 'd17-t2', text: 'Với câu có bảng biểu, nhìn trước cột không nằm trong bốn đáp án, vì lời thoại thường nhắc tới cột đó.' },
-      { id: 'd17-t3', text: 'Học 10 thẻ từ vựng.' },
+      { id: 'd17-t3', text: 'Ôn các thẻ từ đến hạn và thẻ lấy từ câu làm sai.' },
     ],
     tipVi: 'Gặp câu "What does the man mean when he says...", hãy bám vào câu nói ngay trước lời trích để đoán ý, đừng dịch nghĩa đen.',
     action: { type: 'part', part: 3 },
@@ -344,43 +345,43 @@ export const ROADMAP_DAYS: StudyDay[] = [
     day: 22,
     phase: 6,
     phaseLabel: 'Giai đoạn 6: Vá phần yếu và giữ nhịp',
-    title: 'Đề Xu Hướng #2, riêng phần Nghe',
-    focusParts: 'Part 1–4 (100 câu)',
-    estimatedMinutes: 75,
+    title: 'Part 3 và Part 4: nghe liền hai Part',
+    focusParts: 'Part 3 + Part 4',
+    estimatedMinutes: 50,
     tasks: [
-      { id: 'd22-t1', text: 'Làm riêng phần Nghe của Đề Xu Hướng 2026 #2 ở Chế độ Thi thật (100 câu, 45 phút).' },
+      { id: 'd22-t1', text: 'Luyện một lượt Part 3 rồi một lượt Part 4, nghỉ không quá 2 phút giữa hai lượt.' },
       { id: 'd22-t2', text: 'Nghe lại những câu sai một lần trước khi mở transcript.' },
     ],
     tipVi: 'Lỡ một câu thì chọn một đáp án rồi nhìn sang câu sau ngay. Mất một câu đỡ hơn mất cả cụm ba câu.',
-    action: { type: 'mock', testId: 'trend-2-listening' },
-    actionLabel: 'Làm phần Nghe Đề #2',
+    action: { type: 'part', part: 3 },
+    actionLabel: 'Luyện Part 3 ngay',
   },
   {
     day: 23,
     phase: 6,
     phaseLabel: 'Giai đoạn 6: Vá phần yếu và giữ nhịp',
-    title: 'Đề Xu Hướng #2, riêng phần Đọc',
-    focusParts: 'Part 5–7 (100 câu)',
-    estimatedMinutes: 90,
+    title: 'Part 7: canh giờ như đề thật',
+    focusParts: 'Part 7 (Đọc hiểu)',
+    estimatedMinutes: 50,
     tasks: [
-      { id: 'd23-t1', text: 'Làm riêng phần Đọc của Đề Xu Hướng 2026 #2 ở Chế độ Thi thật (100 câu, 75 phút).' },
-      { id: 'd23-t2', text: 'Ghi lại lúc xong Part 5 và Part 6, so với mốc 10 phút và 20 phút.' },
+      { id: 'd23-t1', text: 'Luyện hai lượt Part 7, mỗi lượt khoảng 20 câu trong 20 phút.' },
+      { id: 'd23-t2', text: 'Ghi lại những câu quá 90 giây mới ra, xem mình mất thời gian ở đoạn nào.' },
     ],
     tipVi: 'Còn 5 phút mà chưa xong thì chọn đáp án cho mọi câu trống trước, rồi mới đọc tiếp. TOEIC không trừ điểm câu sai.',
-    action: { type: 'mock', testId: 'trend-2-reading' },
-    actionLabel: 'Làm phần Đọc Đề #2',
+    action: { type: 'part', part: 7 },
+    actionLabel: 'Luyện Part 7 ngay',
   },
   {
     day: 24,
     phase: 6,
     phaseLabel: 'Giai đoạn 6: Vá phần yếu và giữ nhịp',
-    title: 'Chữa Đề Xu Hướng #2 và vá Part yếu nhất',
+    title: 'Chữa các lỗi còn lại và vá Part yếu nhất',
     focusParts: 'Sổ lỗi sai + Part yếu',
     estimatedMinutes: 60,
     tasks: [
-      { id: 'd24-t1', text: 'Xem lại câu sai của cả phần Nghe và phần Đọc.' },
+      { id: 'd24-t1', text: 'Làm lại các câu còn trong Sổ tay lỗi sai.' },
       { id: 'd24-t2', text: 'Luyện một lượt Part có tỷ lệ đúng thấp nhất trên trang chính.' },
-      { id: 'd24-t3', text: 'So ba lỗi hay lặp lại hôm nay với ba lỗi đã ghi ở ngày 16.' },
+      { id: 'd24-t3', text: 'So với ba lỗi đã ghi ở ngày 16, xem lỗi nào vẫn còn.' },
     ],
     tipVi: 'Câu nào đã sai từ hai lần trở lên thì nên dành nhiều thời gian nhất.',
     action: { type: 'mistakes' },
@@ -396,7 +397,7 @@ export const ROADMAP_DAYS: StudyDay[] = [
     tasks: [
       { id: 'd25-t1', text: 'Luyện hai lượt Part 2 (khoảng 40 câu) ở tốc độ 1.0x.' },
       { id: 'd25-t2', text: 'Ghi lại những câu bị lừa vì từ nghe giống nhau.' },
-      { id: 'd25-t3', text: 'Học 10 thẻ từ vựng.' },
+      { id: 'd25-t3', text: 'Ôn các thẻ từ đến hạn và thẻ lấy từ câu làm sai.' },
     ],
     tipVi: 'Nghe rõ từ hỏi đầu câu. Câu hỏi Yes/No vẫn có thể được trả lời mà không có "Yes" hay "No".',
     action: { type: 'part', part: 2 },
