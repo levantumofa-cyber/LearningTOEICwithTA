@@ -181,7 +181,7 @@ export const TEST5_LISTENING_QUESTIONS: Question[] = [
     ],
     correctIndex: 2,
     trapType: 'Distractor Detail',
-    trapNoteVi: 'Bẫy bị động tiếp diễn (are being folded) và động từ sai ngữ cảnh (dismantling = tháo dỡ). Các biểu ngữ đang được treo phía trên gian hàng.',
+    trapNoteVi: 'Bẫy bị động tiếp diễn (are being folded) và động từ sai ngữ cảnh (dismantling = tháo dỡ). Các biểu ngữ vẫn đang treo ở gian hàng.',
     explanationVi: 'Các tờ giới thiệu được bày sẵn trên quầy (have been laid out) tại gian hàng triển lãm có treo biểu ngữ -> Đáp án C.',
     keyVocab: [
       { term: 'exhibition booth', meaningVi: 'gian hàng triển lãm' },

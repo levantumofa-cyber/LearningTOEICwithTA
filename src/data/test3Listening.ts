@@ -122,8 +122,8 @@ export const TEST3_LISTENING_QUESTIONS: Question[] = [
     ],
     correctIndex: 1,
     trapType: 'Distractor Detail',
-    trapNoteVi: 'Quầy cổng bên phải hoàn toàn trống không có nhân viên hay hàng người đứng chờ; cửa sổ kính mở sáng nhìn ra máy bay.',
-    explanationVi: 'Trong tranh, một hành khách đang ngồi trên hàng ghế chờ bên cạnh chiếc vali kéo màu xanh -> Đáp án B.',
+    trapNoteVi: 'Quầy ở cổng ra máy bay hoàn toàn trống, không có nhân viên hay hàng người đứng chờ; cửa kính không kéo rèm, nhìn rõ máy bay bên ngoài.',
+    explanationVi: 'Trong tranh, một hành khách đang ngồi trên hàng ghế chờ bên cạnh chiếc vali kéo -> Đáp án B.',
     keyVocab: [{ term: 'rolling suitcase', meaningVi: 'vali kéo có bánh xe' }],
   },
   {
@@ -175,7 +175,7 @@ export const TEST3_LISTENING_QUESTIONS: Question[] = [
     correctIndex: 1,
     trapType: 'Paraphrase',
     trapNoteVi: '"plans spread out on a table" = bản vẽ trải trên mặt bàn. Không ai trèo giàn giáo hay tháo mũ.',
-    explanationVi: 'Hai kỹ sư đội mũ bảo hộ màu vàng đang đứng xem bản vẽ thiết kế trải trên bàn gỗ -> Đáp án B.',
+    explanationVi: 'Hai người đội mũ bảo hộ đang đứng xem bản vẽ thiết kế trải trên bàn gỗ -> Đáp án B.',
     keyVocab: [{ term: 'scaffolding', meaningVi: 'giàn giáo công trình' }],
   },
 

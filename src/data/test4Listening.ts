@@ -123,7 +123,7 @@ export const TEST4_LISTENING_QUESTIONS: Question[] = [
     correctIndex: 0,
     trapType: 'Distractor Detail',
     trapNoteVi: 'Có cây cảnh ở góc phải nhưng không có ghế xếp quanh; hành lý của khách đứng yên chứ không có xe đẩy trên dốc.',
-    explanationVi: 'Trong sảnh khách sạn, một vị khách kéo vali đang đứng trước quầy lễ tân nói chuyện với nhân viên -> Đáp án A.',
+    explanationVi: 'Trong sảnh khách sạn, một vị khách đứng trước quầy lễ tân nói chuyện với nhân viên, vali để bên cạnh -> Đáp án A.',
     keyVocab: [{ term: 'reception desk', meaningVi: 'quầy lễ tân' }],
   },
   {
@@ -175,7 +175,7 @@ export const TEST4_LISTENING_QUESTIONS: Question[] = [
     correctIndex: 0,
     trapType: 'Paraphrase',
     trapNoteVi: '"wooden containers" = "wooden crates"; mái hiên kẻ sọc đang mở sẵn chứ không phải "being rolled up".',
-    explanationVi: 'Trái cây được bày trong các thùng gỗ bên dưới mái hiên kẻ sọc đỏ trắng -> Đáp án A.',
+    explanationVi: 'Trái cây được bày trong các thùng gỗ bên dưới mái hiên kẻ sọc -> Đáp án A.',
     keyVocab: [{ term: 'awning', meaningVi: 'mái hiên che nắng' }],
   },
 

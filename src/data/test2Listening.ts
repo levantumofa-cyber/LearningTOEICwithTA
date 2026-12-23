@@ -123,8 +123,8 @@ export const TEST2_LISTENING_QUESTIONS: Question[] = [
     ],
     correctIndex: 1,
     trapType: 'Distractor Detail',
-    trapNoteVi: 'Ghế dài hoàn toàn trống (không ai ngồi); hành lý nằm phía sau chứ không nằm trên vạch vàng; cửa tàu không mở để hành khách bước lên.',
-    explanationVi: 'Phía trên sân ga có bảng hiển thị giờ tàu được treo (suspended) bằng hai thanh đỡ từ mái. Đáp án B hoàn toàn chính xác.',
+    trapNoteVi: 'Ghế dài hoàn toàn trống (không ai ngồi); hành lý ở cạnh hành khách chứ không xếp trên vạch an toàn; cửa tàu không mở để hành khách bước lên.',
+    explanationVi: 'Phía trên sân ga có bảng hiển thị giờ tàu được treo (suspended) từ mái xuống. Đáp án B hoàn toàn chính xác.',
     keyVocab: [
       { term: 'be suspended above', meaningVi: 'được treo phía trên' },
       { term: 'departure board', meaningVi: 'bảng thông báo giờ khởi hành' },
