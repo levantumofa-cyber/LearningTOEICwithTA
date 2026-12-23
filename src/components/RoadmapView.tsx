@@ -1,10 +1,14 @@
 import React, { useState } from 'react';
 import { ArrowRight, CheckCircle2, Clock } from 'lucide-react';
 import { ROADMAP_14_DAYS } from '../data/roadmap14Days';
-import type { RoadmapAction } from '../types/toeic';
+import type { AppState, Question, RoadmapAction } from '../types/toeic';
+import { buildFinalSprint, isFinalSprint } from '../utils/finalSprint';
+import { FinalSprintPlan } from './FinalSprint';
 
 interface RoadmapViewProps {
-  completedTaskIds: string[];
+  appState: AppState;
+  questionMap: Map<string, Question>;
+  daysLeft: number;
   onToggleTask: (taskId: string) => void;
   onExecuteAction: (action: RoadmapAction) => void;
 }
@@ -18,21 +22,38 @@ const PHASE_FILTERS = [
 ] as const;
 
 export const RoadmapView: React.FC<RoadmapViewProps> = ({
-  completedTaskIds,
+  appState,
+  questionMap,
+  daysLeft,
   onToggleTask,
   onExecuteAction,
 }) => {
   const [phaseFilter, setPhaseFilter] = useState<string>('all');
+  const { completedTaskIds } = appState;
+  const finalSprint = isFinalSprint(daysLeft) ? buildFinalSprint(appState, questionMap) : [];
 
   const filteredDays = ROADMAP_14_DAYS.filter((d) =>
     phaseFilter === 'all' ? true : String(d.phase) === phaseFilter
   );
 
   const totalTasks = ROADMAP_14_DAYS.reduce((acc, d) => acc + d.tasks.length, 0);
-  const doneTasks = completedTaskIds.length;
+  const doneTasks = ROADMAP_14_DAYS.reduce(
+    (acc, d) => acc + d.tasks.filter((t) => completedTaskIds.includes(t.id)).length,
+    0
+  );
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+      {finalSprint.length > 0 && (
+        <FinalSprintPlan
+          days={finalSprint}
+          daysLeft={daysLeft}
+          completedTaskIds={completedTaskIds}
+          onToggleTask={onToggleTask}
+          onExecuteAction={onExecuteAction}
+        />
+      )}
+
       <div className="page-header">
         <div>
           <h1 className="page-title">Lộ trình Tăng Tốc 14 Ngày</h1>

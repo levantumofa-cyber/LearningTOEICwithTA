@@ -25,7 +25,7 @@ export const ROADMAP_14_DAYS: StudyDay[] = [
     focusParts: 'Part 1 + Từ vựng',
     estimatedMinutes: 35,
     tasks: [
-      { id: 'd2-t1', text: 'Luyện toàn bộ cụm câu Part 1 ở Chế độ Luyện tập, phân tích tranh trước khi bật audio.' },
+      { id: 'd2-t1', text: 'Luyện một lượt Part 1 (khoảng 20 câu), phân tích tranh trước khi bật audio.' },
       { id: 'd2-t2', text: 'Ghi nhớ sự khác biệt giữa "is being + V3" (đang tác động) và "has been + V3" (trạng thái tĩnh).' },
       { id: 'd2-t3', text: 'Học 10 thẻ từ vựng nhóm Vận hành & Logistics.' },
     ],
@@ -41,7 +41,7 @@ export const ROADMAP_14_DAYS: StudyDay[] = [
     focusParts: 'Part 2 (Hỏi - Đáp)',
     estimatedMinutes: 40,
     tasks: [
-      { id: 'd3-t1', text: 'Làm ít nhất 25 câu Part 2 với tốc độ 1.0x và kiểm tra mọi bẫy đồng âm.' },
+      { id: 'd3-t1', text: 'Làm hai lượt Part 2 (khoảng 40 câu) với tốc độ 1.0x và kiểm tra mọi bẫy đồng âm.' },
       { id: 'd3-t2', text: 'Nghe lại các câu sai ở tốc độ 1.15x để làm quen nhịp phản xạ phòng thi.' },
       { id: 'd3-t3', text: 'Thuộc mẫu đáp án gián tiếp ("I haven\'t checked yet", "Ask Helen...").' },
     ],
@@ -73,7 +73,7 @@ export const ROADMAP_14_DAYS: StudyDay[] = [
     focusParts: 'Part 4 (Độc thoại)',
     estimatedMinutes: 45,
     tasks: [
-      { id: 'd5-t1', text: 'Thực hành toàn bộ các bài nói Part 4 ở Chế độ Luyện tập.' },
+      { id: 'd5-t1', text: 'Luyện hai lượt Part 4, mỗi lượt khoảng 6 bài nói.' },
       { id: 'd5-t2', text: 'Chú ý nghe 2 câu đầu để định danh bối cảnh (voicemail, thông báo tòa nhà, họp doanh số).' },
       { id: 'd5-t3', text: 'Rà soát lại những câu Part 3/4 bị sai trong Sổ tay lỗi sai.' },
     ],
@@ -105,7 +105,7 @@ export const ROADMAP_14_DAYS: StudyDay[] = [
     focusParts: 'Part 5 (< 20 giây/câu)',
     estimatedMinutes: 40,
     tasks: [
-      { id: 'd7-t1', text: 'Làm 30 câu Part 5 trong tối đa 10 phút, đúng nhịp đề thật.' },
+      { id: 'd7-t1', text: 'Làm hai lượt Part 5 (khoảng 40 câu), mỗi lượt tối đa 7 phút, đúng nhịp đề thật.' },
       { id: 'd7-t2', text: 'Ghi nhớ nhóm giới từ bẫy: despite vs although, within vs during, comply with vs adhere to.' },
       { id: 'd7-t3', text: 'Học 10 cặp từ dễ nhầm & Collocations.' },
     ],
@@ -137,7 +137,7 @@ export const ROADMAP_14_DAYS: StudyDay[] = [
     focusParts: 'Part 6 (Điền đoạn văn)',
     estimatedMinutes: 35,
     tasks: [
-      { id: 'd9-t1', text: 'Luyện 4 đoạn Part 6 (16 câu, tối đa 8 phút) và kiểm tra mạch liên kết đại từ/từ nối.' },
+      { id: 'd9-t1', text: 'Luyện một lượt Part 6 (5 đoạn, 20 câu, tối đa 10 phút) và kiểm tra mạch liên kết đại từ/từ nối.' },
       { id: 'd9-t2', text: 'Với câu điền cả câu, đối chiếu từ khóa chuyển ý ở câu trước và câu ngay sau chỗ trống.' },
       { id: 'd9-t3', text: 'Học 10 thẻ từ vựng Marketing & Sự kiện.' },
     ],
@@ -218,7 +218,7 @@ export const ROADMAP_14_DAYS: StudyDay[] = [
     estimatedMinutes: 25,
     tasks: [
       { id: 'd14-t1', text: 'Chỉ lướt nhẹ các Flashcards từ vựng quan trọng và nghe 1–2 đoạn Part 2 để giữ tai nhạy.' },
-      { id: 'd14-t2', text: 'Không nhồi nhét đề mới sát giờ thi; chuẩn bị CMND/CCCD, phiếu dự thi, bút chì 2B & tẩy.' },
+      { id: 'd14-t2', text: 'Không nhồi nhét đề mới sát giờ thi; chuẩn bị bản gốc CCCD hoặc hộ chiếu còn hạn và phiếu đăng ký.' },
       { id: 'd14-t3', text: 'Ngủ đủ 7–8 tiếng để giữ sự tỉnh táo tối đa cho 45 phút Listening đầu giờ.' },
     ],
     tipVi: 'Bạn đã đi hết lộ trình 14 ngày! Trong phòng thi, nếu lỡ hụt một câu Listening, hãy bỏ qua ngay lập tức và nhìn sang câu kế tiếp — đừng để mất dây chuyền.',

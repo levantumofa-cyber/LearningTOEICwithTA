@@ -27,6 +27,7 @@ import type {
 } from './types/toeic';
 import { hasActiveCloudAi } from './utils/aiClient';
 import { buildMistakeVocabDeck } from './utils/mistakeVocab';
+import { buildPartBatch } from './utils/partBatch';
 import {
   performInitialCloudSync,
   pushDraftToCloud,
@@ -421,16 +422,17 @@ export function App() {
     }));
   };
 
+  // Mỗi lượt luyện khoảng 20 câu, ưu tiên câu chưa làm; làm xong bấm tiếp để sang lượt sau.
   const handleStartPart = (part: ToeicPart) => {
-    const questions = getQuestionsByPart(part);
-    if (questions.length === 0) return;
+    const questionIds = buildPartBatch(appState.attempts, getQuestionsByPart(part));
+    if (questionIds.length === 0) return;
     requestSession({
-      label: `Luyện sâu Part ${part} (${questions.length} câu)`,
+      label: `Luyện Part ${part} (${questionIds.length} câu)`,
       sourceType: 'part',
       sourceId: `part-${part}`,
       mode: 'practice',
-      durationMinutes: Math.max(10, Math.ceil(questions.length * 1.2)),
-      questionIds: questions.map((q) => q.id),
+      durationMinutes: Math.max(10, Math.ceil(questionIds.length * 1.2)),
+      questionIds,
     });
   };
 
@@ -608,6 +610,7 @@ export function App() {
               defaultSpeed={appState.settings.defaultSpeed}
               onBack={() => setReviewAttempt(null)}
               onRetryWrong={handleStartMistakeDrill}
+              onNextPartBatch={handleStartPart}
               onAskAi={handleAskAiAboutQuestion}
               aiConfig={appState.settings.ai}
             />
@@ -623,6 +626,7 @@ export function App() {
               onStartPart={handleStartPart}
               onOpenMistakes={() => setActiveTab('mistakes')}
               onOpenRoadmap={() => setActiveTab('roadmap')}
+              onToggleTask={handleToggleRoadmapTask}
               onOpenAiHub={(sub) => {
                 setAiSubTab(sub);
                 setActiveTab('ai');
@@ -635,7 +639,9 @@ export function App() {
             />
           ) : activeTab === 'roadmap' ? (
             <RoadmapView
-              completedTaskIds={appState.completedTaskIds}
+              appState={appState}
+              questionMap={questionMap}
+              daysLeft={daysLeft}
               onToggleTask={handleToggleRoadmapTask}
               onExecuteAction={handleExecuteRoadmapAction}
             />

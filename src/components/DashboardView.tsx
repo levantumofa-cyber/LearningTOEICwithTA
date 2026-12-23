@@ -8,8 +8,10 @@ import type { AppState, MockTestId, Question, QuestionGroup, RoadmapAction, Runn
 import { getActiveProviderLabel } from '../utils/aiClient';
 import { analyzeLearnerProfile } from '../utils/aiCoach';
 import { computePartStats, formatDuration } from '../utils/scoring';
+import { buildFinalSprint, isFinalSprint, isTaskDone } from '../utils/finalSprint';
 import { getDueVocabIds } from '../utils/srs';
 import type { AiHubSubTab } from './AiHubView';
+import { FinalSprintPanel } from './FinalSprint';
 
 interface DashboardViewProps {
   appState: AppState;
@@ -22,6 +24,7 @@ interface DashboardViewProps {
   onStartPart: (part: ToeicPart) => void;
   onOpenMistakes: () => void;
   onOpenRoadmap: () => void;
+  onToggleTask: (taskId: string) => void;
   onOpenAiHub: (tab: AiHubSubTab) => void;
   onExecuteRoadmapAction: (action: RoadmapAction) => void;
   onViewAttempt: (attempt: TestAttempt) => void;
@@ -41,6 +44,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onStartPart,
   onOpenMistakes,
   onOpenRoadmap,
+  onToggleTask,
   onOpenAiHub,
   onExecuteRoadmapAction,
   onViewAttempt,
@@ -62,6 +66,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const nextDay =
     ROADMAP_14_DAYS.find((d) => d.tasks.some((t) => !completed.has(t.id))) ??
     ROADMAP_14_DAYS[ROADMAP_14_DAYS.length - 1];
+
+  // Còn 4 ngày trở xuống: thay lộ trình 14 ngày bằng kế hoạch về đích theo ngày thi.
+  const finalSprint = isFinalSprint(daysLeft) ? buildFinalSprint(appState, questionMap) : [];
+  const sprintToday = finalSprint.find((d) => d.daysLeft === daysLeft);
+  const sprintTask = sprintToday?.tasks.find((t) => t.action && !isTaskDone(t, appState.completedTaskIds));
 
   const unmasteredMistakes = Object.values(appState.mistakes).filter((m) => !m.mastered).length;
   const partStats = computePartStats(appState.attempts, questionMap);
@@ -97,10 +106,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             Thi ngày {examDateLabel} • Mục tiêu <strong className="mono-num">{target}</strong> điểm
           </p>
         </div>
-        <button type="button" className="btn btn-primary" onClick={() => onExecuteRoadmapAction(nextDay.action)}>
-          <PlayCircle size={17} />
-          Ngày {nextDay.day}: {nextDay.actionLabel}
-        </button>
+        {sprintToday ? (
+          sprintTask?.action && (
+            <button type="button" className="btn btn-primary" onClick={() => onExecuteRoadmapAction(sprintTask.action!)}>
+              <PlayCircle size={17} />
+              Hôm nay: {sprintTask.actionLabel}
+            </button>
+          )
+        ) : (
+          <button type="button" className="btn btn-primary" onClick={() => onExecuteRoadmapAction(nextDay.action)}>
+            <PlayCircle size={17} />
+            Ngày {nextDay.day}: {nextDay.actionLabel}
+          </button>
+        )}
       </header>
 
       {savedDraft && onResumeDraft && (
@@ -185,51 +203,61 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           )}
         </section>
 
-        {/* 14 ngày nước rút */}
-        <section className="panel sprint-panel" aria-label="Lộ trình 14 ngày">
-          <div className="panel-head">
-            <h2 className="panel-title">Lộ trình 14 ngày</h2>
-            <span className="panel-meta mono-num">
-              {completedCount}/{totalRoadmapTasks} nhiệm vụ
-            </span>
-          </div>
-
-          <ol className="sprint-strip" aria-label="Tiến độ từng ngày">
-            {ROADMAP_14_DAYS.map((d) => {
-              const done = d.tasks.filter((t) => completed.has(t.id)).length;
-              const state = done === d.tasks.length ? 'done' : d.day === nextDay.day ? 'today' : done > 0 ? 'partial' : 'todo';
-              return (
-                <li
-                  key={d.day}
-                  className={`sprint-cell ${state}`}
-                  title={`Ngày ${d.day}: ${d.title} (${done}/${d.tasks.length})`}
-                >
-                  <span className="mono-num">{d.day}</span>
-                </li>
-              );
-            })}
-          </ol>
-
-          <div className="today-block">
-            <p className="today-kicker">
-              Ngày {nextDay.day}, {nextDay.phaseLabel.toLowerCase()}
-            </p>
-            <h3 className="today-title">{nextDay.title}</h3>
-            <p className="today-meta">
-              {nextDay.focusParts}, khoảng {nextDay.estimatedMinutes} phút
-            </p>
-            <p className="today-tip">{nextDay.tipVi}</p>
-            <div className="today-actions">
-              <button type="button" className="btn btn-primary btn-sm" onClick={() => onExecuteRoadmapAction(nextDay.action)}>
-                {nextDay.actionLabel}
-                <ArrowRight size={15} />
-              </button>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={onOpenRoadmap}>
-                Xem cả lộ trình
-              </button>
+        {sprintToday ? (
+          <FinalSprintPanel
+            days={finalSprint}
+            today={sprintToday}
+            completedTaskIds={appState.completedTaskIds}
+            onToggleTask={onToggleTask}
+            onExecuteAction={onExecuteRoadmapAction}
+            onOpenRoadmap={onOpenRoadmap}
+          />
+        ) : (
+          <section className="panel sprint-panel" aria-label="Lộ trình 14 ngày">
+            <div className="panel-head">
+              <h2 className="panel-title">Lộ trình 14 ngày</h2>
+              <span className="panel-meta mono-num">
+                {completedCount}/{totalRoadmapTasks} nhiệm vụ
+              </span>
             </div>
-          </div>
-        </section>
+
+            <ol className="sprint-strip" aria-label="Tiến độ từng ngày">
+              {ROADMAP_14_DAYS.map((d) => {
+                const done = d.tasks.filter((t) => completed.has(t.id)).length;
+                const state = done === d.tasks.length ? 'done' : d.day === nextDay.day ? 'today' : done > 0 ? 'partial' : 'todo';
+                return (
+                  <li
+                    key={d.day}
+                    className={`sprint-cell ${state}`}
+                    title={`Ngày ${d.day}: ${d.title} (${done}/${d.tasks.length})`}
+                  >
+                    <span className="mono-num">{d.day}</span>
+                  </li>
+                );
+              })}
+            </ol>
+
+            <div className="today-block">
+              <p className="today-kicker">
+                Ngày {nextDay.day}, {nextDay.phaseLabel.toLowerCase()}
+              </p>
+              <h3 className="today-title">{nextDay.title}</h3>
+              <p className="today-meta">
+                {nextDay.focusParts}, khoảng {nextDay.estimatedMinutes} phút
+              </p>
+              <p className="today-tip">{nextDay.tipVi}</p>
+              <div className="today-actions">
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => onExecuteRoadmapAction(nextDay.action)}>
+                  {nextDay.actionLabel}
+                  <ArrowRight size={15} />
+                </button>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={onOpenRoadmap}>
+                  Xem cả lộ trình
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
       </div>
 
       {/* Việc ôn hôm nay: các hành động song song, mỗi ô một con số */}
@@ -377,7 +405,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               );
             })}
           </div>
-          <p className="panel-foot">Bấm vào một Part để luyện ngay.</p>
+          <p className="panel-foot">Bấm vào một Part để luyện một lượt khoảng 20 câu.</p>
         </section>
       </div>
 
