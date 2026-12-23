@@ -6,6 +6,7 @@ import {
   ClipboardCheck,
   Cloud,
   CloudOff,
+  Download,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -15,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import type { CloudSyncStatus, CloudUserInfo } from '../utils/cloudSync';
+import { usePwa } from '../utils/pwa';
 
 export type NavSection = 'dashboard' | 'roadmap' | 'exams' | 'mistakes' | 'vocab' | 'ai';
 
@@ -22,6 +24,7 @@ interface SidebarProps {
   activeTab: NavSection;
   onSelectTab: (tab: NavSection) => void;
   onOpenSettings: () => void;
+  onOpenInstallGuide: () => void;
   daysLeft: number;
   targetScore: number;
   unmasteredMistakesCount: number;
@@ -40,6 +43,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   activeTab,
   onSelectTab,
   onOpenSettings,
+  onOpenInstallGuide,
   daysLeft,
   targetScore,
   unmasteredMistakesCount,
@@ -53,6 +57,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSignOutCloud,
   onManualSync,
 }) => {
+  const { installed } = usePwa();
+
   const navItems: { id: NavSection; label: string; icon: React.ReactNode; badge?: string | number }[] = [
     { id: 'dashboard', label: 'Tổng quan tiến độ', icon: <LayoutDashboard size={18} /> },
     { id: 'roadmap', label: 'Lộ trình 28 ngày', icon: <CalendarDays size={18} /> },
@@ -219,6 +225,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </>
             )}
           </div>
+
+          {!installed && (
+            <button
+              type="button"
+              className="nav-btn"
+              onClick={() => {
+                onOpenInstallGuide();
+                if (mobileOpen) onToggleMobile();
+              }}
+            >
+              <Download size={18} />
+              <span>Cài app lên máy</span>
+            </button>
+          )}
 
           <button
             type="button"
