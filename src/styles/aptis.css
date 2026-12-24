@@ -1,0 +1,838 @@
+/* Khu luyện Aptis. Dùng lại màu, bo góc và khối có sẵn; ở đây chỉ có phần riêng. */
+
+.btn[hidden] {
+  display: none;
+}
+
+.nav-switch {
+  margin-block-start: 0.6rem;
+  color: var(--text-muted);
+}
+
+.ap-page,
+.ap-session,
+.ap-feedback {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  min-inline-size: 0;
+}
+
+.ap-session {
+  scroll-margin-block-start: 1rem;
+}
+
+.ap-page h3,
+.ap-page h4 {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.ap-page :is(ul, ol):not([class]) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+
+.ap-pre,
+.ap-own {
+  white-space: pre-line;
+}
+
+.ap-picker,
+.ap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ap-picker .speed-btn {
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background-color: var(--bg-surface);
+  font-size: 0.85rem;
+}
+
+.ap-picker .speed-btn[aria-pressed='true'] {
+  border-color: var(--brand);
+  background-color: var(--brand-soft);
+  color: var(--brand);
+}
+
+.ap-small-head {
+  margin-block-end: 0.5rem;
+}
+
+/* --- Khối gập mở --- */
+.ap-details summary {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.85rem 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.ap-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.ap-details summary > span:first-of-type {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.ap-chevron {
+  flex: none;
+  color: var(--text-muted);
+  transition: rotate 0.15s ease;
+}
+
+.ap-details[open] > summary .ap-chevron {
+  rotate: 90deg;
+}
+
+.ap-details-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 0 1.1rem 1.1rem;
+  font-size: 0.93rem;
+  line-height: 1.6;
+}
+
+.ap-details-inline {
+  border-block-start: 1px solid var(--border);
+}
+
+.ap-details-inline summary {
+  padding-inline: 0;
+}
+
+.ap-details-inline .ap-details-body {
+  padding-inline: 0;
+}
+
+.ap-guide-grid,
+.ap-phrases,
+.ap-people,
+.ap-photos,
+.ap-topic {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem 1.5rem;
+}
+
+.ap-people {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+}
+
+.ap-guide-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ap-phrases {
+  margin: 0;
+}
+
+.ap-phrases dt {
+  font-weight: 700;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.ap-phrases dd {
+  margin: 0.15rem 0 0;
+}
+
+/* --- Thanh giờ --- */
+.ap-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.9rem;
+}
+
+.ap-bar-note {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.ap-bar-title {
+  flex: 1;
+  min-inline-size: 0;
+  font-weight: 700;
+}
+
+.ap-bar-sticky {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 20;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+/* --- Đề và bài làm --- */
+.ap-prompt {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  line-height: 1.65;
+}
+
+.ap-email,
+.ap-notes,
+.ap-model,
+.ap-topic,
+.ap-own,
+.ap-live {
+  padding: 0.95rem 1.1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-subtle);
+}
+
+.ap-email,
+.ap-model {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  line-height: 1.65;
+}
+
+.ap-email-head {
+  padding-block-end: 0.6rem;
+  border-block-end: 1px solid var(--border);
+  font-size: 0.88rem;
+}
+
+.ap-notes h3 {
+  margin-block-end: 0.35rem;
+}
+
+.ap-outline {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.9rem 1.5rem;
+}
+
+.ap-topic {
+  background-color: var(--bg-subtle);
+}
+
+.ap-topic h3 {
+  grid-column: 1 / -1;
+}
+
+.ap-topic > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ap-question {
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.ap-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ap-answer audio {
+  inline-size: 100%;
+  max-inline-size: 32rem;
+}
+
+.ap-own {
+  background-color: transparent;
+  border: 1px solid var(--border);
+  line-height: 1.65;
+}
+
+/* Ô viết tự cao theo bài; trình duyệt chưa hỗ trợ field-sizing thì dùng chiều cao tối thiểu và kéo tay. */
+.ap-textarea {
+  field-sizing: content;
+  inline-size: 100%;
+  max-block-size: 36lh;
+  line-height: 1.65;
+  resize: vertical;
+}
+
+.ap-textarea[data-size='short'] {
+  min-block-size: 4lh;
+}
+
+.ap-textarea[data-size='long'] {
+  min-block-size: 13lh;
+}
+
+.ap-count {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.ap-count[data-state='ok'] {
+  color: var(--success);
+}
+
+.ap-count[data-state='high'] {
+  color: var(--amber);
+}
+
+/* --- Chấm điểm --- */
+.ap-feedback {
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--border);
+}
+
+.ap-feedback section,
+.ap-score-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ap-score-row {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.ap-score-row .btn {
+  align-self: flex-start;
+}
+
+.ap-score {
+  flex: none;
+  font-size: 2.9rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.ap-score small {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0;
+}
+
+.ap-criteria {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin: 0;
+}
+
+.ap-criteria > div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr);
+  gap: 0.2rem 1rem;
+}
+
+.ap-criteria dt {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.ap-criteria dd {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 600px) {
+  .ap-criteria > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+ul.ap-corrections,
+ul.ap-checks,
+ul.ap-recent,
+ol.ap-steps,
+ol.ap-whys,
+ol.ap-headings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.ap-corrections li {
+  padding-block-end: 0.7rem;
+  border-block-end: 1px solid var(--border);
+}
+
+.ap-corrections li:last-child {
+  padding-block-end: 0;
+  border-block-end: none;
+}
+
+.ap-corrections del {
+  color: var(--danger);
+  text-decoration-thickness: 1px;
+}
+
+.ap-corrections ins {
+  color: var(--success);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+ul.ap-checks {
+  gap: 0.4rem;
+}
+
+.ap-checks li,
+.ap-why {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.ap-checks svg,
+.ap-why > svg {
+  flex: none;
+  margin-block-start: 0.2rem;
+  color: var(--amber);
+}
+
+.ap-checks li[data-ok='true'] svg,
+.ap-why[data-ok='true'] > svg {
+  color: var(--success);
+}
+
+.ap-why[data-ok='false'] > svg {
+  color: var(--danger);
+}
+
+.ap-why {
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.ap-model-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ap-minutes {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+}
+
+/* --- Lượt nói --- */
+.ap-stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+}
+
+.ap-stage-step {
+  font-weight: 700;
+}
+
+.ap-stage-phase {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.ap-stage[data-phase='speak'] .ap-stage-phase {
+  color: var(--danger);
+}
+
+.ap-stage-phase .mic-pulse {
+  display: inline-grid;
+  border-radius: var(--radius-full);
+}
+
+.ap-clock {
+  font-size: clamp(2.8rem, 9vw, 4rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.ap-photos .scene-frame {
+  margin: 0;
+}
+
+.ap-live {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+/* --- Làm đề --- */
+.ap-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.ap-page-dot {
+  min-inline-size: 2.2rem;
+  block-size: 2.2rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.ap-page-dot[data-state='some'] {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.ap-page-dot[data-state='full'] {
+  border-color: var(--brand);
+  background-color: var(--brand-soft);
+  color: var(--brand);
+}
+
+.ap-page-dot[aria-current='page'] {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 1px;
+}
+
+.ap-nav {
+  justify-content: space-between;
+}
+
+.ap-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-inline-size: 0;
+}
+
+.ap-choice + .ap-choice {
+  padding-block-start: 1.1rem;
+}
+
+.ap-choice legend {
+  padding: 0;
+  margin-block-end: 0.65rem;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.ap-choice .option-btn:disabled {
+  opacity: 1;
+  color: inherit;
+  cursor: default;
+}
+
+.ap-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.ap-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(9rem, 14rem);
+  align-items: center;
+  gap: 0.4rem 1rem;
+  padding-block: 0.7rem;
+  border-block-end: 1px solid var(--border);
+}
+
+.ap-row:last-child {
+  border-block-end: none;
+}
+
+.ap-row > .ap-why {
+  grid-column: 1 / -1;
+}
+
+.ap-row[data-kind='listen-table'] {
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 22rem);
+}
+
+@media (max-width: 600px) {
+  .ap-row,
+  .ap-row[data-kind='listen-table'],
+  .ap-row[data-kind='people'],
+  .ap-row[data-kind='listen-match'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ap-row .ap-select {
+    inline-size: 100%;
+  }
+}
+
+.ap-select {
+  max-inline-size: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.ap-select:disabled {
+  opacity: 1;
+}
+
+.ap-select[data-state='filled'] {
+  border-color: var(--brand);
+  background-color: var(--brand-soft);
+}
+
+.ap-select[data-state='correct'] {
+  border-color: var(--success);
+  background-color: var(--success-soft);
+}
+
+.ap-select[data-state='wrong'] {
+  border-color: var(--danger);
+  background-color: var(--danger-soft);
+}
+
+.ap-passage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  max-inline-size: 72ch;
+  line-height: 2.1;
+}
+
+.ap-passage .ap-select {
+  margin-inline: 0.15rem;
+  padding: 0.15rem 0.4rem;
+  font-size: 0.93rem;
+  line-height: 1.5;
+}
+
+.ap-headings li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-inline-size: 78ch;
+  padding-block-end: 1rem;
+  border-block-end: 1px solid var(--border);
+  line-height: 1.7;
+}
+
+.ap-headings .ap-select {
+  align-self: flex-start;
+  font-weight: 600;
+}
+
+.ap-context {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.ap-context svg {
+  flex: none;
+}
+
+.ap-part-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.ap-part-bars > div {
+  display: grid;
+  grid-template-columns: minmax(7rem, 12rem) minmax(0, 1fr) 3.2rem;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 0.9rem;
+}
+
+.ap-part-bars .mono-num {
+  text-align: end;
+}
+
+/* --- Trang chính --- */
+.ap-reg {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.ap-reg > svg {
+  flex: none;
+  margin-block-start: 0.15rem;
+  color: var(--amber);
+}
+
+.ap-strip {
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+
+.ap-strip .sprint-cell {
+  aspect-ratio: auto;
+  block-size: 2.1rem;
+  place-items: center;
+  padding: 0;
+  font-size: 0.78rem;
+}
+
+.ap-task {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.8rem;
+}
+
+.ap-task .task-item {
+  flex: 1 1 14rem;
+}
+
+.ap-task .task-item span {
+  font-size: 0.9rem;
+}
+
+.ap-skills {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.ap-skill {
+  position: relative;
+}
+
+.ap-skill-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-block-end: 0.45rem;
+}
+
+.ap-skill-head .muted {
+  flex: 1;
+  font-size: 0.84rem;
+}
+
+.ap-skill-score {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.ap-skill-track {
+  position: relative;
+  block-size: 0.6rem;
+  border-radius: var(--radius-full);
+  background-color: var(--bg-muted);
+}
+
+.ap-skill-track > div {
+  block-size: 100%;
+  border-radius: var(--radius-full);
+  background-color: var(--text-secondary);
+}
+
+.ap-skill-track > div[data-ok='true'] {
+  background-color: var(--success);
+}
+
+.ap-skill-track > i {
+  position: absolute;
+  inset-block: -0.25rem;
+  inline-size: 0.22rem;
+  margin-inline-start: -0.11rem;
+  border-radius: 2px;
+  background-color: var(--target);
+}
+
+.ap-skill-goal {
+  position: relative;
+  display: inline-block;
+  translate: -50% 0;
+  margin-block-start: 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--amber);
+}
+
+/* Trên điện thoại việc hôm nay đứng trước bảng điểm. */
+@media (max-width: 900px) {
+  .ap-plan {
+    order: -1;
+  }
+}
+
+.ap-recent li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.8rem;
+  padding-block-end: 0.5rem;
+  border-block-end: 1px solid var(--border);
+}
+
+.ap-recent li:last-child {
+  padding-block-end: 0;
+  border-block-end: none;
+}
+
+.ap-recent-label {
+  flex: 1 1 12rem;
+}
+
+@media (max-width: 960px) {
+  /* Thanh trên cùng của app dính sẵn ở mép trên, nên thanh giờ nằm ngay dưới nó. */
+  .ap-bar-sticky {
+    inset-block-start: 3.9rem;
+  }
+
+  .ap-session {
+    scroll-margin-block-start: 5rem;
+  }
+}
+
+/* Điện thoại: đồng hồ lên hàng đầu, tên bài và số câu xuống hàng dưới. */
+@media (max-width: 600px) {
+  .ap-bar-sticky {
+    justify-content: space-between;
+    gap: 0.35rem 0.75rem;
+  }
+
+  .ap-bar-sticky .btn-ghost {
+    margin-inline-start: -0.6rem;
+  }
+
+  .ap-bar-sticky .ap-bar-title {
+    order: 1;
+    flex: 1 1 60%;
+  }
+
+  .ap-bar-sticky .ap-bar-note {
+    order: 2;
+  }
+}

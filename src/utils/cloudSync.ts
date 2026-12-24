@@ -17,7 +17,7 @@ import type {
   TestAttempt,
 } from '../types/toeic';
 import { auth, db, googleProvider } from './firebase';
-import { createInitialAppState, mergeAppState } from './storage';
+import { createInitialAppState, decodeExamDate, encodeExamDate, mergeAppState } from './storage';
 import { ANSWER_ORDER_VERSION, migrateDraft } from './answerBalance';
 import { balancedOptionCount } from '../data/balancedQuestions';
 
@@ -161,11 +161,14 @@ export async function signOutFromCloud(): Promise<void> {
  * Removes sensitive local API keys and undefined properties before saving to Firestore.
  */
 export function sanitizeStateForCloud(state: AppState): AppState {
+  // track và aptisExamDate đi trong examDate (xem encodeExamDate), gửi riêng thì rules từ chối cả bản lưu.
+  const { track: _track, aptisExamDate: _aptisExamDate, ...cloudSettings } = state.settings;
   return stripUndefined({
     ...state,
     customGroups: encodeGroupsForCloud(state.customGroups),
     settings: {
-      ...state.settings,
+      ...(cloudSettings as AppState['settings']),
+      examDate: encodeExamDate(state.settings),
       ai: {
         ...state.settings.ai,
         geminiApiKey: '',
@@ -180,11 +183,16 @@ export function sanitizeStateForCloud(state: AppState): AppState {
  */
 export function restoreLocalSecrets(cloudPartial: Partial<AppState>, localState: AppState): AppState {
   const normalized = mergeAppState(cloudPartial, createInitialAppState());
+  // Bản trên cloud do phiên bản app cũ ghi thì chưa có lộ trình: giữ lựa chọn đang có trên máy.
+  const cloudHasTrack = Boolean(decodeExamDate(cloudPartial.settings?.examDate ?? '').track);
   return {
     ...normalized,
     customGroups: decodeGroupsFromCloud(normalized.customGroups),
     settings: {
       ...normalized.settings,
+      ...(cloudHasTrack
+        ? {}
+        : { track: localState.settings.track, aptisExamDate: localState.settings.aptisExamDate }),
       ai: {
         ...normalized.settings.ai,
         geminiApiKey: localState.settings.ai.geminiApiKey,

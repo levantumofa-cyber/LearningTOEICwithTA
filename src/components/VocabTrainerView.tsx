@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { VOCAB_CARDS, VOCAB_CATEGORIES } from '../data/vocabulary';
 import type { AiConfig, SrsCardState, VocabCard } from '../types/toeic';
-import { generateVocabAiDeepDive } from '../utils/aiClient';
+import { generateVocabAiDeepDive, hasActiveCloudAi } from '../utils/aiClient';
 import { toeicSpeech } from '../utils/speech';
 import { formatNextDueLabel, getDueVocabIds, isCardDue, isNewCard } from '../utils/srs';
 import { RichText } from './RichText';
@@ -31,7 +31,30 @@ interface VocabTrainerViewProps {
   mistakeExtraCards?: VocabCard[];
   /** Id mọi thẻ thuộc bộ "Từ câu làm sai". */
   mistakeCardIds?: Set<string>;
+  /** Bộ thẻ riêng của lộ trình đang học; không có thì dùng bộ TOEIC. */
+  deck?: VocabDeck;
 }
+
+export interface VocabDeck {
+  title: string;
+  subtitle: string;
+  cards: VocabCard[];
+  categories: readonly string[];
+  tipLabel: string;
+  accent: 'US' | 'UK';
+}
+
+const TOEIC_DECK: VocabDeck = {
+  title: 'Từ Vựng Trọng Tâm TOEIC 800+',
+  subtitle: `${VOCAB_CARDS.length} thẻ theo ${VOCAB_CATEGORIES.length} chủ đề hay gặp trong đề, có phát âm, câu ví dụ và cách dùng.`,
+  cards: VOCAB_CARDS,
+  categories: VOCAB_CATEGORIES,
+  tipLabel: 'Bẫy & Cách dùng TOEIC',
+  accent: 'US',
+};
+
+const NO_EXTRA_CARDS: VocabCard[] = [];
+const NO_MISTAKE_IDS = new Set<string>();
 
 export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
   masteredVocabIds,
@@ -41,10 +64,11 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
   newCardGoal,
   onToggleMastered,
   onRateSrs,
-  mistakeExtraCards = [],
-  mistakeCardIds = new Set<string>(),
+  mistakeExtraCards = NO_EXTRA_CARDS,
+  mistakeCardIds = NO_MISTAKE_IDS,
+  deck = TOEIC_DECK,
 }) => {
-  const allCards = useMemo(() => [...VOCAB_CARDS, ...mistakeExtraCards], [mistakeExtraCards]);
+  const allCards = useMemo(() => [...deck.cards, ...mistakeExtraCards], [deck, mistakeExtraCards]);
   const inCategory = (c: VocabCard, cat: string) =>
     cat === 'all' || (cat === MISTAKE_VOCAB_CATEGORY ? mistakeCardIds.has(c.id) : c.category === cat);
 
@@ -151,9 +175,9 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Từ Vựng Trọng Tâm TOEIC 800+</h1>
+          <h1 className="page-title">{deck.title}</h1>
           <p className="page-subtitle">
-            {VOCAB_CARDS.length} thẻ theo {VOCAB_CATEGORIES.length} chủ đề hay gặp trong đề, có phát âm, câu ví dụ và cách dùng.
+            {deck.subtitle}
           </p>
         </div>
 
@@ -173,7 +197,7 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
       </div>
 
       {/* Accessible Category Tabs */}
-      <div ref={tabsRef} className="tablist vocab-topics" role="tablist" aria-label="Chủ đề từ vựng TOEIC">
+      <div ref={tabsRef} className="tablist vocab-topics" role="tablist" aria-label="Chủ đề từ vựng">
         <button
           type="button"
           role="tab"
@@ -202,7 +226,7 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
             Từ câu làm sai ({mistakeCardIds.size})
           </button>
         )}
-        {VOCAB_CATEGORIES.map((cat) => (
+        {deck.categories.map((cat) => (
           <button
             key={cat}
             type="button"
@@ -215,7 +239,7 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
               setFlipped(false);
             }}
           >
-            {cat}
+            {cat.replace(/^C1: /, '')}
           </button>
         ))}
       </div>
@@ -319,7 +343,7 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
                       className="btn btn-secondary btn-sm"
                       onClick={(e) => {
                         e.stopPropagation();
-                        toeicSpeech.speakWord(currentCard.term);
+                        toeicSpeech.speakWord(currentCard.term, deck.accent);
                       }}
                     >
                       <Volume2 size={15} />
@@ -339,7 +363,7 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
                       {currentCard.pos && <em>{currentCard.pos}</em>}
                     </div>
                     <p style={{ fontSize: '0.84rem', color: 'var(--brand)', marginBlockStart: '0.8rem', fontWeight: 600 }}>
-                      Nhấn vào thẻ (hoặc phím Space) để lật xem nghĩa & bẫy TOEIC
+                      Nhấn vào thẻ (hoặc phím Space) để lật xem nghĩa và cách dùng
                     </p>
                   </div>
                 ) : (
@@ -364,14 +388,16 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
                       )}
                     </div>
                     <div className="tip-box">
-                      <strong>Bẫy & Cách dùng TOEIC:</strong> {currentCard.toeicTipVi}
+                      <strong>{deck.tipLabel}:</strong> {currentCard.toeicTipVi}
                     </div>
 
                     <div onClick={(e) => e.stopPropagation()} style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                      {/* Gợi ý trên máy viết cho đề TOEIC, nên bộ thẻ khác chỉ hiện nút này khi có AI thật. */}
                       <button
                         type="button"
                         className="btn btn-secondary btn-sm"
                         style={{ alignSelf: 'flex-start' }}
+                        hidden={deck !== TOEIC_DECK && !hasActiveCloudAi(aiConfig)}
                         disabled={aiDeepBusy}
                         onClick={async () => {
                           setAiDeepBusy(true);
@@ -520,7 +546,7 @@ export const VocabTrainerView: React.FC<VocabTrainerViewProps> = ({
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
-                    onClick={() => toeicSpeech.speakWord(qItem.card.term)}
+                    onClick={() => toeicSpeech.speakWord(qItem.card.term, deck.accent)}
                   >
                     <Volume2 size={15} />
                     Nghe

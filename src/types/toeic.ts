@@ -1,3 +1,5 @@
+import type { AptisRecord } from './aptis';
+
 export type ToeicPart = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 export type TrapType =
@@ -163,6 +165,8 @@ export interface TestAttempt {
   totalScore: number;
   /** Thứ tự phương án mà `answers` dùng (xem utils/answerBalance). Thiếu = 1 (thứ tự cũ). */
   answerOrderVersion?: number;
+  /** Chỉ có ở bài luyện Aptis; các trường điểm TOEIC ở trên khi đó bằng 0. */
+  aptis?: AptisRecord;
 }
 
 export interface MistakeRecord {
@@ -242,6 +246,11 @@ export interface VocabCard {
     | 'Đi lại & Nhà hàng'
     | 'Nhà đất & Xây dựng'
     | 'Mua sắm & Chăm sóc khách hàng'
+    | 'C1: Nêu ý kiến'
+    | 'C1: Nguyên nhân, kết quả'
+    | 'C1: Công việc, tổ chức'
+    | 'C1: Con người, cảm xúc'
+    | 'C1: Xã hội, môi trường'
     | 'Từ câu làm sai';
   term: string;
   ipa: string;
@@ -283,7 +292,13 @@ export interface AiChatMessage {
   contextQuestionId?: string;
 }
 
+/** Lộ trình đang hiện trên app. Tiến độ của lộ trình kia vẫn giữ nguyên. */
+export type StudyTrack = 'aptis' | 'toeic';
+
 export interface UserSettings {
+  track: StudyTrack;
+  /** Ngày thi của lộ trình Aptis; `examDate` là ngày thi TOEIC. */
+  aptisExamDate: string;
   targetScore: number;
   examDate: string;
   defaultSpeed: 0.85 | 1 | 1.15;

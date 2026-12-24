@@ -128,6 +128,48 @@ async function callOpenAiCompatible(
   return content;
 }
 
+export interface AiAudioClip {
+  base64: string;
+  mimeType: string;
+}
+
+/**
+ * Gọi AI đám mây đang bật và trả về nguyên văn câu trả lời (thường là JSON). Ném lỗi nếu gọi không được.
+ * Bản ghi âm chỉ gửi được qua Gemini; nhà cung cấp khác chỉ nhận phần chữ.
+ */
+export async function requestCloudText(
+  ai: AiConfig,
+  request: { system: string; input: string; audio?: AiAudioClip[] }
+): Promise<{ text: string; providerLabel: string }> {
+  if (ai.provider === 'gemini') {
+    const { text, model } = await callGemini(ai, {
+      system_instruction: request.system,
+      input: request.audio?.length
+        ? [
+            { type: 'text', text: request.input },
+            ...request.audio.map((clip) => ({
+              type: 'audio' as const,
+              data: clip.base64,
+              mime_type: clip.mimeType,
+            })),
+          ]
+        : request.input,
+      store: false,
+    });
+    if (!text) throw new Error('Mô hình không trả về nội dung.');
+    return { text, providerLabel: `Gemini (${model})` };
+  }
+  const text = await callOpenAiCompatible(
+    ai,
+    [
+      { role: 'system', content: request.system },
+      { role: 'user', content: request.input },
+    ],
+    true
+  );
+  return { text, providerLabel: `BYOK (${ai.customModel})` };
+}
+
 export async function testAiConnection(
   ai: AiConfig
 ): Promise<{ ok: boolean; message: string }> {
@@ -618,8 +660,9 @@ export async function generateVocabAiDeepDive(
     };
   }
 
-  const prompt = `Với từ vựng TOEIC "${card.term}" (${card.pos}, nghĩa: ${card.meaningVi}), hãy cung cấp ngắn gọn bằng tiếng Việt:
-1) 2 collocations hay gặp trong đề TOEIC Part 5/7
+  const isC1 = card.category.startsWith('C1');
+  const prompt = `Với ${isC1 ? 'từ vựng mức C1' : 'từ vựng TOEIC'} "${card.term}" (${card.pos}, nghĩa: ${card.meaningVi}), hãy cung cấp ngắn gọn bằng tiếng Việt:
+1) 2 collocations ${isC1 ? 'dùng được khi viết và nói học thuật hoặc trang trọng' : 'hay gặp trong đề TOEIC Part 5/7'}
 2) 1 bẫy dễ nhầm (từ gần nghĩa hoặc sai giới từ)
 3) 1 câu ví dụ mới kèm dịch ngắn.`;
 

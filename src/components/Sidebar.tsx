@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   AlertTriangle,
+  ArrowLeftRight,
   BookOpen,
   CalendarDays,
   ClipboardCheck,
@@ -11,23 +12,40 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Mic,
+  PenLine,
   RefreshCw,
   Settings,
   Sparkles,
   X,
 } from 'lucide-react';
 import type { CloudSyncStatus, CloudUserInfo } from '../utils/cloudSync';
+import type { StudyTrack } from '../types/toeic';
 import { usePwa } from '../utils/pwa';
+import { APTIS_DAYS } from '../data/aptis/roadmap';
+import { EXAM } from '../data/aptis/exam';
 
-export type NavSection = 'dashboard' | 'roadmap' | 'lessons' | 'exams' | 'mistakes' | 'vocab' | 'ai';
+export type NavSection =
+  | 'dashboard'
+  | 'roadmap'
+  | 'lessons'
+  | 'exams'
+  | 'mistakes'
+  | 'vocab'
+  | 'ai'
+  | 'aptis-writing'
+  | 'aptis-speaking'
+  | 'aptis-tests';
 
 interface SidebarProps {
   activeTab: NavSection;
   onSelectTab: (tab: NavSection) => void;
   onOpenSettings: () => void;
   onOpenInstallGuide: () => void;
+  track: StudyTrack;
+  onSwitchTrack: (track: StudyTrack) => void;
   daysLeft: number;
-  targetScore: number;
+  goalLabel: string;
   unmasteredMistakesCount: number;
   aiModeBadge: string;
   mobileOpen: boolean;
@@ -45,8 +63,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSelectTab,
   onOpenSettings,
   onOpenInstallGuide,
+  track,
+  onSwitchTrack,
   daysLeft,
-  targetScore,
+  goalLabel,
   unmasteredMistakesCount,
   aiModeBadge,
   mobileOpen,
@@ -60,7 +80,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const { installed } = usePwa();
 
-  const navItems: { id: NavSection; label: string; icon: React.ReactNode; badge?: string | number }[] = [
+  type NavItem = { id: NavSection; label: string; icon: React.ReactNode; badge?: string | number };
+  const toeicItems: NavItem[] = [
     { id: 'dashboard', label: 'Tổng quan tiến độ', icon: <LayoutDashboard size={18} /> },
     { id: 'roadmap', label: 'Lộ trình 28 ngày', icon: <CalendarDays size={18} /> },
     { id: 'lessons', label: 'Bài học ngắn', icon: <GraduationCap size={18} /> },
@@ -79,6 +100,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
       badge: aiModeBadge,
     },
   ];
+  const aptisItems: NavItem[] = [
+    { id: 'dashboard', label: 'Tổng quan tiến độ', icon: <LayoutDashboard size={18} /> },
+    { id: 'roadmap', label: `Lộ trình ${APTIS_DAYS.length} buổi`, icon: <CalendarDays size={18} /> },
+    { id: 'aptis-writing', label: 'Luyện Viết', icon: <PenLine size={18} /> },
+    { id: 'aptis-speaking', label: 'Luyện Nói', icon: <Mic size={18} /> },
+    { id: 'aptis-tests', label: 'Ngữ pháp, Đọc, Nghe', icon: <ClipboardCheck size={18} /> },
+    { id: 'vocab', label: 'Từ vựng C1', icon: <BookOpen size={18} /> },
+  ];
+  const navItems = track === 'aptis' ? aptisItems : toeicItems;
 
   const countdownLabel =
     daysLeft > 0 ? `Còn ${daysLeft} ngày` : daysLeft === 0 ? 'Hôm nay thi' : 'Kỳ thi đã qua';
@@ -95,7 +125,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <img className="brand-mark" src="/icons/icon-192.png" alt="" />
           <div>
             <div className="brand-title">Learning with LevTu</div>
-            <div className="brand-sub">{countdownLabel} • Mục tiêu {targetScore}</div>
+            <div className="brand-sub">{countdownLabel} • Mục tiêu {goalLabel}</div>
           </div>
         </div>
         <button
@@ -120,7 +150,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <img className="brand-mark" src="/icons/icon-192.png" alt="" />
           <div>
             <div className="brand-title">Learning with LevTu</div>
-            <div className="brand-sub">{countdownLabel} • Mục tiêu {targetScore}</div>
+            <div className="brand-sub">{countdownLabel} • Mục tiêu {goalLabel}</div>
           </div>
         </div>
 
@@ -138,6 +168,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {item.badge !== undefined && <span className="nav-count mono-num">{item.badge}</span>}
             </button>
           ))}
+          <button
+            type="button"
+            className="nav-btn nav-switch"
+            onClick={() => {
+              onSwitchTrack(track === 'aptis' ? 'toeic' : 'aptis');
+              if (mobileOpen) onToggleMobile();
+            }}
+          >
+            <ArrowLeftRight size={18} />
+            <span>{track === 'aptis' ? 'Mở kho luyện TOEIC' : `Về lộ trình ${EXAM.shortName}`}</span>
+          </button>
         </nav>
 
         <div className="sidebar-footer">
