@@ -20,3 +20,4 @@ Thumbs.db
 
 # File dở khi đang tạo giọng đọc
 public/audio/**/*.tmp
+__pycache__/
