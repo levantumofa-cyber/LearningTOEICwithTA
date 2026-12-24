@@ -54,6 +54,7 @@ export default defineConfig({
           if (id.includes('src/data/test7') || id.includes('src/data/test8')) return 'toeic-bank-7-8';
           if (id.includes('src/data/trend2026')) return 'toeic-bank-trend-2026';
           if (id.includes('src/data/part1Scenes')) return 'toeic-scenes';
+          if (id.includes('src/data/aptis')) return 'aptis-bank';
         },
       },
     },

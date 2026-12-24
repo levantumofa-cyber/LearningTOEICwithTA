@@ -1,4 +1,5 @@
-import type { AiConfig, AppState, SessionDraft, ThemePreference, UserSettings } from '../types/toeic';
+import type { AiConfig, AppState, SessionDraft, StudyTrack, ThemePreference, UserSettings } from '../types/toeic';
+import { EXAM } from '../data/aptis/exam';
 import { migrateAttempt, migrateDraft } from './answerBalance';
 import { balancedOptionCount } from '../data/balancedQuestions';
 
@@ -36,6 +37,31 @@ export function getDefaultExamDate(): string {
   return `${yyyy}-${mm}-${dd}`;
 }
 
+function getDefaultAptisDate(): string {
+  if (getDaysUntilExam(EXAM.defaultDate) >= 0) return EXAM.defaultDate;
+  // Đủ cho 18 buổi học và vài ngày dự phòng.
+  const date = new Date();
+  date.setDate(date.getDate() + 21);
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+}
+
+/**
+ * firestore.rules chỉ cho phép một danh sách khóa cố định trong `settings`, nên lộ trình đang chọn và
+ * ngày thi Aptis được gửi kèm trong examDate, dạng "2027-01-30|aptis|2027-01-14".
+ */
+export function encodeExamDate(settings: UserSettings): string {
+  return [settings.examDate, settings.track, settings.aptisExamDate].join('|');
+}
+
+export function decodeExamDate(raw: string): { examDate: string; track?: StudyTrack; aptisExamDate?: string } {
+  const [examDate, track, aptisExamDate] = raw.split('|');
+  return {
+    examDate,
+    ...(track === 'aptis' || track === 'toeic' ? { track } : {}),
+    ...(aptisExamDate && /^\d{4}-\d{2}-\d{2}$/.test(aptisExamDate) ? { aptisExamDate } : {}),
+  };
+}
+
 export function getDefaultSettings(): UserSettings {
   let theme: ThemePreference = 'system';
   try {
@@ -48,6 +74,8 @@ export function getDefaultSettings(): UserSettings {
   }
 
   return {
+    track: 'aptis',
+    aptisExamDate: getDefaultAptisDate(),
     targetScore: 850,
     examDate: getDefaultExamDate(),
     defaultSpeed: 1,
@@ -73,12 +101,13 @@ export function createInitialAppState(): AppState {
 }
 
 export function mergeAppState(parsed: Partial<AppState>, fallback: AppState): AppState {
-  const examDate = parsed.settings?.examDate ?? fallback.settings.examDate;
+  const decoded = decodeExamDate(parsed.settings?.examDate ?? fallback.settings.examDate);
   return {
     settings: {
       ...fallback.settings,
       ...(parsed.settings ?? {}),
-      examDate: MOVED_EXAM_DATES[examDate] ?? examDate,
+      ...decoded,
+      examDate: MOVED_EXAM_DATES[decoded.examDate] ?? decoded.examDate,
       ai: {
         ...fallback.settings.ai,
         ...(parsed.settings?.ai ?? {}),
