@@ -1,5 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AiHubView, type AiHubSubTab } from './components/AiHubView';
+import { AptisDashboard } from './components/aptis/AptisDashboard';
+import { AptisRoadmap } from './components/aptis/AptisRoadmap';
+import { AptisSpeaking } from './components/aptis/AptisSpeaking';
+import { AptisTests } from './components/aptis/AptisTests';
+import { AptisWriting } from './components/aptis/AptisWriting';
 import { DashboardView } from './components/DashboardView';
 import { DraftConflictDialog } from './components/DraftConflictDialog';
 import { ExamLobbyView } from './components/ExamLobbyView';
@@ -11,8 +16,11 @@ import { RoadmapView } from './components/RoadmapView';
 import { SettingsDialog } from './components/SettingsDialog';
 import { Sidebar, type NavSection } from './components/Sidebar';
 import { TestRunnerView, type ActiveSessionConfig } from './components/TestRunnerView';
-import { VocabTrainerView } from './components/VocabTrainerView';
+import { VocabTrainerView, type VocabDeck } from './components/VocabTrainerView';
+import { EXAM } from './data/aptis/exam';
+import { C1_CATEGORIES, C1_VOCAB_CARDS } from './data/aptis/vocabC1';
 import { buildGroupMap, buildQuestionMap, getMockTestById, getQuestionsByPart } from './data/mockTests';
+import type { AptisAction } from './types/aptis';
 import type {
   AppState,
   ImportedExam,
@@ -24,11 +32,13 @@ import type {
   RoadmapAction,
   RunnerMode,
   SessionDraft,
+  StudyTrack,
   TestAttempt,
   ToeicPart,
   UserSettings,
 } from './types/toeic';
 import { hasActiveCloudAi } from './utils/aiClient';
+import { isAptisAttempt, tasksFinishedBy } from './utils/aptis';
 import { buildMistakeVocabDeck } from './utils/mistakeVocab';
 import { buildPartBatch } from './utils/partBatch';
 import {
@@ -55,6 +65,15 @@ import {
   saveSessionDraft,
 } from './utils/storage';
 
+const C1_DECK: VocabDeck = {
+  title: 'Từ vựng C1 cho Viết và Nói',
+  subtitle: `${C1_VOCAB_CARDS.length} cụm từ dùng được ngay trong email, bài báo và bài trình bày, phát âm giọng Anh.`,
+  cards: C1_VOCAB_CARDS,
+  categories: C1_CATEGORIES,
+  tipLabel: 'Cách dùng',
+  accent: 'UK',
+};
+
 export function App() {
   const [appState, setAppState] = useState<AppState>(() => loadAppState());
   const [activeTab, setActiveTab] = useState<NavSection>('dashboard');
@@ -69,6 +88,9 @@ export function App() {
   const [reviewAttempt, setReviewAttempt] = useState<TestAttempt | null>(null);
   const [vocabPreset, setVocabPreset] = useState<{ category?: string; newCardGoal?: number }>({});
   const [openLessonId, setOpenLessonId] = useState<string | null>(null);
+  /** Việc vừa bấm trong lộ trình Aptis; số thứ tự đổi để mở lại đúng phần dù đang ở trang đó. */
+  const [aptisPreset, setAptisPreset] = useState<{ no: number; action?: AptisAction }>({ no: 0 });
+  const [aptisReview, setAptisReview] = useState<TestAttempt | null>(null);
   const [aiSubTab, setAiSubTab] = useState<AiHubSubTab>('tutor');
   const [aiContextQuestionId, setAiContextQuestionId] = useState<string | null>(null);
   const [cloudUser, setCloudUser] = useState<CloudUserInfo | null>(null);
@@ -103,6 +125,12 @@ export function App() {
   const mistakeVocab = useMemo(
     () => buildMistakeVocabDeck(appState.mistakes, questionMap, groupMap),
     [appState.mistakes, questionMap, groupMap]
+  );
+
+  // Các trang TOEIC không cần biết tới kết quả luyện Aptis.
+  const toeicState = useMemo<AppState>(
+    () => ({ ...appState, attempts: appState.attempts.filter((a) => !isAptisAttempt(a)) }),
+    [appState]
   );
 
   // Persist appState whenever changed
@@ -578,8 +606,43 @@ export function App() {
     }));
   };
 
+  const track = appState.settings.track;
+
+  const handleAptisAction = (action: AptisAction) => {
+    if (action.type === 'link') return;
+    setAptisReview(null);
+    if (action.type === 'vocab') {
+      setVocabPreset({ category: action.category });
+      setActiveTab('vocab');
+      return;
+    }
+    setAptisPreset((prev) => ({ no: prev.no + 1, action }));
+    setActiveTab(`aptis-${action.type}`);
+  };
+
+  const handleSaveAptisAttempt = (attempt: TestAttempt) => {
+    setAppState((prev) => ({
+      ...prev,
+      attempts: [attempt, ...prev.attempts],
+      completedTaskIds: [...new Set([...prev.completedTaskIds, ...tasksFinishedBy(attempt)])],
+    }));
+  };
+
+  const handleSwitchTrack = (next: StudyTrack) => {
+    updateSettings({ track: next });
+    setReviewAttempt(null);
+    setAptisReview(null);
+    setVocabPreset({});
+    setActiveTab('dashboard');
+  };
+
+  // Đổi lộ trình trong Cài đặt hoặc từ máy khác lúc đang mở trang của lộ trình kia thì về trang chính.
+  const tabAllowed =
+    activeTab === 'dashboard' || activeTab === 'roadmap' || activeTab === 'vocab' || activeTab.startsWith('aptis-') === (track === 'aptis');
+  const currentTab: NavSection = tabAllowed ? activeTab : 'dashboard';
+
   const unmasteredMistakesCount = Object.values(appState.mistakes).filter((m) => !m.mastered).length;
-  const daysLeft = getDaysUntilExam(appState.settings.examDate);
+  const daysLeft = getDaysUntilExam(track === 'aptis' ? appState.settings.aptisExamDate : appState.settings.examDate);
   const aiModeBadge = hasActiveCloudAi(appState.settings.ai) ? 'Cloud' : 'AI';
 
   if (activeSession) {
@@ -621,8 +684,12 @@ export function App() {
   return (
     <div className="app-shell">
       <Sidebar
-        activeTab={activeTab}
+        activeTab={currentTab}
+        track={track}
+        onSwitchTrack={handleSwitchTrack}
         onSelectTab={(tab) => {
+          setAptisReview(null);
+          setAptisPreset((prev) => ({ no: prev.no + 1 }));
           if (tab === 'vocab') setVocabPreset({});
           setActiveTab(tab);
           setReviewAttempt(null);
@@ -631,7 +698,7 @@ export function App() {
         onOpenSettings={() => setSettingsOpen(true)}
         onOpenInstallGuide={() => setInstallGuideOpen(true)}
         daysLeft={daysLeft}
-        targetScore={appState.settings.targetScore}
+        goalLabel={track === 'aptis' ? EXAM.goal : String(appState.settings.targetScore)}
         unmasteredMistakesCount={unmasteredMistakesCount}
         aiModeBadge={aiModeBadge}
         mobileOpen={mobileMenuOpen}
@@ -659,9 +726,56 @@ export function App() {
               onAskAi={handleAskAiAboutQuestion}
               aiConfig={appState.settings.ai}
             />
-          ) : activeTab === 'dashboard' ? (
-            <DashboardView
+          ) : track === 'aptis' && currentTab === 'dashboard' ? (
+            <AptisDashboard
               appState={appState}
+              daysLeft={daysLeft}
+              onAction={handleAptisAction}
+              onToggleTask={handleToggleRoadmapTask}
+              onOpenRoadmap={() => setActiveTab('roadmap')}
+              onOpenSettings={() => setSettingsOpen(true)}
+              onViewAttempt={(attempt) => {
+                setAptisReview(attempt);
+                setActiveTab('aptis-tests');
+              }}
+            />
+          ) : track === 'aptis' && currentTab === 'roadmap' ? (
+            <AptisRoadmap
+              appState={appState}
+              daysLeft={daysLeft}
+              onAction={handleAptisAction}
+              onToggleTask={handleToggleRoadmapTask}
+            />
+          ) : currentTab === 'aptis-writing' ? (
+            <AptisWriting
+              key={aptisPreset.no}
+              ai={appState.settings.ai}
+              attempts={appState.attempts}
+              preset={aptisPreset.action?.type === 'writing' ? aptisPreset.action : undefined}
+              onSaveAttempt={handleSaveAptisAttempt}
+              onOpenSettings={() => setSettingsOpen(true)}
+            />
+          ) : currentTab === 'aptis-speaking' ? (
+            <AptisSpeaking
+              key={aptisPreset.no}
+              ai={appState.settings.ai}
+              attempts={appState.attempts}
+              preset={aptisPreset.action?.type === 'speaking' ? aptisPreset.action : undefined}
+              onSaveAttempt={handleSaveAptisAttempt}
+              onOpenSettings={() => setSettingsOpen(true)}
+            />
+          ) : currentTab === 'aptis-tests' ? (
+            <AptisTests
+              key={aptisPreset.no}
+              attempts={appState.attempts}
+              preset={aptisPreset.action?.type === 'tests' ? aptisPreset.action : undefined}
+              reviewAttempt={aptisReview}
+              onCloseReview={() => setAptisReview(null)}
+              onSaveAttempt={handleSaveAptisAttempt}
+            />
+          ) : currentTab === 'dashboard' ? (
+            <DashboardView
+              appState={toeicState}
               questionMap={questionMap}
               daysLeft={daysLeft}
               savedDraft={savedDraft}
@@ -682,24 +796,24 @@ export function App() {
               onLaunchQuestions={handleLaunchCustomQuestions}
               onSaveCustomContent={handleSaveCustomContent}
             />
-          ) : activeTab === 'roadmap' ? (
+          ) : currentTab === 'roadmap' ? (
             <RoadmapView
-              appState={appState}
+              appState={toeicState}
               questionMap={questionMap}
               daysLeft={daysLeft}
               onToggleTask={handleToggleRoadmapTask}
               onExecuteAction={handleExecuteRoadmapAction}
             />
-          ) : activeTab === 'lessons' ? (
+          ) : currentTab === 'lessons' ? (
             <LessonsView
-              attempts={appState.attempts}
+              attempts={toeicState.attempts}
               openLessonId={openLessonId}
               onOpenLesson={setOpenLessonId}
               onStartPractice={handleStartLessonPractice}
             />
-          ) : activeTab === 'exams' ? (
+          ) : currentTab === 'exams' ? (
             <ExamLobbyView
-              attempts={appState.attempts}
+              attempts={toeicState.attempts}
               questionMap={questionMap}
               importedExams={appState.importedExams}
               savedDraft={savedDraft}
@@ -712,7 +826,7 @@ export function App() {
               onStartPart={handleStartPart}
               onViewAttempt={(att) => setReviewAttempt(att)}
             />
-          ) : activeTab === 'mistakes' ? (
+          ) : currentTab === 'mistakes' ? (
             <MistakeNotebookView
               mistakes={appState.mistakes}
               questionMap={questionMap}
@@ -735,9 +849,9 @@ export function App() {
               onAskAi={handleAskAiAboutQuestion}
               aiConfig={appState.settings.ai}
             />
-          ) : activeTab === 'ai' ? (
+          ) : currentTab === 'ai' ? (
             <AiHubView
-              appState={appState}
+              appState={toeicState}
               questionMap={questionMap}
               groupMap={groupMap}
               initialSubTab={aiSubTab}
@@ -765,14 +879,16 @@ export function App() {
             />
           ) : (
             <VocabTrainerView
+              key={track}
+              deck={track === 'aptis' ? C1_DECK : undefined}
               masteredVocabIds={appState.masteredVocabIds}
               vocabSrs={appState.vocabSrs}
               aiConfig={appState.settings.ai}
               initialCategory={vocabPreset.category}
               newCardGoal={vocabPreset.newCardGoal}
               onRateSrs={handleRateVocabSrs}
-              mistakeExtraCards={mistakeVocab.extraCards}
-              mistakeCardIds={mistakeVocab.mistakeCardIds}
+              mistakeExtraCards={track === 'aptis' ? undefined : mistakeVocab.extraCards}
+              mistakeCardIds={track === 'aptis' ? undefined : mistakeVocab.mistakeCardIds}
               onToggleMastered={(cardId, mastered) =>
                 setAppState((prev) => {
                   const exists = prev.masteredVocabIds.includes(cardId);
@@ -794,7 +910,7 @@ export function App() {
       </main>
 
       <UpdateToast />
-      {activeTab === 'dashboard' && !reviewAttempt && (
+      {currentTab === 'dashboard' && !reviewAttempt && (
         <InstallBanner onOpenGuide={() => setInstallGuideOpen(true)} />
       )}
       <InstallGuideDialog

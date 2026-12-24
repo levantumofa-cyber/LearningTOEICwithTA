@@ -26,7 +26,8 @@ const RICH_LINKERS = [
   'since', 'once', 'until', 'as for', 'in addition', 'above all', 'on balance', 'because', 'whether', 'yet', 'besides',
   'admittedly', 'granted', 'in other words', 'for instance', 'for example', 'in that case', 'what is more', 'to begin with',
   'even so', 'in the end', 'in fact', 'as well as', 'given that', 'now that', 'in case', 'otherwise', 'by the time', 'of course',
-  'if', 'when', 'after', 'before', 'first', 'finally', 'meanwhile', 'overall',
+  'if', 'when', 'after', 'before', 'first', 'finally', 'meanwhile', 'overall', 'in my view',
+  'in my opinion', 'regarding', 'as to',
 ];
 
 const COMPLEX_PATTERNS: { re: RegExp; labelVi: string }[] = [
@@ -34,7 +35,7 @@ const COMPLEX_PATTERNS: { re: RegExp; labelVi: string }[] = [
   { re: /\b(had|has|have) (\w+ )?(been|become|\w+ed)\b|\bhaving [a-z]+(ed|en|n|t)\b/i, labelVi: 'thì hoàn thành hoặc phân từ hoàn thành' },
   { re: /\b(would|could|might|should) have\b/i, labelVi: 'động từ khuyết thiếu hoàn thành' },
   { re: /\bif\b[^.?!]*\b(would|could|might)\b|\b(would|could|might)\b[^.?!]*\bif\b/i, labelVi: 'câu điều kiện' },
-  { re: /\b(not only|only when|only after|only once|never|rarely|no sooner|nor|not until)\s+(do|does|did|has|have|had|is|was|were|will|would|can|could)\b/i, labelVi: 'đảo ngữ' },
+  { re: /\b(not only|only when|only after|only once|never|rarely|no sooner|nor|not until)\s+(do|does|did|has|have|had|is|was|were|will|would|can|could)\b|\b(were it not|were (the|you|we|they|i) [^.?!]*\bto|should you|had (i|we|they|you) \w+)\b/i, labelVi: 'đảo ngữ' },
   { re: /\b(it (is|was)|what)\b[^.?!]*\b(that|is|was)\b/i, labelVi: 'câu chẻ hoặc câu nhấn mạnh' },
   { re: /\b(is|are|was|were|be|been|being) (\w+ly )?([a-z]+ed|made|given|taken|done|seen|known|built|held|sent|paid|kept|left|told|shown|written|found|thrown)\b/i, labelVi: 'bị động' },
 ];
@@ -54,8 +55,8 @@ function languageChecks(text: string): AptisFeedback['checks'] {
   const plain = (lower.match(/\b(and|so|but)\b/g) ?? []).length;
   const plainPer100 = words > 0 ? (plain / words) * 100 : 0;
   // Ngưỡng đặt thấp hơn mọi bài mẫu trong app: chỉ nhắc khi thật sự nghèo cấu trúc.
-  const wantedLinkers = words < 130 ? 2 : 4;
-  const wantedPatterns = words < 130 ? 1 : 2;
+  const wantedLinkers = words < 110 ? 2 : 3;
+  const wantedPatterns = words < 110 ? 1 : 2;
   return [
     {
       ok: linkers.length >= wantedLinkers,
@@ -286,6 +287,9 @@ export async function gradeWriting(ai: AiConfig, prompt: WritingPrompt, answers:
   const max = maxScoreOf(prompt.part);
   const checks = writingChecks(prompt, answers);
   if (!hasActiveCloudAi(ai)) return localFeedback(max, checks, NO_AI_NOTE);
+  if (answers.every((a) => countWords(a) === 0)) {
+    return { ...localFeedback(max, [], 'Bạn để trống phần này.'), score: 0, fromCloud: true };
+  }
   try {
     const { text, providerLabel } = await requestCloudText(ai, buildWritingRequest(prompt, answers));
     return { ...parseFeedback(text, max), checks, providerLabel, fromCloud: true };

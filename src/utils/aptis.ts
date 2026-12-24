@@ -65,6 +65,8 @@ export function createAptisAttempt(input: {
   startedAt: string;
   durationSeconds: number;
   mode?: TestAttempt['mode'];
+  /** Đáp án đã chọn ở bài Ngữ pháp, Đọc, Nghe, để mở lại xem sau. */
+  answers?: TestAttempt['answers'];
 }): TestAttempt {
   const now = new Date().toISOString();
   return {
@@ -77,7 +79,7 @@ export function createAptisAttempt(input: {
     completedAt: now,
     durationSeconds: Math.max(0, Math.round(input.durationSeconds)),
     questionIds: [],
-    answers: {},
+    answers: input.answers ?? {},
     flaggedIds: [],
     listeningCorrect: 0,
     listeningTotal: 0,
@@ -102,6 +104,21 @@ export function dateBefore(isoDate: string, days: number): string {
 /** Số ngày còn lại để đăng ký; âm là đã quá hạn. */
 export function daysToRegister(daysLeft: number): number {
   return daysLeft - EXAM.registrationLeadDays;
+}
+
+/** Nhiệm vụ trong lộ trình được đánh dấu xong khi nộp đúng bài đó. */
+export function tasksFinishedBy(attempt: TestAttempt): string[] {
+  const record = attempt.aptis;
+  if (!record || attempt.mode !== 'exam') return [];
+  return APTIS_DAYS.flatMap((d) => d.tasks)
+    .filter(({ action }) => {
+      if (action?.type === 'tests') return action.skill === record.skill && action.setId === record.setId;
+      if (action?.type === 'writing' || action?.type === 'speaking') {
+        return Boolean(action.full) && action.type === record.skill && record.setId === `full-${action.setNo}`;
+      }
+      return false;
+    })
+    .map((t) => t.id);
 }
 
 export function isDayDone(day: AptisStudyDay, completedTaskIds: string[]): boolean {

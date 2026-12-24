@@ -660,8 +660,9 @@ export async function generateVocabAiDeepDive(
     };
   }
 
-  const prompt = `Với từ vựng TOEIC "${card.term}" (${card.pos}, nghĩa: ${card.meaningVi}), hãy cung cấp ngắn gọn bằng tiếng Việt:
-1) 2 collocations hay gặp trong đề TOEIC Part 5/7
+  const isC1 = card.category.startsWith('C1');
+  const prompt = `Với ${isC1 ? 'từ vựng mức C1' : 'từ vựng TOEIC'} "${card.term}" (${card.pos}, nghĩa: ${card.meaningVi}), hãy cung cấp ngắn gọn bằng tiếng Việt:
+1) 2 collocations ${isC1 ? 'dùng được khi viết và nói học thuật hoặc trang trọng' : 'hay gặp trong đề TOEIC Part 5/7'}
 2) 1 bẫy dễ nhầm (từ gần nghĩa hoặc sai giới từ)
 3) 1 câu ví dụ mới kèm dịch ngắn.`;
 

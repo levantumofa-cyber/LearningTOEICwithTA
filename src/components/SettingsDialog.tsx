@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Bot, Cloud, Download, Eye, EyeOff, LogOut, Monitor, Moon, RefreshCw, RotateCcw, Sparkles, Sun, Upload, X } from 'lucide-react';
+import { EXAM } from '../data/aptis/exam';
+import { dateBefore } from '../utils/aptis';
 import type { AiConfig, AiProviderMode, AppState, ThemePreference, UserSettings } from '../types/toeic';
 import { testAiConnection } from '../utils/aiClient';
 import type { CloudSyncStatus, CloudUserInfo } from '../utils/cloudSync';
@@ -155,19 +157,51 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
 
       <div className="dialog-body">
         <div className="field-group">
+          <span className="field-label">Đang học theo</span>
+          <div className="segmented-group" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
+            {([
+              { value: 'aptis', label: `${EXAM.name} ${EXAM.goal}` },
+              { value: 'toeic', label: 'TOEIC Nghe và Đọc' },
+            ] as const).map((opt) => (
+              <label key={opt.value} className="radio-tile">
+                <input
+                  type="radio"
+                  name="study-track"
+                  checked={settings.track === opt.value}
+                  onChange={() => onUpdateSettings({ track: opt.value })}
+                />
+                <span>{opt.label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div className="field-group">
           <label htmlFor="setting-exam-date" className="field-label">
-            Ngày dự thi TOEIC mục tiêu
+            {settings.track === 'aptis' ? `Ngày thi ${EXAM.name}` : 'Ngày dự thi TOEIC mục tiêu'}
           </label>
           <input
             id="setting-exam-date"
             type="date"
             className="text-input"
-            value={settings.examDate}
-            onChange={(e) => onUpdateSettings({ examDate: e.target.value })}
+            value={settings.track === 'aptis' ? settings.aptisExamDate : settings.examDate}
+            onChange={(e) => {
+              // Xóa trắng ô ngày thì giữ ngày cũ, để đếm ngược và lịch học không bị hỏng.
+              if (settings.track === 'aptis') {
+                if (e.target.value) onUpdateSettings({ aptisExamDate: e.target.value });
+              } else onUpdateSettings({ examDate: e.target.value });
+            }}
             autoFocus
           />
+          {settings.track === 'aptis' && (
+            <span style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>
+              Hạn đăng ký cho ngày này là {dateBefore(settings.aptisExamDate, EXAM.registrationLeadDays)}. Lộ trình tự xếp lại theo ngày
+              thi.
+            </span>
+          )}
         </div>
 
+        {settings.track === 'toeic' && (<>
         <div className="field-group">
           <label htmlFor="setting-target-score" className="field-label">
             Mục tiêu điểm số: <strong className="mono-num" style={{ color: 'var(--brand)' }}>{settings.targetScore} / 990</strong>
@@ -217,6 +251,7 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
             </span>
           </label>
         </div>
+        </>)}
 
         <div className="field-group">
           <span className="field-label">Chế độ màu sắc (Color Scheme)</span>
