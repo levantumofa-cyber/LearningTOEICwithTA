@@ -1,7 +1,7 @@
 import type { AptisRecord, AptisSkill, AptisStudyDay } from '../types/aptis';
 import type { TestAttempt } from '../types/toeic';
 import { CUT_SCORES, EXAM, SKILL_LABEL, SKILL_PARTS } from '../data/aptis/exam';
-import { APTIS_DAYS } from '../data/aptis/roadmap';
+import { APTIS_DAYS, REGISTER_TASK_ID } from '../data/aptis/roadmap';
 
 export type ScoredSkill = Exclude<AptisSkill, 'core'>;
 
@@ -121,8 +121,9 @@ export function tasksFinishedBy(attempt: TestAttempt): string[] {
     .map((t) => t.id);
 }
 
+/** Chưa đăng ký thi thì vẫn học tiếp được; trang chính có khung nhắc đăng ký riêng. */
 export function isDayDone(day: AptisStudyDay, completedTaskIds: string[]): boolean {
-  return day.tasks.every((t) => completedTaskIds.includes(t.id));
+  return day.tasks.every((t) => t.id === REGISTER_TASK_ID || completedTaskIds.includes(t.id));
 }
 
 export interface AptisPace {

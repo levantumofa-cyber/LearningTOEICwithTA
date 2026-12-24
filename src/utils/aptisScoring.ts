@@ -280,7 +280,8 @@ function localFeedback(max: number, checks: AptisFeedback['checks'], summaryVi: 
 const NO_AI_NOTE = 'Máy chỉ đếm từ và dò cấu trúc, chưa chấm được ngữ pháp và nội dung nên không cho điểm. So bài của bạn với bài mẫu bên dưới, hoặc bật Gemini trong Cài đặt để có điểm.';
 
 function failureNote(err: unknown): string {
-  return `Chưa chấm được bằng AI: ${err instanceof Error ? err.message : String(err)} Bài làm vẫn còn, bạn có thể bấm chấm lại.`;
+  const reason = (err instanceof Error ? err.message : String(err)).trim().replace(/[.\s]*$/, '');
+  return `Chưa chấm được bằng AI (${reason}). Bài làm vẫn còn, bạn có thể bấm chấm lại.`;
 }
 
 export async function gradeWriting(ai: AiConfig, prompt: WritingPrompt, answers: string[]): Promise<AptisFeedback> {

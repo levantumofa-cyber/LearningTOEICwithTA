@@ -357,25 +357,27 @@ const Runner: React.FC<{ initial: Draft; onExit: () => void; onSubmit: (attempt:
         </span>
       </div>
 
-      <nav className="ap-pages" aria-label="Các trang của bài">
-        {pages.map((p, i) => {
-          const filled = p.items.filter((it) => answers[it.id] !== undefined).length;
-          return (
-            <button
-              key={p.id}
-              type="button"
-              className="ap-page-dot mono-num"
-              data-state={filled === p.items.length ? 'full' : filled > 0 ? 'some' : 'none'}
-              aria-current={i === pageIndex ? 'page' : undefined}
-              title={p.titleVi}
-              aria-label={`Trang ${i + 1}: ${p.titleVi}, đã làm ${filled}/${p.items.length}`}
-              onClick={() => setPageIndex(i)}
-            >
-              {i + 1}
-            </button>
-          );
-        })}
-      </nav>
+      {pages.length > 1 && (
+        <nav className="ap-pages" aria-label="Các trang của bài">
+          {pages.map((p, i) => {
+            const filled = p.items.filter((it) => answers[it.id] !== undefined).length;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                className="ap-page-dot mono-num"
+                data-state={filled === p.items.length ? 'full' : filled > 0 ? 'some' : 'none'}
+                aria-current={i === pageIndex ? 'page' : undefined}
+                title={p.titleVi}
+                aria-label={`Trang ${i + 1}: ${p.titleVi}, đã làm ${filled}/${p.items.length}`}
+                onClick={() => setPageIndex(i)}
+              >
+                {i + 1}
+              </button>
+            );
+          })}
+        </nav>
+      )}
 
       <PageView
         key={page.id}

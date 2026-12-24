@@ -83,7 +83,7 @@ export const AptisDashboard: React.FC<Props> = ({
   const examDate = settings.aptisExamDate;
   const pace = buildAptisPace(examDate, daysLeft, completedTaskIds);
   const today = APTIS_DAYS.find((d) => !isDayDone(d, completedTaskIds));
-  const nextTask = today?.tasks.find((t) => t.action && !completedTaskIds.includes(t.id));
+  const nextTask = today?.tasks.find((t) => t.action && t.action.type !== 'link' && !completedTaskIds.includes(t.id));
 
   const statuses = SKILL_ORDER.map((s) => getSkillStatus(attempts, s));
   const recent = attempts.filter(isAptisAttempt).slice(0, 6);
@@ -108,7 +108,7 @@ export const AptisDashboard: React.FC<Props> = ({
             <strong>{EXAM.goal}</strong> ở từng kỹ năng
           </p>
         </div>
-        {nextTask?.action && nextTask.action.type !== 'link' && (
+        {nextTask?.action && (
           <button type="button" className="btn btn-primary" onClick={() => onAction(nextTask.action!)}>
             <PlayCircle size={17} />
             Buổi {today!.day}: {nextTask.actionLabel}
@@ -163,7 +163,7 @@ export const AptisDashboard: React.FC<Props> = ({
           </p>
         </section>
 
-        <section className="panel" aria-label="Lộ trình">
+        <section className="panel ap-plan" aria-label="Lộ trình">
           <div className="panel-head">
             <h2 className="panel-title">Lộ trình {APTIS_DAYS.length} buổi</h2>
             <button type="button" className="btn btn-ghost btn-sm" onClick={onOpenRoadmap}>
@@ -270,13 +270,14 @@ const SkillRow: React.FC<{ status: SkillStatus; aiOn: boolean }> = ({ status, ai
   const { skill, label, estimate, level, parts, donePartCount } = status;
   const c1 = skill === 'core' ? null : CUT_SCORES[skill].c1;
   const needsAi = (skill === 'writing' || skill === 'speaking') && !aiOn;
+  const levelText = level?.startsWith('Dưới') ? level : `Khoảng ${level}`;
   const text =
     estimate !== undefined
       ? c1 === null
         ? 'Dùng để nâng bậc khi sát vạch'
         : estimate >= c1
-          ? `Khoảng ${level}`
-          : `Khoảng ${level}, còn thiếu ${c1 - estimate}`
+          ? levelText
+          : `${levelText}, còn thiếu ${c1 - estimate}`
       : donePartCount > 0
         ? `Đã có điểm ${donePartCount}/${parts.length} phần`
         : needsAi

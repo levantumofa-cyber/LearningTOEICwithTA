@@ -127,6 +127,10 @@
   gap: 1rem 1.5rem;
 }
 
+.ap-people {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+}
+
 .ap-guide-grid > div {
   display: flex;
   flex-direction: column;
@@ -530,7 +534,6 @@ ul.ap-checks {
 
 .ap-choice + .ap-choice {
   padding-block-start: 1.1rem;
-  border-block-start: 1px solid var(--border);
 }
 
 .ap-choice legend {
@@ -650,6 +653,10 @@ ul.ap-checks {
   align-items: center;
   gap: 0.5rem;
   font-weight: 600;
+}
+
+.ap-context svg {
+  flex: none;
 }
 
 .ap-part-bars {
@@ -773,6 +780,13 @@ ul.ap-checks {
   color: var(--amber);
 }
 
+/* Trên điện thoại việc hôm nay đứng trước bảng điểm. */
+@media (max-width: 900px) {
+  .ap-plan {
+    order: -1;
+  }
+}
+
 .ap-recent li {
   display: flex;
   flex-wrap: wrap;
@@ -799,5 +813,26 @@ ul.ap-checks {
 
   .ap-session {
     scroll-margin-block-start: 5rem;
+  }
+}
+
+/* Điện thoại: đồng hồ lên hàng đầu, tên bài và số câu xuống hàng dưới. */
+@media (max-width: 600px) {
+  .ap-bar-sticky {
+    justify-content: space-between;
+    gap: 0.35rem 0.75rem;
+  }
+
+  .ap-bar-sticky .btn-ghost {
+    margin-inline-start: -0.6rem;
+  }
+
+  .ap-bar-sticky .ap-bar-title {
+    order: 1;
+    flex: 1 1 60%;
+  }
+
+  .ap-bar-sticky .ap-bar-note {
+    order: 2;
   }
 }

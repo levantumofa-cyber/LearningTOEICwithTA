@@ -45,18 +45,21 @@ function getDefaultAptisDate(): string {
   return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
 }
 
+const NO_DATE = '0000-00-00';
+
 /**
  * firestore.rules chỉ cho phép một danh sách khóa cố định trong `settings`, nên lộ trình đang chọn và
  * ngày thi Aptis được gửi kèm trong examDate, dạng "2027-01-30|aptis|2027-01-14".
  */
 export function encodeExamDate(settings: UserSettings): string {
-  return [settings.examDate, settings.track, settings.aptisExamDate].join('|');
+  // rules bắt chuỗi khác rỗng phải bắt đầu bằng một ngày, nên ngày TOEIC bỏ trống được ghi bằng NO_DATE.
+  return [settings.examDate || NO_DATE, settings.track, settings.aptisExamDate].join('|');
 }
 
 export function decodeExamDate(raw: string): { examDate: string; track?: StudyTrack; aptisExamDate?: string } {
   const [examDate, track, aptisExamDate] = raw.split('|');
   return {
-    examDate,
+    examDate: examDate === NO_DATE ? '' : examDate,
     ...(track === 'aptis' || track === 'toeic' ? { track } : {}),
     ...(aptisExamDate && /^\d{4}-\d{2}-\d{2}$/.test(aptisExamDate) ? { aptisExamDate } : {}),
   };
