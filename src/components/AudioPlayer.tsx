@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { FileText, Pause, Play, RotateCcw, Volume2 } from 'lucide-react';
 import type { AudioLine } from '../types/toeic';
-import { toeicSpeech } from '../utils/speech';
+import { findClip } from '../utils/recordedAudio';
+import { toeicSpeech, type VoiceSource } from '../utils/speech';
 
 interface AudioPlayerProps {
   lines: AudioLine[];
@@ -16,20 +17,26 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
   lines,
   defaultSpeed,
   lockTranscript = false,
-  title = 'Audio Listening (Giọng đọc bản ngữ)',
+  title,
 }) => {
   const [playState, setPlayState] = useState<'idle' | 'playing' | 'paused'>('idle');
   const [activeLineIdx, setActiveLineIdx] = useState<number>(-1);
   const [speed, setSpeed] = useState<0.85 | 1 | 1.15>(defaultSpeed);
   const [showTranscript, setShowTranscript] = useState<boolean>(false);
   const [speechError, setSpeechError] = useState<string | null>(null);
-  const speechAvailable = toeicSpeech.isSupported();
+  const [source, setSource] = useState<VoiceSource>('clip');
+  const speechAvailable = toeicSpeech.canPlay(lines);
+  const hasClip = findClip(lines) !== null;
+  const usingClip = hasClip && source === 'clip';
+  // Bộ giọng tạo sẵn không có giọng Úc, vai Úc do giọng Anh đọc: ghi đúng giọng đang nghe.
+  const accentOf = (line: AudioLine) => (usingClip && line.accent === 'AU' ? 'UK' : line.accent);
 
   // Stop audio cleanly whenever lines identity changes or component unmounts
   useEffect(() => {
     setPlayState('idle');
     setActiveLineIdx(-1);
     setSpeechError(null);
+    setSource('clip');
     return () => {
       toeicSpeech.stop();
     };
@@ -48,20 +55,7 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
       toeicSpeech.resume();
       return;
     }
-    setSpeechError(null);
-    toeicSpeech.playLines(lines, {
-      rate: speed,
-      onLineChange: setActiveLineIdx,
-      onStateChange: setPlayState,
-      onEnd: () => {
-        setPlayState('idle');
-        setActiveLineIdx(-1);
-      },
-      onError: (msg) => {
-        setSpeechError(msg);
-        setShowTranscript(true);
-      },
-    });
+    handleRestart();
   };
 
   const handleRestart = () => {
@@ -69,6 +63,7 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
     toeicSpeech.playLines(lines, {
       rate: speed,
       onLineChange: setActiveLineIdx,
+      onSourceChange: setSource,
       onStateChange: setPlayState,
       onEnd: () => {
         setPlayState('idle');
@@ -121,8 +116,8 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
           <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-secondary)', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
             <Volume2 size={15} />
             {currentLine
-              ? `Đang nói: ${currentLine.speaker} (${currentLine.accent ?? 'US'}) — Lượt ${activeLineIdx + 1}/${lines.length}`
-              : title}
+              ? `Đang nói: ${currentLine.speaker} (${accentOf(currentLine) ?? 'US'}) — Lượt ${activeLineIdx + 1}/${lines.length}`
+              : (title ?? (usingClip ? 'Bài nghe (giọng đọc tự nhiên)' : 'Bài nghe (giọng máy)'))}
           </span>
         </div>
 
@@ -164,6 +159,12 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
         </div>
       )}
 
+      {hasClip && source === 'device' && !speechError && (
+        <p role="status" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+          Chưa tải được giọng tự nhiên (có thể do mất mạng), bài này đang đọc bằng giọng máy.
+        </p>
+      )}
+
       {canViewTranscript && showTranscript && (
         <div className="transcript-box" aria-label="Lời thoại bài nghe">
           {lines.map((line, idx) => (
@@ -173,7 +174,7 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
             >
               <span className="speaker-tag">
                 {line.speaker}
-                {line.accent ? ` (${line.accent})` : ''}:
+                {line.accent ? ` (${accentOf(line)})` : ''}:
               </span>
               <span>{line.text}</span>
             </div>

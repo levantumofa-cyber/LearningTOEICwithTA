@@ -17,3 +17,7 @@ firebase-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# File dở khi đang tạo giọng đọc
+public/audio/**/*.tmp
+__pycache__/
