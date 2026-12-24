@@ -39,6 +39,8 @@ FIXES = [
     (r"\bOrtega\b", "ɔɹtˈAɡə", "ɔːtˈAɡə"),
     (r"\bOkafor\b", "ˈOkəfˌɔɹ", "ˈQkəfˌɔː"),
     (r"\bTamika\b", "təmˈikə", "təmˈiːkə"),
+    (r"\bDiaz\b", "dˈiəz", "dˈiːəz"),
+    (r"\bMaria\b", "məɹˈiə", "məɹˈiːə"),
     (r"\bAisha\b", "Iˈiʃə", "Iˈiːʃə"),
     (r"\bReyes\b", "ɹˈAɛs", "ɹˈAɛs"),
     (r"\bOsei\b", "OsˈA", "QsˈA"),
