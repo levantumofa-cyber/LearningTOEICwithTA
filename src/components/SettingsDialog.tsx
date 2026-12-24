@@ -4,6 +4,7 @@ import type { AiConfig, AiProviderMode, AppState, ThemePreference, UserSettings 
 import { testAiConnection } from '../utils/aiClient';
 import type { CloudSyncStatus, CloudUserInfo } from '../utils/cloudSync';
 import { exportProgressJson, parseImportedProgress } from '../utils/storage';
+import { AudioDownload } from './AudioDownload';
 
 interface SettingsDialogProps {
   open: boolean;
@@ -199,6 +200,8 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
             ))}
           </div>
         </div>
+
+        <AudioDownload open={open} />
 
         <div className="field-group">
           <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem', cursor: 'pointer' }}>

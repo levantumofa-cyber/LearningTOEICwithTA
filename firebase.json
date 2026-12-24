@@ -27,7 +27,7 @@
     ],
     "rewrites": [
       {
-        "source": "!/@(assets|icons|screenshots)/**",
+        "source": "!/@(assets|audio|icons|screenshots)/**",
         "destination": "/index.html"
       }
     ],
@@ -62,7 +62,7 @@
         ]
       },
       {
-        "source": "/assets/**",
+        "source": "/@(assets|audio)/**",
         "headers": [
           {
             "key": "Cache-Control",

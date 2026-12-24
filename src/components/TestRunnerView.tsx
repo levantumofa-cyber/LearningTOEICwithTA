@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { preloadPart1Photo } from '../data/part1Photos';
 import type {
+  AudioLine,
   Question,
   QuestionGroup,
   RunnerMode,
@@ -26,6 +27,7 @@ import type {
 } from '../types/toeic';
 import { loadMediaFile, saveMediaFile } from '../utils/mediaStore';
 import { calculateAttemptScores, formatDuration } from '../utils/scoring';
+import { preloadClips } from '../utils/recordedAudio';
 import { toeicSpeech } from '../utils/speech';
 import { clearSessionDraft, saveSessionDraft } from '../utils/storage';
 import { ANSWER_ORDER_VERSION } from '../utils/answerBalance';
@@ -264,6 +266,17 @@ export const TestRunnerView: React.FC<TestRunnerViewProps> = ({
     };
     onComplete(attempt);
   }, [answers, elapsedSeconds, flaggedIds, onComplete, session]);
+
+  // Nạp trước bài nghe hiện tại và hai bài kế tiếp để bấm là phát ngay.
+  useEffect(() => {
+    const upcoming = new Set<AudioLine[]>();
+    for (const q of questions.slice(currentIndex)) {
+      const lines = q.audioLines ?? (q.groupId ? groupMap.get(q.groupId)?.audioLines : undefined);
+      if (lines) upcoming.add(lines);
+      if (!lines || upcoming.size === 3) break;
+    }
+    preloadClips([...upcoming]);
+  }, [currentIndex, groupMap, questions]);
 
   // Timer effect — tính theo đồng hồ thật thay vì đếm số lần setInterval chạy,
   // vì trình duyệt làm chậm timer khi tab bị ẩn hoặc điện thoại khóa màn hình.
