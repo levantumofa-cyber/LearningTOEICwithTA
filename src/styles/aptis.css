@@ -277,6 +277,10 @@
   min-block-size: 13lh;
 }
 
+.ap-textarea[data-size='line'] {
+  min-block-size: 2lh;
+}
+
 .ap-count {
   font-size: 0.86rem;
   color: var(--text-secondary);
@@ -835,4 +839,44 @@ ul.ap-checks {
   .ap-bar-sticky .ap-bar-note {
     order: 2;
   }
+}
+
+/* --- Câu tập trong bài học --- */
+.ap-drills {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ap-drill {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding-block: 1.1rem;
+  border-block-start: 1px solid var(--border);
+}
+
+.ap-drill-task,
+.ap-drill-why {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.ap-drill-model {
+  line-height: 1.65;
+}
+
+.ap-drill .ap-details-inline {
+  border: 0;
+}
+
+.ap-drill .ap-details-inline summary {
+  padding-block: 0.35rem;
+  color: var(--brand);
+}
+
+.ap-drill .ap-details-inline .ap-details-body {
+  padding-block: 0.35rem 0;
 }

@@ -1,4 +1,4 @@
-import type { AudioLine } from './toeic';
+import type { AudioLine, LessonBlock } from './toeic';
 
 /** Các bài thi: `core` là Ngữ pháp và từ vựng, bốn bài còn lại là bốn kỹ năng. */
 export type AptisSkill = 'core' | 'reading' | 'listening' | 'writing' | 'speaking';
@@ -130,7 +130,36 @@ export interface AptisGuide {
   avoidVi: string[];
 }
 
+/** Câu tập viết hoặc nói: tự làm trước rồi mới mở câu mẫu. */
+export interface AptisDrill {
+  /** Việc cần làm. */
+  taskVi: string;
+  /** Câu, ghi chú hoặc câu hỏi cho trước. */
+  given: string;
+  model: string;
+  /** Điều đáng học ở câu mẫu; ở bài nhại lại là âm cần chú ý. */
+  whyVi: string;
+}
+
+/** Bài học ngắn cho một dạng câu: đọc khoảng 5 phút rồi luyện câu mới cùng dạng. */
+export interface AptisLesson {
+  id: string;
+  no: number;
+  skill: AptisSkill;
+  partLabel: string;
+  title: string;
+  goalVi: string;
+  blocks: LessonBlock[];
+  /** Các bước làm trong phòng thi. */
+  stepsVi: string[];
+  /** Đọc, Nghe, Ngữ pháp: câu luyện có đáp án. */
+  practice?: ObjectiveSet;
+  /** Viết, Nói: câu tự làm. `repeat` là nghe rồi nhại lại nên câu mẫu hiện sẵn. */
+  drills?: { kind: 'write' | 'speak' | 'repeat'; items: AptisDrill[] };
+}
+
 export type AptisAction =
+  | { type: 'lessons'; lessonId?: string }
   | { type: 'tests'; skill?: AptisObjectiveSkill; setId?: string }
   | { type: 'writing'; part?: WritingPart; full?: boolean; setNo?: number }
   | { type: 'speaking'; part?: SpeakingPart; full?: boolean; setNo?: number }

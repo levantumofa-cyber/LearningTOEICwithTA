@@ -90,6 +90,48 @@ export const WRITING_PROMPTS: WritingPrompt[] = [
       'Cụm động từ tự nhiên: "get in the way", "come in handy", "lose out", "run out of excuses".',
     ],
   },
+  {
+    id: 'w1-music',
+    part: 1,
+    title: 'Câu lạc bộ âm nhạc',
+    situation:
+      'You are a member of a music club. You are talking to three other members in the music club chat room. Talk to them using sentences. Use 30–40 words per answer.',
+    chats: [
+      { name: 'Lucia', text: 'Welcome! What kind of music do you listen to, and when do you listen to it?' },
+      { name: 'Kwame', text: 'Have you ever played a musical instrument, or would you like to learn one?' },
+      { name: 'Ingrid', text: 'Our end-of-year concert is coming up. What should we do to make it special?' },
+    ],
+    models: [
+      'Hi, Lucia! Mostly jazz, and mostly in the kitchen. There is something about chopping onions to an old trumpet solo that makes even a Monday bearable. On longer journeys, though, I tend to go for film music.',
+      'I took piano lessons for two years, during which my poor neighbours learned to dread five o’clock. I have always regretted giving up, so if you know a patient teacher who accepts adults, please send me the number.',
+      'What about asking each of us to bring one song that means something to us, and to say a few words about why? People remember stories far longer than they remember perfect performances, and it would cost nothing.',
+    ],
+    modelNotesVi: [
+      'Chi tiết nhỏ và thật (thái hành, hàng xóm sợ lúc năm giờ) làm câu trả lời có giọng riêng mà vẫn ngắn.',
+      '"during which…" nối hai ý bằng mệnh đề quan hệ thay cho "and".',
+    ],
+  },
+  {
+    id: 'w1-gardening',
+    part: 1,
+    title: 'Nhóm làm vườn',
+    situation:
+      'You are a member of a gardening group. You are talking to three other members in the group chat room. Talk to them using sentences. Use 30–40 words per answer.',
+    chats: [
+      { name: 'Beatriz', text: 'Hello and welcome! Do you have a garden, or do you grow plants indoors?' },
+      { name: 'Samir', text: 'What do you find most enjoyable, or most annoying, about growing things?' },
+      { name: 'Nora', text: 'The council has offered us a piece of empty land. What should we do with it?' },
+    ],
+    models: [
+      'Hello, Beatriz! All I have is a narrow balcony on the ninth floor, yet you would be surprised by how much fits on it. At the last count, there were eleven pots, two of which are still alive.',
+      'It is the waiting, on both counts. Nothing you do will persuade a tomato to hurry, which drives me mad in May. By August, however, I am boasting about it to anybody who will listen.',
+      'I would love to see an orchard there, Nora. Fruit trees need little attention once they are established, and children could help themselves on the way home from school. Vegetables, by contrast, would keep us busy every weekend.',
+    ],
+    modelNotesVi: [
+      'Hài hước nhẹ bằng mệnh đề quan hệ ở cuối câu: "two of which are still alive".',
+      'Câu trả lời thứ ba có đủ ba bước trong 38 từ: đề xuất, lý do, so sánh với phương án khác.',
+    ],
+  },
 
   /* ---------- Phần 2 ---------- */
   {
@@ -270,6 +312,66 @@ export const WRITING_PROMPTS: WritingPrompt[] = [
       'Hai mục tiêu được nối bằng "my main aim is… Beyond that…" thay cho "Firstly, Secondly".',
     ],
   },
+  {
+    id: 'w2-building',
+    part: 2,
+    title: 'Quy định mới ở chung cư',
+    situation:
+      'You live in a block of flats. You received this email from the building manager. Write an email in response, using all the notes. Write 120–150 words.',
+    email: {
+      from: 'Mr Peter Lang, Building Manager',
+      subject: 'Changes for residents',
+      body: [
+        'Dear resident,',
+        'From 1 May, each flat will be allowed only one parking space, whatever its size.',
+        'Please also note that the lift will be out of service for repairs from 3 to 14 May.',
+        'Finally, we are thinking of holding regular meetings for residents. Please tell me whether you would find these useful.',
+      ],
+    },
+    notes: [
+      { about: 'One parking space', note: 'Unhappy – explain your situation' },
+      { about: 'Lift out of service', note: 'Problem for somebody in your family – ask for help' },
+      { about: 'Residents’ meetings', note: 'Good idea – suggest how to organise them' },
+    ],
+    models: [
+      'Dear Mr Lang,\n\nThank you for letting us know about the forthcoming changes. There are, however, two points that I would ask you to reconsider.\n\nThe first concerns parking. My wife and I both start work before the buses are running, which means that we genuinely need two cars. Were a second space available for a reasonable monthly charge, we would gladly pay it.\n\nThe repairs to the lift worry me even more. My mother, who is eighty-one, lives with us on the seventh floor and cannot manage the stairs. Would it be possible to offer her a room on the ground floor for those eleven days?\n\nI am, on the other hand, wholeheartedly in favour of regular meetings. One evening every two months, with the agenda sent out in advance, would be ideal.\n\nI look forward to hearing from you.\n\nYours sincerely,\nLinh Tran',
+    ],
+    modelNotesVi: [
+      'Mở bài báo trước có hai điểm cần nói, nên người đọc biết thư sẽ đi đâu.',
+      'Phàn nàn nhưng kèm đề nghị cụ thể: trả phí chỗ thứ hai, mượn một phòng ở tầng trệt.',
+      'Chuyển từ hai ý chê sang một ý khen bằng "I am, on the other hand, wholeheartedly in favour of…".',
+    ],
+  },
+  {
+    id: 'w2-magazine',
+    part: 2,
+    title: 'Tạp chí muốn đăng bài của bạn',
+    situation:
+      'You sent an article about your town to a travel magazine. You received this email from the editor. Write an email in response, using all the notes. Write 120–150 words.',
+    email: {
+      from: 'Ms Joanna Reid, Editor',
+      subject: 'Your article',
+      body: [
+        'Dear contributor,',
+        'We enjoyed your article and would like to publish it in our July issue. However, we would have to cut it to half its present length.',
+        'I am afraid that we are unable to pay new writers, but we will send you three free copies of the magazine.',
+        'We are also planning next year’s issues. Do you have any ideas for a second article?',
+      ],
+    },
+    notes: [
+      { about: 'Cutting the article', note: 'Agree – but ask for one thing' },
+      { about: 'No payment', note: 'Disappointed – suggest something else instead' },
+      { about: 'Second article', note: 'Suggest a topic and say why readers would like it' },
+    ],
+    models: [
+      'Dear Ms Reid,\n\nI was delighted to learn that you would like to publish my article in your July issue.\n\nI fully understand that space is limited, and I have no objection to the text being shortened. I would, however, appreciate the opportunity to make the cuts myself, since the closing paragraphs mean little without the story of the ferry.\n\nAs regards payment, I must admit to being slightly disappointed. If a fee is out of the question, might you consider printing a link to my website beneath the article instead?\n\nFor next year, I would like to propose a piece on night markets in small towns. Most guidebooks overlook them, and yet nowhere else will visitors find so much of a place, its food, its gossip and its music, in a single street.\n\nI look forward to your thoughts.\n\nYours sincerely,\nLinh Tran',
+    ],
+    modelNotesVi: [
+      'Đồng ý trước, xin một điều sau: "I have no objection to… I would, however, appreciate the opportunity to…".',
+      '"have no objection to the text being shortened": sau "to" là danh từ + V-ing, một cấu trúc rất C1.',
+      'Nêu thất vọng thật nhẹ: "I must admit to being slightly disappointed", rồi đưa ngay phương án khác.',
+    ],
+  },
 
   /* ---------- Phần 3 ---------- */
   {
@@ -398,10 +500,52 @@ export const WRITING_PROMPTS: WritingPrompt[] = [
       '"goes a long way towards explaining why" thay cho "is the reason why".',
     ],
   },
+  {
+    id: 'w3-volunteering',
+    part: 3,
+    title: 'Đi làm tình nguyện',
+    situation:
+      'You are going to write an article for a website about community life. The article should be informative and interesting. Use the notes to help you. Write 180–220 words.',
+    outline: [
+      { heading: 'Volunteering today', points: ['many people want to help', 'few actually start'] },
+      { heading: 'What stops them', points: ['no free time', 'not sure they have the right skills'] },
+      { heading: 'What volunteers gain', points: ['new friends', 'experience for a future job'] },
+      { heading: 'How to begin', points: ['start with one hour a month', 'choose something you enjoy'] },
+    ],
+    models: [
+      'One Hour Is Enough\n\nAsk a roomful of people whether they would like to do some good in their neighbourhood, and nearly every hand goes up. Ask how many of them did so last month, and the room suddenly becomes interested in its shoes.\n\nThe usual explanation is that life is too busy, and for some of us that is perfectly true. More often, though, it is a lack of confidence that holds us back. We picture doctors and engineers, and wonder what use anybody could possibly have for us. The answer is plenty. Someone has to drive the van, answer the telephone and make the tea.\n\nWhat surprises most newcomers is how much they receive in return. You will meet people you would never have come across at work, and you may well discover a talent for organising that looks extremely good on an application form.\n\nSo how do you begin? Modestly. Promise sixty minutes a month, not every Saturday until you retire. And forget about duty: if you hate gardening, do not volunteer to dig. Find the task that you would happily do for nothing, because that, after all, is exactly what you will be doing. The hands are already up. All that remains is to use them.',
+    ],
+    modelNotesVi: [
+      'Ghi chú "many people want to help, few actually start" thành một cảnh trong phòng họp, không chép lại chữ nào.',
+      'Câu trả lời một từ "Modestly." đổi nhịp bài, hợp với bài báo cho website.',
+      'Câu kết quay lại hình ảnh những cánh tay giơ lên ở đoạn đầu: bài khép kín.',
+    ],
+  },
+  {
+    id: 'w3-trees',
+    part: 3,
+    title: 'Cây xanh trong thành phố',
+    situation:
+      'You are going to write an article for a website about city life. The article should be informative and interesting. Use the notes to help you. Write 180–220 words.',
+    outline: [
+      { heading: 'Trees in cities', points: ['often cut down for new buildings', 'nobody notices until they are gone'] },
+      { heading: 'Why they matter', points: ['cooler streets in summer', 'people feel calmer'] },
+      { heading: 'Difficulties', points: ['roots damage pavements', 'young trees often die'] },
+      { heading: 'What residents can do', points: ['water the tree outside their door', 'ask the council to plant more'] },
+    ],
+    models: [
+      'The Quietest Neighbour on Your Street\n\nThere is somebody outside your house who works all day, never complains and has probably been there longer than you. Most of us become aware of a tree only on the morning when a machine arrives to make room for another block of flats.\n\nIts departure is felt soon enough. On a hot afternoon, a shaded road can be several degrees cooler than a bare one, a difference that no resident with a pram or a walking stick will underestimate. Leaves are good for our nerves as well: a few minutes among them is often enough to slow a racing mind.\n\nIt would be dishonest to pretend that such neighbours cause no trouble. Their roots lift paving stones, and lifting paving stones costs money. Moreover, planting is the easy part. Many a young tree has been photographed with the mayor in spring, only to die of thirst by September.\n\nThis is where you come in. A bucket of water twice a week in summer is all it takes to see a newcomer through its difficult early years. And if your street has none at all, write to the council. Ask for shade, not for decoration. You will be amazed how seriously they take it.',
+    ],
+    modelNotesVi: [
+      'Mở bài như một câu đố: tả cái cây như một người hàng xóm rồi mới nói tên.',
+      '"Many a young tree has been photographed…, only to die…": hai cấu trúc C1 trong một câu.',
+      'Lời khuyên cụ thể tới mức làm được ngay: một xô nước, hai lần một tuần.',
+    ],
+  },
 ];
 
 /** Số bài viết trọn bộ (ghép đề thứ n của ba phần). */
-export const WRITING_FULL_SETS = 4;
+export const WRITING_FULL_SETS = 6;
 
 export function getWritingFullSet(no: number): WritingPrompt[] {
   return ([1, 2, 3] as const)

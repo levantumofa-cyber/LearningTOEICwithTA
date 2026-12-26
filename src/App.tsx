@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AiHubView, type AiHubSubTab } from './components/AiHubView';
 import { AptisDashboard } from './components/aptis/AptisDashboard';
+import { AptisLessons } from './components/aptis/AptisLessons';
 import { AptisRoadmap } from './components/aptis/AptisRoadmap';
 import { AptisSpeaking } from './components/aptis/AptisSpeaking';
 import { AptisTests } from './components/aptis/AptisTests';
@@ -18,6 +19,7 @@ import { Sidebar, type NavSection } from './components/Sidebar';
 import { TestRunnerView, type ActiveSessionConfig } from './components/TestRunnerView';
 import { VocabTrainerView, type VocabDeck } from './components/VocabTrainerView';
 import { EXAM } from './data/aptis/exam';
+import { isLessonSet } from './data/aptis/lessons';
 import { C1_CATEGORIES, C1_VOCAB_CARDS } from './data/aptis/vocabC1';
 import { buildGroupMap, buildQuestionMap, getMockTestById, getQuestionsByPart } from './data/mockTests';
 import type { AptisAction } from './types/aptis';
@@ -736,7 +738,7 @@ export function App() {
               onOpenSettings={() => setSettingsOpen(true)}
               onViewAttempt={(attempt) => {
                 setAptisReview(attempt);
-                setActiveTab('aptis-tests');
+                setActiveTab(attempt.aptis && isLessonSet(attempt.aptis.setId) ? 'aptis-lessons' : 'aptis-tests');
               }}
             />
           ) : track === 'aptis' && currentTab === 'roadmap' ? (
@@ -744,6 +746,17 @@ export function App() {
               appState={appState}
               daysLeft={daysLeft}
               onAction={handleAptisAction}
+              onToggleTask={handleToggleRoadmapTask}
+            />
+          ) : currentTab === 'aptis-lessons' ? (
+            <AptisLessons
+              key={aptisPreset.no}
+              attempts={appState.attempts}
+              completedTaskIds={appState.completedTaskIds}
+              lessonId={aptisPreset.action?.type === 'lessons' ? aptisPreset.action.lessonId : undefined}
+              reviewAttempt={aptisReview}
+              onCloseReview={() => setAptisReview(null)}
+              onSaveAttempt={handleSaveAptisAttempt}
               onToggleTask={handleToggleRoadmapTask}
             />
           ) : currentTab === 'aptis-writing' ? (

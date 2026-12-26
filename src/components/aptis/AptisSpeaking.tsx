@@ -8,6 +8,7 @@ import { hasActiveCloudAi } from '../../utils/aiClient';
 import { createAptisAttempt, formatClock } from '../../utils/aptis';
 import { canHearAudio, gradeSpeaking, type SpokenAnswer } from '../../utils/aptisScoring';
 import { addWork, loadWork } from '../../utils/aptisWork';
+import { APTIS_RATE, modelLines } from '../../utils/audioClips';
 import { closeMicrophone, isRecordingSupported, openMicrophone, playBeep, startRecording, type ActiveRecording } from '../../utils/recorder';
 import { isSpeechRecognitionSupported, startShadowingRecognition } from '../../utils/shadowing';
 import { toeicSpeech } from '../../utils/speech';
@@ -259,10 +260,7 @@ const SpeakingSession: React.FC<SessionProps> = ({ prompts, sessionId, label, fu
       // Máy không có giọng đọc hoặc bị kẹt thì vẫn đi tiếp, câu hỏi luôn hiện trên màn hình.
       const guard = window.setTimeout(finish, 6000 + texts.join(' ').length * 110);
       skipRef.current = finish;
-      toeicSpeech.playLines(
-        texts.map((text) => ({ speaker: 'Woman' as const, accent: 'UK' as const, text })),
-        { rate: 1, onEnd: finish, onError: finish }
-      );
+      toeicSpeech.playLines(modelLines(texts.join('\n')), { rate: APTIS_RATE, onEnd: finish, onError: finish });
     });
 
   const startTranscribing = (isCurrent: () => boolean, onText: (text: string) => void) => {

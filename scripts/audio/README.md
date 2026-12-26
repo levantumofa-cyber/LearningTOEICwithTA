@@ -6,6 +6,9 @@ ghi giây bắt đầu của từng dòng thoại. App tìm file theo khóa tín
 - sửa lời thoại hoặc thêm câu mới mà chưa tạo file thì bài đó tự đọc bằng giọng máy, không phát nhầm bản cũ;
 - chạy lại script chỉ tạo các bài còn thiếu và xóa file không còn dùng.
 
+Phần Aptis gồm bài Nghe của các đề và bài học, câu hỏi và bài mẫu Nói, câu ví dụ và câu đọc theo trong bài học
+(`modelLines` trong `src/utils/audioClips.ts` chia dòng giống nhau cho app và script).
+
 Giọng: [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (giấy phép Apache 2.0), chạy trên máy, không cần khóa API.
 Kokoro không có giọng Úc: vai `AU` dùng giọng Anh và app ghi nhãn `UK` khi phát.
 

@@ -24,7 +24,10 @@ function lastResult(attempts: TestAttempt[], lesson: Lesson): { correct: number;
   return att ? { correct: att.listeningCorrect + att.readingCorrect, total: att.questionIds.length } : null;
 }
 
-const LessonBlockView: React.FC<{ block: LessonBlock }> = ({ block }) => (
+export const LessonBlockView: React.FC<{ block: LessonBlock; onSpeak?: (text: string) => void }> = ({
+  block,
+  onSpeak = (text) => toeicSpeech.speakWord(text),
+}) => (
   <section className="lesson-block">
     <h2>{block.heading}</h2>
     {block.bodyVi && <RichText content={block.bodyVi} />}
@@ -42,7 +45,7 @@ const LessonBlockView: React.FC<{ block: LessonBlock }> = ({ block }) => (
           </thead>
           <tbody>
             {block.table.rows.map((row) => (
-              <tr key={row[0]}>
+              <tr key={row.join('|')}>
                 {row.map((cell, i) => (
                   <td key={i} data-label={block.table!.headers[i]}>
                     <RichInline text={cell} />
@@ -62,7 +65,7 @@ const LessonBlockView: React.FC<{ block: LessonBlock }> = ({ block }) => (
             <button
               type="button"
               className="btn btn-ghost btn-sm"
-              onClick={() => toeicSpeech.speakWord(ex.en)}
+              onClick={() => onSpeak(ex.en)}
               aria-label={`Nghe câu: ${ex.en}`}
             >
               <Volume2 size={16} />

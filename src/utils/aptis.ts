@@ -1,6 +1,7 @@
 import type { AptisRecord, AptisSkill, AptisStudyDay } from '../types/aptis';
 import type { TestAttempt } from '../types/toeic';
 import { CUT_SCORES, EXAM, SKILL_LABEL, SKILL_PARTS } from '../data/aptis/exam';
+import { isLessonSet } from '../data/aptis/lessons';
 import { APTIS_DAYS, REGISTER_TASK_ID } from '../data/aptis/roadmap';
 
 export type ScoredSkill = Exclude<AptisSkill, 'core'>;
@@ -28,11 +29,11 @@ export function isAptisAttempt(a: TestAttempt): a is TestAttempt & { aptis: Apti
   return Boolean(a.aptis);
 }
 
-/** Phần Viết và Nói chỉ tính điểm do AI chấm; bản tự kiểm tra trên máy không có điểm. */
+/** Phần Viết và Nói chỉ tính điểm do AI chấm. Câu luyện của bài học quá ít để ước lượng nên không tính. */
 export function getSkillStatus(attempts: TestAttempt[], skill: AptisSkill): SkillStatus {
   const own = attempts
     .filter(isAptisAttempt)
-    .filter((a) => a.aptis.skill === skill)
+    .filter((a) => a.aptis.skill === skill && !isLessonSet(a.aptis.setId))
     .sort((a, b) => (b.completedAt || '').localeCompare(a.completedAt || ''));
   const parts: PartResult[] = SKILL_PARTS[skill].map(({ key, titleVi }) => {
     const latest = own.find((a) => a.aptis.parts[key])?.aptis.parts[key];
@@ -109,7 +110,10 @@ export function daysToRegister(daysLeft: number): number {
 /** Nhiệm vụ trong lộ trình được đánh dấu xong khi nộp đúng bài đó. */
 export function tasksFinishedBy(attempt: TestAttempt): string[] {
   const record = attempt.aptis;
-  if (!record || attempt.mode !== 'exam') return [];
+  if (!record) return [];
+  // Việc "bài học" trong lộ trình có id trùng id bài học.
+  if (isLessonSet(record.setId)) return [record.setId];
+  if (attempt.mode !== 'exam') return [];
   return APTIS_DAYS.flatMap((d) => d.tasks)
     .filter(({ action }) => {
       if (action?.type === 'tests') return action.skill === record.skill && action.setId === record.setId;
