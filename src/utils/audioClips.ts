@@ -17,3 +17,14 @@ export function clipKey(lines: AudioLine[]): string {
   h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36).padStart(11, '0');
 }
+
+/** Giọng Anh tạo sẵn đọc nhanh, khoảng 200 từ mỗi phút. Phát ở mức này còn khoảng 180. */
+export const APTIS_RATE = 0.9;
+
+/** Bài mẫu, câu hỏi và ví dụ Aptis: một giọng nữ Anh, mỗi đoạn một dòng. App và script tạo giọng đọc dùng chung để khớp khóa. */
+export function modelLines(text: string): AudioLine[] {
+  return text
+    .split(/\n+/)
+    .filter((t) => t.trim())
+    .map((t) => ({ speaker: 'Woman', accent: 'UK', text: t }));
+}

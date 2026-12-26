@@ -3,6 +3,7 @@ import { Check, ChevronRight, Lightbulb, Sparkles, Square, Volume2, X } from 'lu
 import type { AptisFeedback } from '../../types/aptis';
 import { bandLabel, GUIDES } from '../../data/aptis/guides';
 import type { WorkEntry } from '../../utils/aptisWork';
+import { APTIS_RATE, modelLines } from '../../utils/audioClips';
 import { toeicSpeech } from '../../utils/speech';
 
 export const Paragraphs: React.FC<{ text: string }> = ({ text }) => (
@@ -73,7 +74,11 @@ export const GuidePanel: React.FC<{ guideId: string }> = ({ guideId }) => {
 };
 
 /** Đọc bài mẫu bằng giọng Anh để nghe và nhại lại. */
-export const ListenButton: React.FC<{ text: string; label?: string }> = ({ text, label = 'Nghe bài mẫu' }) => {
+export const ListenButton: React.FC<{ text: string; label?: string; rate?: number }> = ({
+  text,
+  label = 'Nghe bài mẫu',
+  rate = APTIS_RATE,
+}) => {
   const [playing, setPlaying] = useState(false);
   useEffect(
     () => () => {
@@ -91,13 +96,7 @@ export const ListenButton: React.FC<{ text: string; label?: string }> = ({ text,
           toeicSpeech.stop();
           return;
         }
-        toeicSpeech.playLines(
-          text
-            .split(/\n+/)
-            .filter((t) => t.trim())
-            .map((t) => ({ speaker: 'Woman' as const, accent: 'UK' as const, text: t })),
-          { rate: 0.95, onStateChange: (s) => setPlaying(s !== 'idle') }
-        );
+        toeicSpeech.playLines(modelLines(text), { rate, onStateChange: (s) => setPlaying(s !== 'idle') });
       }}
     >
       {playing ? <Square size={14} /> : <Volume2 size={14} />}

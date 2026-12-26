@@ -3,8 +3,10 @@ import { ArrowLeft, ArrowRight, Check, ExternalLink, Headphones, Pause, Play, Ti
 import type { AptisObjectiveSkill, AptisRecord, ObjectiveItem, ObjectivePage, ObjectiveSet } from '../../types/aptis';
 import type { TestAttempt } from '../../types/toeic';
 import { CUT_SCORES, OFFICIAL_TESTS, SECTION_MINUTES, SKILL_LABEL, SKILL_PARTS } from '../../data/aptis/exam';
-import { APTIS_SETS, getPages } from '../../data/aptis/sets';
+import { isLessonSet } from '../../data/aptis/lessons';
+import { APTIS_SETS, findSet, getPages } from '../../data/aptis/sets';
 import { createAptisAttempt, formatClock, sumParts } from '../../utils/aptis';
+import { APTIS_RATE } from '../../utils/audioClips';
 import { toeicSpeech } from '../../utils/speech';
 
 const SKILLS: AptisObjectiveSkill[] = ['core', 'reading', 'listening'];
@@ -12,7 +14,7 @@ const DRAFT_KEY = 'aptis_test_draft_v1';
 
 type Answers = Record<string, number>;
 
-interface Session {
+export interface Session {
   setId: string;
   skill: AptisObjectiveSkill;
   /** Có thì chỉ luyện một phần, không có thì làm trọn bài. */
@@ -20,7 +22,7 @@ interface Session {
   mode: 'exam' | 'practice';
 }
 
-interface Draft extends Session {
+export interface Draft extends Session {
   answers: Answers;
   checked: string[];
   plays: Record<string, number>;
@@ -63,9 +65,21 @@ function storeDraft(draft: Draft | null): void {
   }
 }
 
-const getSet = (id: string): ObjectiveSet => APTIS_SETS.find((s) => s.id === id) ?? APTIS_SETS[0];
+const getSet = (id: string): ObjectiveSet => findSet(id) ?? APTIS_SETS[0];
+
+export const newDraft = (s: Session): Draft => ({
+  ...s,
+  answers: {},
+  checked: [],
+  plays: {},
+  page: 0,
+  remaining: SECTION_MINUTES[s.skill] * 60,
+  elapsed: 0,
+  startedAt: new Date().toISOString(),
+});
 
 function sessionLabel(s: Session): string {
+  if (isLessonSet(s.setId)) return getSet(s.setId).title;
   const base = `${SKILL_LABEL[s.skill]} ${getSet(s.setId).title}`;
   if (!s.part) return base;
   return `${base}, phần ${s.part}: ${SKILL_PARTS[s.skill][s.part - 1].titleVi.toLowerCase()}`;
@@ -98,17 +112,7 @@ export const AptisTests: React.FC<Props> = ({ attempts, preset, reviewAttempt, o
 
   const launch = (s: Session) => {
     setReplaceWith(null);
-    const minutes = SECTION_MINUTES[s.skill];
-    setActive({
-      ...s,
-      answers: {},
-      checked: [],
-      plays: {},
-      page: 0,
-      remaining: minutes * 60,
-      elapsed: 0,
-      startedAt: new Date().toISOString(),
-    });
+    setActive(newDraft(s));
   };
   // Chỉ giữ được một bài dở nên hỏi trước khi thay.
   const start = (s: Session) => {
@@ -254,7 +258,7 @@ export const AptisTests: React.FC<Props> = ({ attempts, preset, reviewAttempt, o
         })}
         <article className="surface-card section-card">
           <h2 className="section-title">Đề mẫu chính thức</h2>
-          <p className="muted">Của Hội đồng Anh, miễn phí, đúng giao diện phòng thi. Nên làm trên máy tính, sau khi xong hai đề ở đây.</p>
+          <p className="muted">Của Hội đồng Anh, miễn phí, đúng giao diện phòng thi. Nên làm trên máy tính, sau khi xong Đề 2.</p>
           <a className="btn btn-secondary" href={official.testUrl} target="_blank" rel="noopener noreferrer">
             <ExternalLink size={16} /> Mở đề {SKILL_LABEL[skill].toLowerCase()}
           </a>
@@ -269,11 +273,13 @@ export const AptisTests: React.FC<Props> = ({ attempts, preset, reviewAttempt, o
 
 /* ---------- Làm bài ---------- */
 
-const Runner: React.FC<{ initial: Draft; onExit: () => void; onSubmit: (attempt: TestAttempt) => void }> = ({
+export const Runner: React.FC<{ initial: Draft; onExit: () => void; onSubmit: (attempt: TestAttempt) => void }> = ({
   initial,
   onExit,
   onSubmit,
 }) => {
+  // Câu luyện của bài học ngắn nên không lưu dở, để khỏi đè lên đề đang làm dở.
+  const keepDraft = !isLessonSet(initial.setId);
   const set = getSet(initial.setId);
   const pages = useMemo(() => getPages(set, initial.skill, initial.part), [set, initial.skill, initial.part]);
   const exam = initial.mode === 'exam';
@@ -318,7 +324,7 @@ const Runner: React.FC<{ initial: Draft; onExit: () => void; onSubmit: (attempt:
   // Lưu sau mỗi lần chọn, và mỗi 10 giây để giữ đúng thời gian còn lại.
   const tick = Math.floor(elapsed / 10);
   useEffect(() => {
-    if (Object.keys(answers).length === 0) return;
+    if (!keepDraft || Object.keys(answers).length === 0) return;
     storeDraft({
       ...initial,
       answers,
@@ -328,7 +334,7 @@ const Runner: React.FC<{ initial: Draft; onExit: () => void; onSubmit: (attempt:
       elapsed: elapsedRef.current,
       remaining: SECTION_MINUTES[initial.skill] * 60 - elapsedRef.current,
     });
-  }, [initial, answers, checked, plays, pageIndex, tick]);
+  }, [keepDraft, initial, answers, checked, plays, pageIndex, tick]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
@@ -345,7 +351,7 @@ const Runner: React.FC<{ initial: Draft; onExit: () => void; onSubmit: (attempt:
     <div className="ap-page ap-runner">
       <div className="ap-bar ap-bar-sticky">
         <button type="button" className="btn btn-ghost btn-sm" onClick={onExit}>
-          <ArrowLeft size={16} /> Thoát, để dở
+          <ArrowLeft size={16} /> {keepDraft ? 'Thoát, để dở' : 'Về bài học'}
         </button>
         <span className="ap-bar-title">{sessionLabel(initial)}</span>
         <span className="ap-bar-note mono-num">
@@ -632,7 +638,7 @@ const ListenBox: React.FC<{
   const play = () => {
     setError(null);
     onPlay?.();
-    toeicSpeech.playLines(audio.lines, { rate: 1, onStateChange: setState, onError: setError });
+    toeicSpeech.playLines(audio.lines, { rate: APTIS_RATE, onStateChange: setState, onError: setError });
   };
 
   return (
@@ -677,7 +683,11 @@ const ListenBox: React.FC<{
 
 /* ---------- Kết quả ---------- */
 
-const TestResult: React.FC<{ attempt: TestAttempt; onBack: () => void }> = ({ attempt, onBack }) => {
+export const TestResult: React.FC<{ attempt: TestAttempt; onBack: () => void; backLabel?: string }> = ({
+  attempt,
+  onBack,
+  backLabel = 'Về danh sách đề',
+}) => {
   const record = attempt.aptis!;
   const skill = record.skill as AptisObjectiveSkill;
   const partKeys = Object.keys(record.parts);
@@ -700,7 +710,7 @@ const TestResult: React.FC<{ attempt: TestAttempt; onBack: () => void }> = ({ at
           </p>
         </div>
         <button type="button" className="btn btn-secondary btn-sm" onClick={onBack}>
-          <ArrowLeft size={16} /> Về danh sách đề
+          <ArrowLeft size={16} /> {backLabel}
         </button>
       </div>
 
@@ -724,7 +734,11 @@ const TestResult: React.FC<{ attempt: TestAttempt; onBack: () => void }> = ({ at
                 <p className="muted">Điểm Ngữ pháp và từ vựng được dùng để nâng bậc khi điểm một kỹ năng nằm sát vạch.</p>
               </>
             ) : (
-              <p className="muted">Luyện một phần. Làm trọn bài có bấm giờ để ước lượng điểm.</p>
+              <p className="muted">
+                {isLessonSet(record.setId)
+                  ? 'Câu luyện của bài học, không tính vào điểm ước lượng ở trang chính.'
+                  : 'Luyện một phần. Làm trọn bài có bấm giờ để ước lượng điểm.'}
+              </p>
             )}
           </div>
         </div>

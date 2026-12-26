@@ -8,19 +8,20 @@ type Match = [prompt: string, answer: string, whyVi: string];
 
 type VocabKind = 'synonym' | 'definition' | 'sentence' | 'pair';
 
+/** Đề đủ thì có mọi phần; câu luyện của bài học chỉ có phần đang học. */
 export interface RawSet {
   id: string;
   title: string;
-  grammar: Choice3[];
-  vocab: { kind: VocabKind; rows: Match[]; extra: string[] }[];
-  readingPeople: { topicVi: string; people: { name: string; text: string }[]; statements: Match[] };
-  readingHeadings: { title: string; paragraphs: [text: string, heading: string, whyVi: string][]; extra: string };
-  readingGaps: { title: string; text: string; gaps: Gap[] };
-  readingTwoTexts: { topicVi: string; passages: { title: string; text: string }[]; gaps: Gap[] };
-  listenShort: { contextVi: string; lines: AudioLine[]; q: Choice4 }[];
-  listenTalks: { contextVi: string; lines: AudioLine[]; qs: [Choice3, Choice3] }[];
-  listenOpinions: { contextVi: string; lines: AudioLine[]; statements: [text: string, who: 'Man' | 'Woman' | 'Both', whyVi: string][] };
-  listenTables: { contextVi: string; title: string; lines: AudioLine[]; rows: Choice3[] }[];
+  grammar?: Choice3[];
+  vocab?: { kind: VocabKind; rows: Match[]; extra: string[] }[];
+  readingPeople?: { topicVi: string; people: { name: string; text: string }[]; statements: Match[] };
+  readingHeadings?: { title: string; paragraphs: [text: string, heading: string, whyVi: string][]; extra: string };
+  readingGaps?: { title: string; text: string; gaps: Gap[] };
+  readingTwoTexts?: { topicVi: string; passages: { title: string; text: string }[]; gaps: Gap[] };
+  listenShort?: { contextVi: string; lines: AudioLine[]; q: Choice4 }[];
+  listenTalks?: { contextVi: string; lines: AudioLine[]; qs: [Choice3, Choice3] }[];
+  listenOpinions?: { contextVi: string; lines: AudioLine[]; statements: [text: string, who: 'Man' | 'Woman' | 'Both', whyVi: string][] };
+  listenTables?: { contextVi: string; title: string; lines: AudioLine[]; rows: Choice3[] }[];
 }
 type Gap = [correct: string, wrong1: string, wrong2: string, whyVi: string];
 
@@ -65,9 +66,10 @@ const VOCAB_TEXT: Record<VocabKind, { title: string; instruction: string }> = {
 const GRAMMAR_PER_PAGE = 5;
 
 export function buildSet(raw: RawSet): ObjectiveSet {
-  const { id } = raw;
+  const { id, grammar = [], vocab = [], listenShort = [], listenTalks = [], listenTables = [] } = raw;
+  const { readingPeople, readingHeadings, readingGaps, readingTwoTexts, listenOpinions } = raw;
   const grammarItems = choices(
-    raw.grammar.map(([prompt, a, b, c, whyVi], i) => ({ id: `${id}-g${i + 1}`, prompt, options: [a, b, c], whyVi })),
+    grammar.map(([prompt, a, b, c, whyVi], i) => ({ id: `${id}-g${i + 1}`, prompt, options: [a, b, c], whyVi })),
     `${id}-g`
   );
   const core: ObjectivePage[] = [];
@@ -82,13 +84,13 @@ export function buildSet(raw: RawSet): ObjectiveSet {
       items: grammarItems.slice(i, i + GRAMMAR_PER_PAGE),
     });
   }
-  raw.vocab.forEach((v, vi) => {
+  vocab.forEach((v, vi) => {
     const options = [...v.rows.map((r) => r[1]), ...v.extra].sort(byAlphabet);
     core.push({
       id: `${id}-vp${vi + 1}`,
       part: 2,
       kind: 'match',
-      titleVi: `Từ vựng ${vi + 1}/${raw.vocab.length}: ${VOCAB_TEXT[v.kind].title.toLowerCase()}`,
+      titleVi: `Từ vựng ${vi + 1}/${vocab.length}: ${VOCAB_TEXT[v.kind].title.toLowerCase()}`,
       instructionVi: VOCAB_TEXT[v.kind].instruction,
       items: v.rows.map(([prompt, answer, whyVi], i) => ({
         id: `${id}-v${vi + 1}-${i + 1}`,
@@ -100,118 +102,125 @@ export function buildSet(raw: RawSet): ObjectiveSet {
     });
   });
 
-  const names = raw.readingPeople.people.map((p) => p.name);
-  const headingRows = raw.readingHeadings.paragraphs;
-  const headings = seededShuffle([...headingRows.map((p) => p[1]), raw.readingHeadings.extra], `${id}-headings`);
   const gapItems = (prefix: string, gaps: Gap[]) =>
     choices(
       gaps.map(([a, b, c, whyVi], i) => ({ id: `${id}-${prefix}${i + 1}`, prompt: `Chỗ trống ${i + 1}`, options: [a, b, c], whyVi })),
       `${id}-${prefix}`
     );
 
-  const reading: ObjectivePage[] = [
-    {
+  const reading: ObjectivePage[] = [];
+  if (readingPeople) {
+    const names = readingPeople.people.map((p) => p.name);
+    reading.push({
       id: `${id}-r1`,
       part: 1,
       kind: 'people',
-      titleVi: `Phần 1: ${raw.readingPeople.topicVi}`,
+      titleVi: `Phần 1: ${readingPeople.topicVi}`,
       instructionVi: 'Đọc ý kiến của bốn người, rồi chọn người ứng với mỗi câu. Một người có thể được chọn nhiều lần.',
-      people: raw.readingPeople.people,
-      items: raw.readingPeople.statements.map(([prompt, who, whyVi], i) => ({
+      people: readingPeople.people,
+      items: readingPeople.statements.map(([prompt, who, whyVi], i) => ({
         id: `${id}-r1-${i + 1}`,
         prompt,
         options: names,
         answer: names.indexOf(who),
         whyVi,
       })),
-    },
-    {
+    });
+  }
+  if (readingHeadings) {
+    const rows = readingHeadings.paragraphs;
+    const headings = seededShuffle([...rows.map((p) => p[1]), readingHeadings.extra], `${id}-headings`);
+    reading.push({
       id: `${id}-r2`,
       part: 2,
       kind: 'headings',
-      titleVi: `Phần 2: ${raw.readingHeadings.title}`,
+      titleVi: `Phần 2: ${readingHeadings.title}`,
       instructionVi: 'Chọn tiêu đề cho mỗi đoạn. Có một tiêu đề thừa.',
-      paragraphs: headingRows.map((p) => p[0]),
-      items: headingRows.map(([, heading, whyVi], i) => ({
+      paragraphs: rows.map((p) => p[0]),
+      items: rows.map(([, heading, whyVi], i) => ({
         id: `${id}-r2-${i + 1}`,
         prompt: `Đoạn ${i + 1}`,
         options: headings,
         answer: headings.indexOf(heading),
         whyVi,
       })),
-    },
-    {
+    });
+  }
+  if (readingGaps) {
+    reading.push({
       id: `${id}-r3`,
       part: 3,
       kind: 'gaps',
-      titleVi: `Phần 3: ${raw.readingGaps.title}`,
+      titleVi: `Phần 3: ${readingGaps.title}`,
       instructionVi: 'Chọn từ điền vào mỗi chỗ trống. Đọc cả câu trước và câu sau.',
-      passages: [{ title: raw.readingGaps.title, text: raw.readingGaps.text }],
-      items: gapItems('r3-', raw.readingGaps.gaps),
-    },
-    {
+      passages: [{ title: readingGaps.title, text: readingGaps.text }],
+      items: gapItems('r3-', readingGaps.gaps),
+    });
+  }
+  if (readingTwoTexts) {
+    reading.push({
       id: `${id}-r4`,
       part: 4,
       kind: 'gaps',
-      titleVi: `Phần 4: ${raw.readingTwoTexts.topicVi}`,
+      titleVi: `Phần 4: ${readingTwoTexts.topicVi}`,
       instructionVi: 'Hai bài cùng chủ đề của hai người viết. Chọn cụm từ hợp với lập luận của từng người.',
-      passages: raw.readingTwoTexts.passages,
-      items: gapItems('r4-', raw.readingTwoTexts.gaps),
-    },
-  ];
+      passages: readingTwoTexts.passages,
+      items: gapItems('r4-', readingTwoTexts.gaps),
+    });
+  }
 
   const shortItems = choices(
-    raw.listenShort.map(({ q: [prompt, a, b, c, d, whyVi] }, i) => ({ id: `${id}-l1-${i + 1}q`, prompt, options: [a, b, c, d], whyVi })),
+    listenShort.map(({ q: [prompt, a, b, c, d, whyVi] }, i) => ({ id: `${id}-l1-${i + 1}q`, prompt, options: [a, b, c, d], whyVi })),
     `${id}-l1`
   );
   const talkItems = choices(
-    raw.listenTalks.flatMap((t, i) =>
+    listenTalks.flatMap((t, i) =>
       t.qs.map(([prompt, a, b, c, whyVi], q) => ({ id: `${id}-l2-${i + 1}q${q + 1}`, prompt, options: [a, b, c], whyVi }))
     ),
     `${id}-l2`
   );
   const tableItems = choices(
-    raw.listenTables.flatMap((t, i) =>
+    listenTables.flatMap((t, i) =>
       t.rows.map(([prompt, a, b, c, whyVi], q) => ({ id: `${id}-l4-${i + 1}q${q + 1}`, prompt, options: [a, b, c], whyVi }))
     ),
     `${id}-l4`
   );
 
   const listening: ObjectivePage[] = [
-    ...raw.listenShort.map((s, i): ObjectivePage => ({
+    ...listenShort.map((s, i): ObjectivePage => ({
       id: `${id}-l1-${i + 1}`,
       part: 1,
       kind: 'listen-choice',
-      titleVi: `Phần 1: đoạn ${i + 1}/${raw.listenShort.length}`,
+      titleVi: `Phần 1: đoạn ${i + 1}/${listenShort.length}`,
       instructionVi: 'Nghe và chọn đáp án đúng. Được nghe hai lần.',
       audio: { lines: s.lines, plays: 2, contextVi: s.contextVi },
       items: [shortItems[i]],
     })),
-    ...raw.listenTalks.map((t, i): ObjectivePage => ({
+    ...listenTalks.map((t, i): ObjectivePage => ({
       id: `${id}-l2-${i + 1}`,
       part: 2,
       kind: 'listen-choice',
-      titleVi: `Phần 2: bài nói ${i + 1}/${raw.listenTalks.length}`,
+      titleVi: `Phần 2: bài nói ${i + 1}/${listenTalks.length}`,
       instructionVi: 'Nghe một người nói và trả lời hai câu hỏi. Được nghe hai lần.',
       audio: { lines: t.lines, plays: 2, contextVi: t.contextVi },
       items: talkItems.slice(i * 2, i * 2 + 2),
     })),
-    {
+    ...(listenOpinions ? [listenOpinions] : []).map((t): ObjectivePage => ({
       id: `${id}-l3`,
       part: 3,
       kind: 'listen-match',
       titleVi: 'Phần 3: ai nói ý này?',
       instructionVi: 'Đọc trước sáu ý trong khoảng 20 giây, rồi nghe. Chọn người đàn ông, người phụ nữ hoặc cả hai. Đề thật chỉ cho nghe một lần.',
-      audio: { lines: raw.listenOpinions.lines, plays: 1, contextVi: raw.listenOpinions.contextVi },
-      items: raw.listenOpinions.statements.map(([prompt, who, whyVi], i) => ({
+      audio: { lines: t.lines, plays: 1, contextVi: t.contextVi },
+      items: t.statements.map(([prompt, who, whyVi], i) => ({
         id: `${id}-l3-${i + 1}`,
         prompt,
         options: ['Man', 'Woman', 'Both'],
         answer: ['Man', 'Woman', 'Both'].indexOf(who),
         whyVi,
       })),
-    },
-    ...raw.listenTables.map((t, i): ObjectivePage => ({
+    })),
+    ...listenTables.map((t, i): ObjectivePage => ({
       id: `${id}-l4-${i + 1}`,
       part: 4,
       kind: 'listen-table',

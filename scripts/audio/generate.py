@@ -25,7 +25,7 @@ NARRATOR = {
     "UK": ["bm_george", "bf_emma", "bf_isabella", "bm_fable"],
 }
 NARRATOR["AU"] = NARRATOR["UK"]
-ROTATE = {"US"}  # giọng Mỹ đủ nhiều để đổi người giữa các bài
+ROTATE = {"US"}  # giọng Mỹ đủ nhiều để đổi người giữa các bài; bài Nghe Aptis toàn giọng Anh nên đổi qua cờ "rotate"
 
 ONES = "zero one two three four five six seven eight nine".split()
 
@@ -46,6 +46,8 @@ FIXES = [
     (r"\bOsei\b", "OsˈA", "QsˈA"),
     (r"\blive(?= coding)", "lˈIv", "lˈIv"),
     (r"(?<=near )Reading\b", "ɹˈɛdɪŋ", "ɹˈɛdɪŋ"),
+    (r"(?<=when you )read\b|\bread(?= the papers)", "ɹˈid", "ɹˈiːd"),
+    (r"\bused(?= to (?:last|is)\b)", "jˈust", "jˈuːst"),
 ]
 NAMES = {"A": "ˈA", "B": "bˈi", "C": "sˈi", "D": "dˈi"}
 # Chữ cái cuối câu ("Room B.", "apartment 5 C."): viết thành từ đồng âm để dấu chấm không bị coi là viết tắt.
@@ -61,6 +63,7 @@ def normalize(text):
     t = re.sub(r"\b(\d{3})-(\d{4})\b", lambda m: f"{say_digits(m[1])}, {say_digits(m[2])}", t)
     # Số phòng, chuyến bay ba chữ số: "Room 302" -> "Room three oh two"
     t = re.sub(r"\b([Rr]oom|[Ff]light) (\d{3})\b", lambda m: f"{m[1]} {say_digits(m[2]).replace('zero', 'oh')}", t)
+    t = re.sub(r"\b[Tt]he (\d{1,2})\.(\d{2})\b", r"the \1:\2", t)  # giờ tàu viết kiểu Anh: "the 14.20 service"
     t = re.sub(r"\b(\d{1,2}):00\b", r"\1", t)
     t = re.sub(r"\b(\d{1,2}):0(\d)\b", r"\1 oh \2", t)
     t = re.sub(r"\b(\d{1,2}):(\d{2})\b", r"\1 \2", t)
@@ -91,7 +94,7 @@ def assign_voices(block):
             pool = NARRATOR[accent]
         else:
             pool = POOL[("W" if speaker.startswith("Woman") else "M", accent)]
-            if accent in ROTATE:
+            if accent in ROTATE or block.get("rotate"):
                 k = seed % len(pool)
                 pool = pool[k:] + pool[:k]
         voice = next((v for v in pool if v not in used), pool[0])

@@ -35,7 +35,8 @@ export type NavSection =
   | 'ai'
   | 'aptis-writing'
   | 'aptis-speaking'
-  | 'aptis-tests';
+  | 'aptis-tests'
+  | 'aptis-lessons';
 
 interface SidebarProps {
   activeTab: NavSection;
@@ -103,6 +104,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const aptisItems: NavItem[] = [
     { id: 'dashboard', label: 'Tổng quan tiến độ', icon: <LayoutDashboard size={18} /> },
     { id: 'roadmap', label: `Lộ trình ${APTIS_DAYS.length} buổi`, icon: <CalendarDays size={18} /> },
+    { id: 'aptis-lessons', label: 'Bài học', icon: <GraduationCap size={18} /> },
     { id: 'aptis-writing', label: 'Luyện Viết', icon: <PenLine size={18} /> },
     { id: 'aptis-speaking', label: 'Luyện Nói', icon: <Mic size={18} /> },
     { id: 'aptis-tests', label: 'Ngữ pháp, Đọc, Nghe', icon: <ClipboardCheck size={18} /> },

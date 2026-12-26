@@ -26,7 +26,7 @@ export const AptisRoadmap: React.FC<Props> = ({ appState, daysLeft, onAction, on
         <div>
           <h1 className="page-title">Lộ trình {APTIS_DAYS.length} buổi tới {EXAM.name}</h1>
           <p className="page-subtitle">
-            Ba buổi đo trình độ, năm buổi dồn cho Viết và Nói, rồi đề mới, đề mẫu chính thức và ôn cuối. {pace.textVi}
+            Ba buổi đo trình độ, sáu buổi học cách làm từng dạng câu, rồi đề mới, đề mẫu chính thức và ôn cuối. {pace.textVi}
             {pace.dateLabels.size > 0 && ' Ngày trên thẻ tự xếp lại theo số buổi còn lại.'}
           </p>
         </div>

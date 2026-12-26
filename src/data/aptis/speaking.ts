@@ -90,6 +90,48 @@ export const SPEAKING_PROMPTS: SpeakingPrompt[] = [
       'Đồng ý kèm điều kiện: "The only condition I would add is that…".',
     ],
   },
+  {
+    id: 's1-waiting',
+    part: 1,
+    title: 'Chờ ở sân bay và nhà ga',
+    photos: ['scene-airport-gate', 'scene-train-platform'],
+    questions: [
+      'Tell me what you see in the two pictures.',
+      'How might the people in these two places be feeling?',
+      'Do you think that people will travel more or less in the future? Why?',
+    ],
+    models: [
+      'What these two pictures have in common is that everybody is waiting. In the first one, a man in a dark jacket is sitting alone in a departure lounge with a suitcase beside him. There is a plane right outside the window, but he is looking the other way, as if his mind were somewhere else. In the second picture, which must have been taken at a railway station, four or five people are standing on a long platform, most of them with luggage. There is a train on the left, but nobody is moving towards it, so perhaps it is not the one they need.',
+      'The man at the airport strikes me as calm, or possibly just tired. He is the only passenger there, so either he has arrived far too early or his flight has been delayed for hours. The people on the platform are probably a little more alert. They are on their feet, and they have to keep an eye on the board in case the platform changes. I would also guess that they are colder, since one end of the station is open to the weather, whereas he is at least sitting comfortably behind glass.',
+      'I suspect it will go in two directions at once. Travelling for work will probably decline, because it is hard to justify a six-hour flight for a meeting that could be held on a screen. Travelling for pleasure is another matter. The more time we spend looking at the world through a telephone, the more we seem to want to see it for ourselves. What I hope will change is the way we do it. If trains became faster and cheaper than planes, a great many people, myself included, would switch without a second thought.',
+    ],
+    modelNotesVi: [
+      '"as if his mind were somewhere else", "which must have been taken at…": suy đoán ngay trong lúc tả.',
+      'Câu hai so sánh cảm xúc ở cả hai ảnh và nêu căn cứ nhìn thấy được (đang đứng, đang nhìn bảng, có kính chắn).',
+      'Câu ba tách "travel" thành hai loại, nên không phải chọn "more" hay "less".',
+    ],
+  },
+  {
+    id: 's1-hands',
+    part: 1,
+    title: 'Việc làm bằng tay',
+    photos: ['scene-x4-florist', 'scene-x-bicycle-repair'],
+    questions: [
+      'Tell me what you see in the two pictures.',
+      'Which of these two tasks requires more skill, and why?',
+      'Should schools teach more practical skills, such as repairing things?',
+    ],
+    models: [
+      'In both pictures, a woman is concentrating on something she is doing with her hands. The first one was taken in what looks like a small flower shop. She is wearing an apron and adding a single stem to a vase on a wooden table, and she is surrounded by metal buckets full of flowers. The other woman is outdoors, on a path in a park. She is kneeling beside her bicycle and doing something to the back wheel, with a little bag of tools lying next to her. I get the feeling that this was not part of her plan for the day.',
+      'At first glance, you would say the bicycle, because if you put a chain back wrongly, it simply will not work. With flowers, there is no wrong answer, or so it seems. But I think that is precisely what makes arranging them harder. A repair can be learned from a ten-minute video, whereas knowing which flower to leave out takes years, and nobody can really explain it to you. So I would give the prize to the florist, although I would much rather be with the other woman if we were ten kilometres from home.',
+      'Definitely, and not only because it saves money. When you mend something, you find out that problems can be broken down into smaller ones, and that is useful in any profession. There is also a kind of confidence that you cannot get from an exam. I still remember fixing a lamp when I was twelve and switching it on and off for the rest of the evening. Of course, the school day is already full, so I would not add another subject. I would build it into science lessons, where it belongs.',
+    ],
+    modelNotesVi: [
+      'Tìm điểm chung trước (tập trung, làm bằng tay), rồi mới tới khác biệt trong nhà và ngoài trời.',
+      '"I get the feeling that this was not part of her plan" là suy đoán có duyên, hơn hẳn "maybe the bike is broken".',
+      'Câu ba có một kỷ niệm rất ngắn để chứng minh, rồi đề xuất cách làm cụ thể.',
+    ],
+  },
 
   /* ---------- Phần 2 ---------- */
   {
@@ -200,6 +242,42 @@ export const SPEAKING_PROMPTS: SpeakingPrompt[] = [
       'Câu ba nêu ý thường gặp rồi vượt lên: "Most would probably say… But I would put respect first".',
     ],
   },
+  {
+    id: 's2-courage',
+    part: 2,
+    title: 'Lòng can đảm',
+    questions: [
+      'Tell me about a time when you did something that frightened you.',
+      'How did you feel afterwards?',
+      'Do you think that courage is something people are born with?',
+    ],
+    models: [
+      'What comes to mind is the first time I had to give a speech, which was at my best friend’s wedding. I am the sort of person who rehearses a telephone call, so you can imagine the state I was in. I had written four pages. When I stood up, my hands were shaking so badly that I could not read a word of them, and in the end I put them down and simply told the story of how the two of them had met, in a hospital waiting room, each with a broken arm.\n\nMy first feeling afterwards was relief, followed almost immediately by hunger, because I had not eaten all day. But something stayed with me for much longer than that. I had spent years arranging my life so that I would never have to speak in public, turning down one or two opportunities that I would have loved. It was slightly painful to discover that the thing I had been avoiding had lasted four minutes and had made people laugh.\n\nAs for whether we are born with courage, I doubt it. Some children are certainly bolder than others, but boldness is not the same thing. If you are not afraid of heights, there is nothing brave about climbing a ladder. Courage, as I understand it, is being afraid and going up regardless, and that is a decision rather than a gift. The encouraging part is that it seems to work like a muscle. I have given three speeches since then, and my hands still shake, only rather less.',
+    ],
+    modelNotesVi: [
+      'Tự giới thiệu bằng một chi tiết ("the sort of person who rehearses a telephone call") thay cho "I am shy".',
+      'Đoạn hai có hai lớp cảm xúc: nhẹ nhõm ngay lúc đó, và điều nhận ra về sau.',
+      'Đoạn ba định nghĩa lại khái niệm ("boldness is not the same thing"), cách chắc chắn nhất để bàn chuyện trừu tượng.',
+    ],
+  },
+  {
+    id: 's2-mistake',
+    part: 2,
+    title: 'Sai lầm',
+    questions: [
+      'Tell me about a mistake that taught you something useful.',
+      'How did other people react to it?',
+      'Why do some people learn from their mistakes while others repeat them?',
+    ],
+    models: [
+      'When I had been in my first job for about three months, I was asked to send out invitations for a conference. There were two hundred of them, and I was extremely proud of finishing by lunchtime. What I had not noticed was that the date was a Sunday. I had copied it from the previous year without checking. By the time somebody rang to ask whether we were serious, every single invitation had been delivered.\n\nI was convinced that I would be dismissed. My manager listened, closed the door and asked me one question, which was what I was going to do about it. We spent the afternoon telephoning people, and oddly enough, most of them were charming. Several told me about far worse mistakes of their own. One colleague, on the other hand, brought it up at every meeting for a year. I learned at least as much from the difference between those two reactions as I did from the mistake.\n\nThat brings me to your last question. I think it depends on what happens in the first five minutes. If you are shouted at, all your energy goes into defending yourself, and you walk away having learned only to hide things better. If you are given the chance to put it right, you remember every detail. To this day, I cannot write a date without looking at a calendar. So perhaps people who keep repeating their mistakes are not foolish at all. They may simply never have been allowed to finish one properly.',
+    ],
+    modelNotesVi: [
+      'Câu chuyện có một chi tiết xoay chuyển ("the date was a Sunday") nên dễ nhớ, dễ kể lại khi run.',
+      'Đoạn hai đối chiếu hai phản ứng, làm sẵn ý cho câu hỏi thứ ba.',
+      'Câu chuyển "That brings me to your last question" báo cho người chấm biết đang sang ý mới.',
+    ],
+  },
 
   /* ---------- Phần 3 và 4 ---------- */
   {
@@ -307,10 +385,73 @@ export const SPEAKING_PROMPTS: SpeakingPrompt[] = [
       'Kết bằng một đề xuất cụ thể đáp ứng cả hai phía.',
     ],
   },
+  {
+    id: 's3-museums',
+    part: 3,
+    title: 'Bảo tàng miễn phí',
+    topic: 'All museums should be free.',
+    forPoints: ['open to everybody', 'people learn about history', 'more visitors', 'families can come often'],
+    againstPoints: ['who pays for the staff', 'too crowded', 'people value what they pay for', 'less money for new exhibitions'],
+    questions: [
+      'Give a short presentation on the topic for a group of people. Use at least two points from each side. You have one minute to prepare and one and a half minutes to speak.',
+    ],
+    followUp: 'How can museums make themselves more attractive to young people?',
+    models: [
+      'Good afternoon, everybody. I would like you to imagine a family of five standing outside a museum, looking at the price list and then at each other. Should they have to turn round and go home? That is the question behind today’s topic.\n\nThose who would abolish tickets have a strong case. A national collection belongs to the nation, they argue, and it makes little sense to charge people for looking at their own past. They also point out that free entry changes the way we visit. Instead of dragging tired children past everything in one day, a family can drop in for half an hour and come back next week.\n\nThe difficulty, of course, is that somebody still has to pay the guards, the cleaners and the heating. If that money comes out of the budget for exhibitions, visitors may soon find that there is nothing new to see. Others would add that the most popular rooms are already so full that you can hardly glimpse the paintings, let alone enjoy them.\n\nWeighing all this up, I would argue for free entry to permanent collections, combined with a charge for special exhibitions. That way, nobody is shut out, and the lights stay on. Thank you for listening.',
+      'The worst thing they can do, in my opinion, is try too hard to be fashionable. Teenagers can tell when they are being talked down to. What does work is letting them take part. I once visited a small museum where the labels in one room had been written by local fifteen-year-olds, and they were by far the most entertaining in the building. Longer opening hours would help as well, because very few young people are free at eleven on a Tuesday morning. And a decent café never hurts, since for that age group a museum is above all somewhere to be with friends.',
+    ],
+    modelNotesVi: [
+      'Mở bằng một cảnh (gia đình năm người đứng trước bảng giá) rồi mới nêu chủ đề.',
+      'Bốn ý lấy từ ghi chú nhưng đều đổi lời: "open to everybody" thành "it belongs to the nation".',
+      'Kết luận chia đôi vấn đề: bộ sưu tập cố định miễn phí, triển lãm đặc biệt thu tiền.',
+    ],
+  },
+  {
+    id: 's3-volunteer',
+    part: 3,
+    title: 'Tình nguyện bắt buộc',
+    topic: 'Every student should do voluntary work before leaving school.',
+    forPoints: ['learn new skills', 'help the community', 'meet different people', 'looks good on a CV'],
+    againstPoints: ['not voluntary if you have to do it', 'less time to study', 'organisations need time to train them', 'some students have jobs'],
+    questions: [
+      'Give a short presentation on the topic for a group of people. Use at least two points from each side. You have one minute to prepare and one and a half minutes to speak.',
+    ],
+    followUp: 'What can adults learn from young people?',
+    models: [
+      'Good morning, and thank you all for coming. The proposal we are looking at today sounds harmless enough: before leaving school, every student would spend some time working for the community without pay. Is it as good an idea as it sounds?\n\nLet me begin with what speaks in its favour. Many teenagers spend their entire lives among people of the same age and the same background. An afternoon a week in a care home would introduce them to somebody with a completely different story. They would also pick up habits that no textbook can teach, such as arriving on time because another person is depending on them.\n\nThere are, however, some awkward questions. The most obvious is whether it can be called voluntary at all if you are punished for refusing. We should also remember the students who already work in the evenings to support their families. For them, a few extra hours are not an experience but a burden.\n\nOn balance, I would support the idea if it were offered rather than imposed. Set aside time for it during the school day, let students choose the place themselves, and I suspect that most of them will turn up without being forced. Thank you very much.',
+      'The obvious answer would be technology, but I think there is something more valuable than that, and it is the habit of asking why. Adults put up with all sorts of nonsense simply because it has always been done that way. My niece once asked me why I kept a drawer full of cables for machines that I no longer owned, and I had no answer whatsoever. Young people are also quicker to change their minds in public, which many of us find almost impossible. If we could borrow just those two habits, our meetings would be considerably shorter.',
+    ],
+    modelNotesVi: [
+      'Nhận ra mâu thuẫn trong chính đề bài: "voluntary… if you are punished for refusing".',
+      'Kết luận có điều kiện "if it were offered rather than imposed", không chỉ "I agree" hay "I disagree".',
+      'Phần 4: bác câu trả lời ai cũng nghĩ tới ("The obvious answer would be technology, but…") để có ý riêng.',
+    ],
+  },
+  {
+    id: 's3-disconnect',
+    part: 3,
+    title: 'Không email sau giờ làm',
+    topic: 'Companies should not be allowed to contact staff after working hours.',
+    forPoints: ['time to rest', 'more time with family', 'fewer mistakes at work', 'clear rules for everybody'],
+    againstPoints: ['emergencies happen', 'some staff prefer flexible hours', 'clients in other time zones', 'difficult to check'],
+    questions: [
+      'Give a short presentation on the topic for a group of people. Use at least two points from each side. You have one minute to prepare and one and a half minutes to speak.',
+    ],
+    followUp: 'What makes a good manager?',
+    models: [
+      'Good morning, everyone. I am going to talk about a message that most of us have received at some point: the one that arrives at ten in the evening and begins with the words “no rush”. Should it be against the law?\n\nThere are good reasons for thinking so. To begin with, the mind needs to know that the day is over. Even if you do not reply, a single message can keep you awake for hours. On top of that, tired people make errors, so an employer who allows staff to rest is not being generous but sensible.\n\nOn the other hand, not every job stops at half past five. When a pipe bursts or a system fails, somebody has to be reached, whatever the time. It is also worth remembering that some employees actually prefer to leave early, collect their children and finish their work after dinner. A strict ban would take that freedom away from them.\n\nTaking everything into account, I would not go as far as a ban. What I would like to see is a simple rule: messages may be sent at any hour, but nobody can be blamed for not answering until the next morning. It costs nothing, and we would all sleep better. Thank you.',
+      'I used to think that it was about having all the answers, but the best manager I ever had was the one who said “I don’t know” most often. She asked questions, she listened to the reply, and then she gave the credit to whoever deserved it. That is rarer than you might expect. A good manager also has to be able to deliver bad news early and in person, instead of hiding behind an email. So, if I had to sum it up, I would say honesty comes first, and everything else can be learned on a course.',
+    ],
+    modelNotesVi: [
+      'Mở bằng một tình huống ai cũng gặp, kèm trích lời ("no rush"), nên người nghe chú ý ngay.',
+      '"is not being generous but sensible", "not… but…": cách nhấn mạnh gọn, dễ dùng lại.',
+      'Kết luận là phương án thứ ba, không cấm mà cũng không thả nổi.',
+    ],
+  },
 ];
 
 /** Số bài nói trọn bộ (ghép đề thứ n của các phần). */
-export const SPEAKING_FULL_SETS = 4;
+export const SPEAKING_FULL_SETS = 6;
 
 export function getSpeakingFullSet(no: number): SpeakingPrompt[] {
   return ([1, 2, 3] as const)
