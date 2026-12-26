@@ -63,6 +63,7 @@ def normalize(text):
     t = re.sub(r"\b(\d{3})-(\d{4})\b", lambda m: f"{say_digits(m[1])}, {say_digits(m[2])}", t)
     # Số phòng, chuyến bay ba chữ số: "Room 302" -> "Room three oh two"
     t = re.sub(r"\b([Rr]oom|[Ff]light) (\d{3})\b", lambda m: f"{m[1]} {say_digits(m[2]).replace('zero', 'oh')}", t)
+    t = re.sub(r"\b[Tt]he (\d{1,2})\.(\d{2})\b", r"the \1:\2", t)  # giờ tàu viết kiểu Anh: "the 14.20 service"
     t = re.sub(r"\b(\d{1,2}):00\b", r"\1", t)
     t = re.sub(r"\b(\d{1,2}):0(\d)\b", r"\1 oh \2", t)
     t = re.sub(r"\b(\d{1,2}):(\d{2})\b", r"\1 \2", t)
